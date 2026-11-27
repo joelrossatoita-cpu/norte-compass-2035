@@ -44,7 +44,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 | Sex 04/12 | Folga para ajustes e envio (antes das 23:59) |
 
 ## 11. Decisões e perguntas em aberto
-- [ ] Território / problema
-- [ ] Formato
-- [ ] Idioma da entrega
-- [ ] Tom (sóbrio de investidor vs. imersivo de ficção)
+- [x] Território: **clima**, com foco em **adaptação** (problemas que a mudança climática cria), não em mitigação. Candidatos em [research/clima-territorios.md](research/clima-territorios.md).
+- [ ] Problema dentro do clima (para aprofundar: calor e jornada, casa com seguro, café mudando de lugar)
+- [ ] Formato (hipótese: site ao vivo de 2035 + modelo de negócio)
+- [ ] Idioma da entrega (hipótese: inglês, como o case)
+- [ ] Tom (hipótese: imersivo por fora, rigoroso nos números por baixo)
