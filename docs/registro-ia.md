@@ -6,3 +6,4 @@ Um dos três critérios do case é "como você usou IA". Este arquivo guarda o p
 |---|---|---|---|
 | 27/11/2026 | Claude Code (Opus 5.5) | Ler o case, montar a análise, criar repositório e esqueleto do SPEC | Estrutura do projeto e o teste do "porquê 2035" para filtrar ideias |
 | 27/11/2026 | Claude Code (Opus 5.5) | Abrir o território clima em 6 direções de adaptação e comparar | Troca de "combater o clima" por "resolver o que o clima quebra" |
+| 27/11/2026 | Claude Code (Opus 5.5) | Descartar clima e abrir 7 direções em tecnologia aplicada | O filtro passou a ser "o que falta quando IA e robôs dão certo" |
