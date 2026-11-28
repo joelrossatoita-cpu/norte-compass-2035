@@ -136,3 +136,14 @@ A reputação boa importa tanto quanto a ruim: o agente comprador confiável pas
 
 ### 9.7 Analogia (sinal de que o modelo existe)
 Redes de reputação compartilhada já sustentam setores inteiros: o bureau de crédito (Serasa) para pessoas, a rede antifraude das bandeiras de cartão e as listas compartilhadas de spam do e-mail. A diferença em 2035 é a escala, a velocidade e o fato de o "cliente" ser um agente.
+
+### 9.8 Decisão de 27/11: a rede é fechada
+**Motivo (usuário):** se a rede fosse aberta, qualquer um veria como ela decide. Pessoas mal-intencionadas usariam isso para desenhar golpes novos que passam pelos filtros.
+
+**O que isso implica (H):**
+- **A favor:** a memória de transações vira o principal ativo da empresa e a barreira contra concorrentes. Quanto mais vendedores, mais difícil copiar.
+- **Fica para resolver:**
+  - **Crescimento:** cada vendedor precisa virar cliente. Isso torna a partida a frio (§9.6) ainda mais importante.
+  - **Poder concentrado:** uma empresa só decide quem é suspeito no Brasil inteiro. Ela precisa de contestação rápida e transparência para quem é barrado, sem abrir as regras. É o mesmo equilíbrio do Serasa.
+  - **Regulação:** uma rede fechada com esse alcance tende a ser vista como infraestrutura crítica (Banco Central, LGPD).
+- **Modelo análogo:** bureau de crédito e rede antifraude das bandeiras. As regras de decisão são segredo; o direito de contestar é público.

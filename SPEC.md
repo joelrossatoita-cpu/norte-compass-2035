@@ -24,6 +24,7 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
    - As etapas 3 (autorização), 4 (prova) e 5 (reembolso) ficam fora por enquanto. Concorrência e leitura em [research/transacoes-agentes.md](research/transacoes-agentes.md).
 10. **(D, 27/11) Lente de trabalho: o cenário de 2035, não o mercado de hoje.** Premissa: a maior parte das transações é feita por agentes, sem humano olhando, e a segurança precisa ser inteligente (aprender com a rede, se adaptar sozinha, agir em milissegundos). Os dados de 2026 servem só como sinais. O cenário está em [research/cenario-2035-transacoes.md](research/cenario-2035-transacoes.md).
 11. **(D, 27/11) O coração da inteligência é uma rede de reputação compartilhada.** Cada vendedor protegido é sensor e beneficiário. A reputação fica no que é caro de trocar (quem responde pelo agente, contas, roteiro de conversa, origem técnica, histórico bom), não no agente em si. Detalhes, ataques à rede e perguntas em aberto estão no cenário, §9.
+12. **(D, 27/11) A rede é fechada.** A empresa é dona da rede, e só os clientes dela consultam. Motivo do usuário: uma rede aberta deixa à mostra como ela decide, e pessoas mal-intencionadas usariam isso para criar golpes novos que passem pelos filtros. Consequências registradas no cenário, §9.8.
 
 ## 1. Problema
 Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
@@ -122,7 +123,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] **Etapas controladas:** 1 (quem é o agente do outro lado) e 2 (o pagamento é real)
 - [ ] O seguro (etapa 5) fica para depois, sai, ou entra como garantia por trás da nota de risco do pagamento (opção G do cenário)?
 - [x] Coração da inteligência: **rede de reputação compartilhada**
-- [ ] Rede fechada (ativo da empresa) ou padrão aberto
+- [x] Rede **fechada** (ativo da empresa)
 - [ ] Como a rede fica útil para os primeiros vendedores (partida a frio)
 - [ ] A empresa fica dentro do agente do vendedor ou entre os agentes
 - [x] **Persona:** quem vende
