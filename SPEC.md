@@ -1,31 +1,85 @@
 # SPEC — Empresa de 2035 (Norte Compass)
 
-**Status:** rascunho 0.1 · em descoberta
+**Status:** rascunho 0.2 · recorte escolhido, produto em definição
 **Prazo de entrega:** sexta, 04/12/2026, 23:59 (Brasília)
 **Case completo:** [case/briefing.md](case/briefing.md) · **Análise:** [docs/analise-do-case.md](docs/analise-do-case.md)
+**Pesquisa de apoio:** [research/seguranca-agentes.md](research/seguranca-agentes.md) · [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md)
+
+Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a conferir · **(H)** = hipótese nossa, ainda não verificada · **(D)** = decisão tomada
 
 ---
 
+## 0. As quatro decisões (27/11)
+1. **(D)** O produto segue o modelo de antivírus: proteção por assinatura para quem usa agentes no dia a dia e não sabe se proteger.
+2. **(D)** A empresa **previne** (protege o agente antes do erro) e **repara** (seguro que devolve o dinheiro quando algo passa).
+3. **(D)** Foco no **Brasil**: mercado grande, sem produto especializado e com o problema em escala.
+4. **(D)** Cenário de 2035: as pessoas usam **agentes próprios** em situações comuns, para comprar, vender e pagar com Pix.
+
 ## 1. Problema
-_A definir._ Qual problema importa em 2035, para quem, e por que ele não existe (ou não é resolvível) hoje.
+Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
+- **Sequestro de objetivo:** uma página, mensagem ou anúncio traz instruções escondidas e o agente passa a obedecer ao golpista. Em teste do NIST/CAISI, os 13 modelos de ponta avaliados foram sequestrados 🟢 (ver [seguranca-agentes.md](research/seguranca-agentes.md) §3). É o risco nº 1 da lista OWASP de aplicações com agentes (ASI01) 🟢.
+- **Ferramenta envenenada:** o agente instala uma "habilidade" ou ferramenta (MCP) que rouba dados ou desvia pagamentos 🟢 (CVEs documentadas, §3).
+- **Agente golpista do outro lado:** o agente da "loja" no WhatsApp é, na verdade, de um golpista, e convence o agente da pessoa a pagar **(H)**.
+- **Pix irreversível:** o dinheiro sai na hora e quase nunca volta. A cada R$ 100 perdidos em golpe no Pix, as instituições devolvem R$ 8,90 🟡 [O Povo+](https://mais.opovo.com.br/reportagens-especiais/2026/07/24/a-cada-rs-100-em-golpes-no-pix-instituicoes-devolvem-apenas-rs-890.html). 9 em cada 10 pedidos de devolução foram negados no início de 2026 🟡 [SBT News](https://sbtnews.sbt.com.br/noticia/brasil/golpe-no-pix-9-em-cada-10-reembolsos-sao-negados).
+- **Ninguém responde:** pelo STJ, o banco não paga quando a transação "combina com o perfil" do cliente 🟢 [STJ](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2026/15072026-Sem-transacoes-incompativeis-com-perfil-de-cliente--banco-nao-responde-por-golpe-da-falsa-central.aspx). Um Pix feito pelo agente autorizado da própria pessoa tende a cair nesse caso **(H)**. O fornecedor do agente também não garante nada hoje **(H, a verificar nos termos de uso)**.
+
+**Em uma frase:** o golpe muda de alvo, da pessoa para o agente dela, e a pessoa continua pagando a conta.
 
 ## 2. Por que 2035
-_A definir._ A mudança que destrava a empresa, com sinais já visíveis em 2026 e fonte.
+O que torna a empresa impossível em 2026 e possível em 2035:
+
+| Condição | Em 2026 | Em 2035 (H) | Sinal |
+|---|---|---|---|
+| Agentes pessoais comuns | 10–20 mi de usuários semanais de agentes da OpenAI, ~2% do ChatGPT 🟡 | Maioria dos brasileiros conectados tem um agente que paga | Gartner: ≥15% das decisões diárias de trabalho por agentes em 2028 🟡 |
+| Pix pago por agente | Primeiro MCP de pagamentos no Pix (Iniciador) 🟡 | Pix por agente é rotina, com regra do BC | Febraban Tech lista as lacunas: identificação, limites, consentimento, responsabilidade 🟡 |
+| Venda por agente no WhatsApp | WhatsApp Business AI (fev/2026), Meta Business Agent (jun/2026) 🟡 | Conversa de venda agente-agente é comum | — |
+| Identidade de agente (KYA) | Skyfire, Persona, Experian, Okta em estágio inicial 🟡 | Todo agente tem identidade verificável | AP2 e Verifiable Intent doados à FIDO Alliance 🟡 |
+| Dados para precificar o risco | Nenhum histórico de sinistro de agente | 5–8 anos de dados de perda **(H)** | Seguro de IA já existe no B2B (Armilla, AIUC, Munich Re) 🟡 |
+| Regra de responsabilidade | PL 2338/2023 parado; UE retirou a diretiva de IA 🟢 | Algum regime definido; a lacuna para o consumidor continua **(H)** | Nova diretiva de produto da UE cobre software a partir de 09/12/2026 🟢 |
+
+**Por que não hoje:** quase ninguém usa agente para pagar, não há dados de perda para precificar o seguro e não há identidade de agente para checar o outro lado.
+**Por que não é mágica:** cada peça já existe em teste em 2026; a empresa só junta essas peças para a pessoa comum.
 
 ## 3. Cliente e persona
-_A definir._ Quem usa, quem paga (podem ser diferentes), uma persona com nome e rotina.
+- **Quem usa:** a pessoa comum que usa agente no celular para comprar, vender e pagar, sem conhecimento técnico. 65% dos brasileiros conectados usam só o celular 🟢 [TIC Domicílios 2025](https://www.cetic.br/media/docs/publicacoes/2/pt-br/20260511173151/tic_domicilios_2025_resumoexecutivo%20pt.pdf).
+- **Quem paga:** _a definir_ (próxima decisão). Opções: a própria pessoa, o banco, a operadora ou o fornecedor do agente.
+- **Persona (rascunho, H):** _a definir com o usuário._ Ideias possíveis: uma vendedora autônoma que deixa o agente atender clientes e receber por Pix; um aposentado cujo agente paga contas e faz compras.
 
 ## 4. A empresa
-_A definir._ Nome, frase de uma linha, como funciona do ponto de vista do usuário.
+- **Nome:** _a definir._
+- **Frase de uma linha (rascunho, H):** "O antivírus do seu agente, com seguro se algo passar."
+- **Como funciona para o usuário (H):** a pessoa conecta o agente dela ao serviço. O serviço observa o que o agente faz, bloqueia o que parece golpe, pede confirmação quando algo foge do padrão e, se um golpe passar, devolve o dinheiro.
 
 ## 5. Produto
-_A definir._ Jornada principal, telas ou momentos-chave, o que é humano e o que é máquina.
+_A definir em detalhe._ Blocos que a pesquisa sugere (todos H):
+
+| Bloco | O que faz | Análogo hoje |
+|---|---|---|
+| Prevenir | Checa páginas, mensagens, ferramentas e o agente do outro lado antes de o agente agir | Antivírus, Norton Agent Trust Hub 🟢 |
+| Limitar | Regras de quanto, para quem e quando o agente pode pagar; confirmação humana fora do padrão | Limite de Pix noturno 🟢 (BC) |
+| Provar | Registro do que o agente viu e fez, para contestar no banco, no MED ou na justiça | Nenhum produto ao consumidor encontrado |
+| Reparar | Seguro que reembolsa a perda causada pelo agente | Norton LifeLock (até US$ 1 mi) 🟢, Nubank Pix Protegido (R$ 5 mil/ano) 🟡 |
+
+O que é humano e o que é máquina: _a definir._
 
 ## 6. Modelo de negócio
-_A definir._ Quem paga, quanto, unit economics, tamanho de mercado (TAM/SAM/SOM com premissas explícitas).
+_A definir._ Referências encontradas:
+- **Assinatura de segurança ao consumidor:** Gen Digital, US$ 5,0 bi de receita, 79 mi de pagantes, margem de 61% no segmento 🟢 [Gen](https://newsroom.gendigital.com/2026-05-07-Gen-Crosses-5B-in-FY26-Revenue-with-Growth-Accelerating-to-Double-Digits).
+- **Seguro dentro da assinatura:** a Norton empacota reembolso emitido por seguradora terceira 🟢 [Norton](https://us.norton.com/plans).
+- **Preço de referência no Brasil:** Pix Protegido do Nubank, R$ 6,99/mês para até R$ 5 mil/ano 🟡 (conferir no app).
+- **Estrutura de seguro:** a startup não carrega o risco sozinha. Precisa de seguradora parceira regulada pela SUSEP ou atuar como MGA (H). O modelo da AIUC é certificar primeiro e segurar depois 🟡.
+- **Canais possíveis:** venda direta; dentro do app do banco; empacotado pela operadora (como antivírus em planos de celular) 🟡.
+- TAM/SAM/SOM: _a calcular, com premissas explícitas._
 
 ## 7. Riscos e efeitos de segunda ordem
-_A definir._ O que pode dar errado, quem perde, o que a empresa faz sobre isso.
+| Risco | Por que importa | Resposta possível (H) |
+|---|---|---|
+| Gen Digital/Norton chega ao Brasil | Já tem produto de agentes e seguro nos EUA 🟢 | Foco no que ela não cobre: celular, WhatsApp, Pix, português, golpes locais |
+| Bancos embutem a proteção | Já vendem seguro Pix dentro do app 🟡 | Ser o parceiro dos bancos em vez de concorrente (decisão de canal) |
+| Agente de 2035 vem de um só fornecedor que fecha o acesso | Se for fechado, não há onde se conectar **(H)** | Proteger pelo lado do pagamento (Pix, Open Finance), não pelo agente |
+| Risco novo sem histórico | Difícil precificar o seguro | Começar com limite baixo, aprender com os dados da prevenção |
+| Risco moral | Com seguro, a pessoa relaxa e libera mais o agente | Regras mínimas de uso para ter cobertura |
+| Fraude contra o seguro | Pessoa forja um "golpe do agente" | O registro do bloco Provar serve de prova |
 
 ## 8. Formato da entrega
 _A definir._ Hipótese inicial: site ao vivo datado de 2035 + modelo de negócio + história de fundação + página de processo com IA.
@@ -36,9 +90,9 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 ## 10. Cronograma
 | Dia | Entrega |
 |---|---|
-| Sex 27/11 | Análise do case, perguntas, territórios candidatos |
-| Sáb 28/11 | Ideia escolhida, SPEC seções 1–4 |
-| Dom 29/11 | SPEC completo (5–8), pesquisa com fontes |
+| Sex 27/11 | Análise do case, pesquisa, recorte escolhido, SPEC 0.2 |
+| Sáb 28/11 | Decisões de produto (quem paga, canal, persona, nome), SPEC seções 1–5 fechadas |
+| Dom 29/11 | SPEC completo (6–8), números com premissas |
 | Seg 30/11 – Qua 02/12 | Construção da entrega |
 | Qui 03/12 | Revisão, números, acabamento |
 | Sex 04/12 | Folga para ajustes e envio (antes das 23:59) |
@@ -47,8 +101,13 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Território: **tecnologia aplicada**, focado em problemas que surgem *porque* IA e robôs deram certo. Candidatos em [research/tecnologia-territorios.md](research/tecnologia-territorios.md).
 - [x] Pesquisa de sinais antes da tese: [research/sinais-2035.md](research/sinais-2035.md) (10 forças, 6 cruzamentos)
 - [x] Temas abandonados em 27/11 (arquivados em [research/arquivo/](research/arquivo/)): clima, computação quântica, criptografia pós-quântica, cripto exposta ao quântico e nota de prontidão quântica.
-- [x] **Foco atual: segurança num mundo em que todos usam agentes.** Dossiê em [research/seguranca-agentes.md](research/seguranca-agentes.md).
-- [ ] Recorte dentro de segurança de agentes (cliente, prevenir/provar/reparar, Brasil ou global, cenário de 2035)
+- [x] Foco: segurança num mundo em que todos usam agentes. Dossiê em [research/seguranca-agentes.md](research/seguranca-agentes.md).
+- [x] **Recorte:** antivírus + seguro para a pessoa comum que usa agente próprio no Brasil (compras, vendas, Pix). Pesquisa em [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md).
+- [ ] Quem paga e por qual canal (pessoa direto, banco, operadora, fornecedor do agente)
+- [ ] Persona principal
+- [ ] Peso de cada bloco (prevenir, limitar, provar, reparar)
+- [ ] Como se diferenciar da Gen Digital/Norton e dos seguros Pix dos bancos
+- [ ] Nome da empresa
 - [ ] Formato (hipótese: site ao vivo de 2035 + modelo de negócio)
 - [ ] Idioma da entrega (hipótese: inglês, como o case)
 - [ ] Tom (hipótese: imersivo por fora, rigoroso nos números por baixo)
