@@ -14,6 +14,7 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 2. **(D)** A empresa **previne** (protege o agente antes do erro) e **repara** (seguro que devolve o dinheiro quando algo passa).
 3. **(D)** Foco no **Brasil**: mercado grande, sem produto especializado e com o problema em escala.
 4. **(D)** Cenário de 2035: as pessoas usam **agentes próprios** em situações comuns, para comprar, vender e pagar com Pix.
+5. **(D)** **A pessoa paga direto** (B2C). A empresa fica do lado do usuário, seja qual for o banco ou o agente dele.
 
 ## 1. Problema
 Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
@@ -42,7 +43,7 @@ O que torna a empresa impossível em 2026 e possível em 2035:
 
 ## 3. Cliente e persona
 - **Quem usa:** a pessoa comum que usa agente no celular para comprar, vender e pagar, sem conhecimento técnico. 65% dos brasileiros conectados usam só o celular 🟢 [TIC Domicílios 2025](https://www.cetic.br/media/docs/publicacoes/2/pt-br/20260511173151/tic_domicilios_2025_resumoexecutivo%20pt.pdf).
-- **Quem paga:** _a definir_ (próxima decisão). Opções: a própria pessoa, o banco, a operadora ou o fornecedor do agente.
+- **Quem paga:** **a própria pessoa (D)**. 51% dos brasileiros pretendem gastar mais com assinaturas nos próximos 5 anos 🟡 [Vindi + Opinion Box](https://monitordomercado.com.br/noticias/421610-brasileiros-pretendem-gastar-mais-com-assinaturas-nos-proximos-cinco-anos-diz-estudo/), mas antivírus de celular sempre foi gratuito no Brasil 🔴. Ver [pesquisa §10](research/antivirus-agentes-brasil.md).
 - **Persona (rascunho, H):** _a definir com o usuário._ Ideias possíveis: uma vendedora autônoma que deixa o agente atender clientes e receber por Pix; um aposentado cujo agente paga contas e faz compras.
 
 ## 4. A empresa
@@ -68,7 +69,10 @@ _A definir._ Referências encontradas:
 - **Seguro dentro da assinatura:** a Norton empacota reembolso emitido por seguradora terceira 🟢 [Norton](https://us.norton.com/plans).
 - **Preço de referência no Brasil:** Pix Protegido do Nubank, R$ 6,99/mês para até R$ 5 mil/ano 🟡 (conferir no app).
 - **Estrutura de seguro:** a startup não carrega o risco sozinha. Precisa de seguradora parceira regulada pela SUSEP ou atuar como MGA (H). O modelo da AIUC é certificar primeiro e segurar depois 🟡.
-- **Canais possíveis:** venda direta; dentro do app do banco; empacotado pela operadora (como antivírus em planos de celular) 🟡.
+- **Canal: venda direta à pessoa (D).** Consequências (H):
+  - Modelo provável é freemium: proteção básica grátis, seguro e limites avançados no plano pago. A conversão típica de gratuito para pago em apps fica em 3–8% 🟡 [Crazy Egg](https://www.crazyegg.com/blog/free-to-paid-conversion-rate/).
+  - Custo de aquisição de cliente é o maior desafio; o banco já tem o canal e vende seguro Pix no próprio app.
+  - Caminho do seguro: começar com seguradora parceira e depois virar seguradora pelo sandbox da SUSEP, como Píer e 88i 🟡 [CQCS](https://cqcs.com.br/noticia/sandbox-regulatorio-da-susep-como-as-insurtechs-estao-redesenhando-o-mercado-de-seguros-no-brasil/), [Revista Apólice](https://revistaapolice.com.br/2026/03/susep-autoriza-88i-seguradora-a-operar-fora-do-sandbox/).
 - TAM/SAM/SOM: _a calcular, com premissas explícitas._
 
 ## 7. Riscos e efeitos de segunda ordem
@@ -103,7 +107,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Temas abandonados em 27/11 (arquivados em [research/arquivo/](research/arquivo/)): clima, computação quântica, criptografia pós-quântica, cripto exposta ao quântico e nota de prontidão quântica.
 - [x] Foco: segurança num mundo em que todos usam agentes. Dossiê em [research/seguranca-agentes.md](research/seguranca-agentes.md).
 - [x] **Recorte:** antivírus + seguro para a pessoa comum que usa agente próprio no Brasil (compras, vendas, Pix). Pesquisa em [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md).
-- [ ] Quem paga e por qual canal (pessoa direto, banco, operadora, fornecedor do agente)
+- [x] **Quem paga:** a pessoa, direto (B2C)
+- [ ] Gratuito vs. pago: o que entra em cada plano
 - [ ] Persona principal
 - [ ] Peso de cada bloco (prevenir, limitar, provar, reparar)
 - [ ] Como se diferenciar da Gen Digital/Norton e dos seguros Pix dos bancos

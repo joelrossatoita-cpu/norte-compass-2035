@@ -112,3 +112,27 @@ Legenda de fontes: 🟢 primária (empresa, órgão, documento oficial) · 🟡 
 - Os números de mercado (Mordor, telcos, Security.org) vêm de relatórios pagos citados de segunda mão; conferir antes de usar na entrega.
 - O preço do Pix Protegido vem da imprensa no lançamento; conferir no app.
 - Não há decisão judicial sobre Pix feito por agente; a leitura do STJ é extrapolação.
+
+## 10. Decisão de 27/11: a pessoa paga direto
+
+O que a pesquisa diz sobre vender direto ao consumidor no Brasil:
+
+| Dado | Valor | Fonte |
+|---|---|---|
+| Brasileiros que pretendem gastar mais com assinaturas nos próximos 5 anos | 51% | 🟡 [Vindi + Opinion Box, Relatório Assinaturas 2026, via Monitor do Mercado](https://monitordomercado.com.br/noticias/421610-brasileiros-pretendem-gastar-mais-com-assinaturas-nos-proximos-cinco-anos-diz-estudo/) |
+| Gastam mais de R$ 100 por mês somando todas as assinaturas | 46% | 🟡 [Canaltech](https://canaltech.com.br/mercado/quase-50-dos-brasileiros-gastam-mais-de-r-100-com-assinaturas-por-mes/) |
+| Já pagaram por um app alguma vez | 17,6% | 🔴 Panorama Mobile Time/Opinion Box, data não confirmada ([Mobile Time](https://www.mobiletime.com.br/?p=237860)) |
+| Tinham antivírus no celular, quase sempre gratuito | 51% | 🔴 [Mobile Time, 2015](https://www.mobiletime.com.br/noticias/07/05/2015/metade-dos-internautas-brasileiros-tem-antivirus-em-seu-smartphone/) (número antigo) |
+| Tentativas de golpe relatadas que chegam por app de mensagem | 84% | 🟡 Cetic.br, citado em [Viva](https://viva.com.br/tecnologia/golpes-por-mensagem-e-ligacao-afetam-28-milhoes-de-usuarios-brasileiros.html) ⚠️ |
+| Conversão típica de gratuito para pago (apps e SaaS, não segurança) | ~3–8% | 🟡 [Crazy Egg](https://www.crazyegg.com/blog/free-to-paid-conversion-rate/), [Databox](https://databox.com/freemium-conversion-rate) |
+| Não encontrado | Taxa de conversão da Avast/Gen | — |
+
+**Seguro vendido direto: o caminho regulatório**
+- O sandbox da SUSEP já formou seguradoras digitais que vendem direto ao consumidor: a Píer (celular e carro) nasceu no sandbox e virou seguradora 🟡 [CQCS, 18/06/2026](https://cqcs.com.br/noticia/sandbox-regulatorio-da-susep-como-as-insurtechs-estao-redesenhando-o-mercado-de-seguros-no-brasil/); a 88i saiu do sandbox em mar/2026 🟡 [Revista Apólice](https://revistaapolice.com.br/2026/03/susep-autoriza-88i-seguradora-a-operar-fora-do-sandbox/).
+- A SUSEP revisa o programa desde out/2025 🟢 [SUSEP](https://www.gov.br/susep/pt-br/central-de-conteudos/noticias/2025/outubro/cinco-anos-de-sandbox-regulatorio-susep-inicia-ciclo-de-dialogo-sobre-aprimoramento-do-programa) e aumentou a supervisão sobre MGAs em 2026 🟡 [Revista Apólice](https://revistaapolice.com.br/2026/05/insurtech-brasil-susep-reforca-supervisao-sobre-mgas/).
+- Em 2019 o sandbox excluía responsabilidade civil 🔴 (número antigo). Isso importa se o seguro for desenhado como "responsabilidade do agente"; como seguro de perda financeira da própria pessoa, o enquadramento é outro (H).
+
+**Leitura:**
+- O brasileiro paga assinatura, mas resiste a pagar por app, e antivírus no celular sempre foi gratuito. Isso aponta para um modelo freemium: proteção básica grátis e seguro na parte paga (H). É assim que a Norton separa os planos e como o PSafe cresceu.
+- Vender direto custa caro para adquirir cliente e enfrenta o banco, que já tem o canal. A vantagem é que a empresa fica do lado da pessoa, independente de qual banco ou agente ela use.
+- O caminho realista do seguro é começar com uma seguradora parceira e, depois, virar seguradora pelo sandbox, como fizeram Píer e 88i (H).
