@@ -105,7 +105,50 @@ Bitcoin, Ethereum e quase todas as blockchains protegem o dinheiro com **assinat
 - **Para o ecossistema:** registro e arbitragem de moedas recuperadas; seguro de roubo quântico; dados de exposição em tempo real (um "Glassnode quântico").
 - **Fora do Bitcoin:** ativos tokenizados (fundos, debêntures, stablecoins) que vão precisar provar que a assinatura é pós-quântica.
 
-## 9. Ressalvas
+## 9. Quem já ocupa o espaço (verificação de 27/11/2026)
+
+| Camada | Quem está lá | Fonte | Tipo |
+|---|---|---|---|
+| **Custódia institucional grande** | **Coinbase**: constrói o PQ-CoreKMS, versão pós-quântica do sistema que protege cerca de 99,9% dos ativos que guarda (jul/2026), e desenha custódia compatível com qualquer assinatura que o Bitcoin adotar | [Decrypt](https://decrypt.co/379000/coinbase-playbook-post-quantum-bitcoin-custody?amp=1) · [Crypto Times](https://www.cryptotimes.io/2026/05/05/exclusive-coinbase-outlines-multi-year-quantum-migration-plan-to-user-assets/) · [Bitcoin Magazine](https://bitcoinmagazine.com/news/coinbase-building-post-quantum-solutions) | 🟡 |
+| | **BitGo**: primeira simulação de transação pós-quântica com assinatura compartilhada (MPC) feita por um custodiante regulado (mai/2026, com Silence Laboratories) | [The Block](https://www.theblock.co/post/407661/bitgo-quantum-protection-institutional-bitcoin-wallets) · [Crypto Briefing](https://cryptobriefing.com/bitgo-quantum-protection-bitcoin-wallets/) | 🟡 |
+| | **Anchorage**: já esconde as chaves públicas até a transação, evita reuso de endereço e prepara a migração dos clientes | [Anchorage via agregador](https://san-1510.aid.brainsum.com/news/top-news/anchorage-digital-details-post-quantum-strategy-institutional-crypto-custody) | 🔴 |
+| | **Fireblocks**: só um roteiro de prontidão | [PostQuantum](https://postquantum.com/security-pqc/coinbase-bitcoin-post-quantum-requirements) | 🟡 |
+| **Coalizão da indústria** | **Bitcoin Security Consortium** (jul/2026): Coinbase, BlackRock, Strategy, Fidelity, ARK, Block, Blockstream, Anchorage e Galaxy | [Decrypt](https://decrypt.co/379000/coinbase-playbook-post-quantum-bitcoin-custody?amp=1) | 🟡 |
+| | Conselho Consultivo Quântico da Coinbase: apontou Algorand e Aptos como as redes mais preparadas (abr/2026) | via [CoinGecko/BeInCrypto](https://beincrypto.com/quantum-resistant-tokens-market-2026) | 🔴 |
+| **Startup especializada** | **Project Eleven**: Série A de US$ 20 mi a US$ 120 mi de avaliação (jan/2026), com Coinbase Ventures e Castle Island; total captado de cerca de US$ 26 mi. Produto *yellowpages*: registro que liga chaves pós-quânticas a endereços de Bitcoin existentes, "a única solução em produção" (segundo a própria empresa). Trabalha com a Solana Foundation | [The Block](https://www.theblock.co/news/deals/2026-01-14-project-eleven-series-a-funding-crypto-quantum-threats-385583) · [SiliconANGLE](https://siliconangle.com/2026/01/15/project-eleven-raises-20m-prepare-cryptoasset-blockchains-quantum-era/) · [SecurityWeek](https://www.securityweek.com/project-eleven-raises-20-million-for-post-quantum-security/) | 🟡 (divergência sobre o investidor líder) |
+| **Redes já resistentes** | **Algorand** (assinaturas Falcon desde 2022, proteção parcial, resiliência ampla prevista para 2027); **QRL** (resistente desde 2017, cerca de US$ 110–130 mi de valor de mercado); categoria total de ~US$ 9–10 bi | [Cointelegraph](https://www.cointelegraph.com/news/algorand-plans-broad-quantum-resilience-by-2027) · [CoinGecko](https://www.coingecko.com/en/categories/quantum-resistant) | 🟡/🔴 |
+| **Seguro cripto** | Nicho no Lloyd's e nas Bermudas; a facilidade da Lockton tem capacidade estimada acima de US$ 850 mi para custódia; 79% dos donos de ativos se dizem preocupados com a segurança da custódia (Lockton/EY, 2026) | [Risk & Insurance](https://riskandinsurance.com/the-steady-advance-of-cryptocurrency-insurance/) · [Lockton](https://www.global.lockton.com/us/en/news-insights/digital-asset-security-concerns-surge-as-insurance-readiness-lags-at-financial-institutions) · [Business Insurance](https://www.businessinsurance.com/lockton-rolls-out-digital-asset-custody-insurance/) | 🟡 |
+| | Tamanho do mercado de seguro cripto: ~US$ 9,5 bi (2025) → 13,8 bi (2026); roubo em custódia é o maior segmento (36%) | Grand View/Data Bridge via [Spark](https://www.spark.money/research/crypto-custody-insurance-market-growth) | 🔴 |
+| | Hack de US$ 6,3 bi na Binance relatado em out/2026; a cobertura de seguro não foi esclarecida | Reuters via [Insurance Journal](https://www.insurancejournal.com/news/international/2026/10/30/890982.htm) | 🟡 ⚠️ conferir |
+| **Brasil** | Mercado Bitcoin e Foxbit pediram autorização ao BC como PSAVs (prazo encerrado em 30/10/2026; análise pode levar até 12 meses); setor em consolidação (clientes da Bitso migraram para o Mercado Bitcoin; os da NovaDAX receberam oferta da Foxbit). **Nenhuma menção a quântico.** | [A Crítica](https://acritica.net/economia/empresas-cripto-regulacao-banco-central-psav-prazo/) · [Finsiders](https://finsidersbrasil.com.br/regulamentacao/bc-admite-que-ainda-nao-tem-estrutura-pronta-para-fiscalizar-empresas-de-cripto/) · [CriptoNoticias](https://www.criptonoticias.com/regulacion/brasil-regulaciones-banco-central-dejar-vender-bitcoin/) | 🟡 |
+
+## 10. Pontos fortes e fracos
+
+### Fortes
+1. **O dano é total e irreversível.** Diferente de um banco, a blockchain não desfaz o roubo (Moody's). É a forma mais forte de "por que pagar para se proteger".
+2. **A exposição é pública.** Endereços e chaves públicas estão na blockchain. Dá para medir o risco de qualquer carteira, custodiante ou fundo **sem pedir acesso**, a mesma vantagem que faltava à nota de prontidão.
+3. **O valor exposto é grande e concentrado:** cerca de 6 milhões de BTC (US$ 470–500 bi), e a superfície cresce com a tokenização (US$ 2 a 9 tri em 2030, McKinsey e BCG).
+4. **O calendário combina com 2035.** O ponto alto não é antes da migração, é **durante e depois**: se algo como o BIP-361 for adotado (fases de cerca de 3 + 2 anos depois do BIP-360), os prazos de congelamento caem nos anos 2030. Diferente da nota, a relevância **cresce** perto de 2035.
+5. **A governança não tem dono.** Congelar ou não congelar, recuperar ou não recuperar: a indecisão do Bitcoin cria demanda por serviços (migração, prova de posse, arbitragem) por anos.
+6. **Os grandes cuidam dos grandes.** Coinbase, BitGo e Anchorage protegem clientes institucionais. **Pessoas físicas com autocustódia, herdeiros, espólios e custodiantes médios** de mercados emergentes ficam para trás.
+7. **No Brasil, o setor está sendo licenciado agora.** As PSAVs passam pelo BC até cerca de 2027, o mercado se consolida, o país é o 1º do mundo em adoção (Chainalysis) e não há nenhuma regra sobre quântico. Custodiantes locais dificilmente vão construir sozinhos o que a Coinbase constrói.
+8. **O seguro não sabe dar preço a isso.** O roubo em custódia já é o maior segmento do seguro cripto, e o risco quântico ainda não tem preço.
+
+### Fracos
+1. **O topo já está ocupado e organizado.** Coinbase, BitGo e Anchorage já têm projetos. Há um consórcio com BlackRock e Fidelity. A Project Eleven tem US$ 26 mi, Coinbase Ventures e produto em produção. A custódia institucional pós-quântica é dos incumbentes.
+2. **O produto depende de decisões de terceiros.** Enquanto o Bitcoin não escolher uma assinatura pós-quântica (o BIP-360 ainda é rascunho), ninguém consegue migrar de verdade. O cronograma da empresa fica refém da comunidade.
+3. **Data binária e incerta.** De 1 em 6 a 1 em 2 de chance de dia Q até 2035. Sem ele, a urgência fica baixa. Com ele, o preço do BTC pode desabar e **o próprio mercado servido encolhe**.
+4. **Volatilidade.** O valor exposto em dólar e a disposição de pagar oscilam com os ciclos do mercado cripto (a Chainalysis 2026 fala em mercado em baixa).
+5. **O Brasil é de stablecoin, não de bitcoin.** Cerca de 90% do fluxo é stablecoin (Galípolo). Esse risco é resolvido pelos emissores (Tether, Circle) e pelas redes, não pelo usuário. O dado de quantos brasileiros têm BTC é antigo (237 mil investidores, Receita).
+6. **A pessoa física é difícil de alcançar e cobrar.** Quem faz autocustódia costuma desconfiar de intermediários. E moedas perdidas não podem ser salvas por ninguém, porque não há chave.
+7. **As carteiras viram concorrentes.** Ledger, Trezor e os apps de carteira tendem a lançar a migração como atualização de software: funcionalidade, não empresa.
+8. **Risco jurídico e de reputação.** Recuperar ou arbitrar moedas "achadas" depois do dia Q pode ser visto como facilitar roubo. Cripto ainda carrega associação com fraude e lavagem, e não sabemos se a Norte investe no setor.
+9. **Muitas fontes do setor são interessadas** (Project Eleven, Glassnode, Ripple, corretoras), o que pode inflar o problema.
+
+### Saldo
+A custódia institucional pós-quântica está **tomada**, pelos mesmos motivos da nota de prontidão: os grandes já constroem. Mas esta oportunidade tem duas vantagens que a nota não tinha: **a exposição é medível de fora** (dados públicos na blockchain) e **o calendário cresce perto de 2035** em vez de acabar. Os pontos fracos mais graves são o 1, o 2 e o 5. O espaço que sobra está nas pontas que os grandes não atendem (pessoas, herdeiros, custodiantes médios, mercados emergentes) e na **ligação com seguro**, onde o risco ainda não tem preço.
+
+## 11. Ressalvas
 
 - Cripto é um setor com muito interesse próprio: quem mede o risco (Project Eleven, Glassnode, Ripple) frequentemente vende a solução.
 - Valores em dólar mudam com o preço do BTC; use quantidades em BTC.
