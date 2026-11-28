@@ -22,6 +22,7 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
    - **Etapa 1, checar quem é o agente do outro lado.** Defende o consumidor e tira do vendedor o risco do que o próprio agente dele faz e dos golpes.
    - **Etapa 2, confirmar que o pagamento é real.** Protege o vendedor diretamente contra fraude.
    - As etapas 3 (autorização), 4 (prova) e 5 (reembolso) ficam fora por enquanto. Concorrência e leitura em [research/transacoes-agentes.md](research/transacoes-agentes.md).
+10. **(D, 27/11) Lente de trabalho: o cenário de 2035, não o mercado de hoje.** Premissa: a maior parte das transações é feita por agentes, sem humano olhando, e a segurança precisa ser inteligente (aprender com a rede, se adaptar sozinha, agir em milissegundos). Os dados de 2026 servem só como sinais. O cenário está em [research/cenario-2035-transacoes.md](research/cenario-2035-transacoes.md).
 
 ## 1. Problema
 Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
@@ -118,7 +119,9 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] **Recorte:** antivírus + seguro para a pessoa comum que usa agente próprio no Brasil (compras, vendas, Pix). Pesquisa em [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md).
 - [x] ~~Quem paga: a pessoa, direto (B2C)~~ → **o negócio que vende (B2B)**
 - [x] **Etapas controladas:** 1 (quem é o agente do outro lado) e 2 (o pagamento é real)
-- [ ] O seguro (etapa 5) fica para depois, sai, ou entra junto com as etapas 1 e 2?
+- [ ] O seguro (etapa 5) fica para depois, sai, ou entra como garantia por trás da nota de risco do pagamento (opção G do cenário)?
+- [ ] Coração da inteligência: rede de reputação, leitura da conversa, nota de risco do pagamento, ou combinação
+- [ ] A empresa fica dentro do agente do vendedor ou entre os agentes
 - [x] **Persona:** quem vende
 - [x] **Foco:** segurança das transações feitas por agentes (não a proteção geral do agente)
 - [x] Quais momentos da transação a empresa protege primeiro → etapas 1 e 2
