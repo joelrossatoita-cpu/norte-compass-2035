@@ -86,3 +86,53 @@ Em 2035, saber que o Pix caiu é trivial. A pergunta que protege o vendedor é o
 1. Qual é o coração da inteligência: a rede de reputação (A), a leitura da conversa (B), a nota de risco do pagamento (E), ou uma combinação?
 2. A garantia do recebimento (G) entra? Ela é a ponte natural para o seguro da decisão 2.
 3. A empresa fica **dentro** do agente do vendedor (um módulo que ele instala) ou **entre** os agentes (uma camada por onde as transações passam)?
+
+---
+
+## 9. Decisão de 27/11: o coração é a rede de reputação
+
+Tudo nesta seção é cenário de 2035 **(H)**.
+
+### 9.1 A ideia em uma frase
+Cada vendedor protegido é ao mesmo tempo um **sensor** e um **beneficiário**: o que o agente dele vê em cada transação alimenta uma memória comum, e cada nova transação consulta essa memória antes de seguir.
+
+### 9.2 Do que a rede se lembra
+A reputação não é de "um agente", porque agente é descartável. A rede guarda reputação de tudo que é caro de trocar:
+
+| O que | Por que é difícil de trocar | Exemplo de sinal |
+|---|---|---|
+| **Quem responde pelo agente** (pessoa ou empresa) | Exige documento, conta, histórico real | "Os 40 agentes desta pessoa deram 3 golpes em 2 dias" |
+| **Contas que pagam e recebem** | Conta bancária tem dono e custo | "Esta conta recebeu dinheiro de golpe há 4 minutos" (liga a rede à etapa 2) |
+| **Jeito de conversar e negociar** | O golpista troca o agente, mas reaproveita o roteiro | "Este roteiro de manipulação já apareceu em 1.200 conversas" |
+| **Infraestrutura do agente** | Modelo, servidor, ferramentas usadas | "Agentes vindos desta origem têm 30 vezes mais fraude" |
+| **Histórico bom** | Leva tempo para construir | "Este agente comprou 2 mil vezes, de 300 vendedores, sem problema" |
+
+A reputação boa importa tanto quanto a ruim: o agente comprador confiável passa direto, sem fricção. O consumidor honesto também ganha (a etapa 1 "defende o consumidor").
+
+### 9.3 Como uma consulta acontece (dentro dos 5 segundos da venda)
+1. O agente comprador chega ao agente da Ana.
+2. Em milissegundos, a rede responde: **confiável**, **desconhecido** ou **suspeito**, com o motivo.
+3. Confiável: a venda segue normal. Desconhecido: o agente da Ana pede uma garantia a mais (pagamento antes, limite menor). Suspeito: a venda é recusada com educação.
+4. Depois da venda, o resultado (entregue, pago, contestado, golpe) volta para a rede e muda a reputação de todos os envolvidos.
+
+### 9.4 Por que fica mais forte com o tempo (efeito de rede)
+- Mais vendedores → mais transações vistas → golpes detectados mais cedo → menos perda → mais vendedores querem entrar.
+- Um golpe novo testado em 10 mil vendedores ao mesmo tempo é exatamente o que uma rede compartilhada vê e um vendedor sozinho não vê.
+- Isso é o que os golpistas exploram em 2035 (escala) virado contra eles.
+
+### 9.5 Como os golpistas vão atacar a rede, e a resposta
+| Ataque | Resposta possível |
+|---|---|
+| **Fazenda de reputação:** criar agentes que compram certinho por meses e depois dão um golpe grande | A reputação pesa o valor: confiança construída com compras de R$ 10 não libera uma de R$ 5 mil |
+| **Exército de agentes falsos** dando nota boa uns aos outros | A reputação vem de transações com dinheiro real e de quem responde pelo agente, não de avaliações |
+| **Vendedor desonesto** marcando clientes bons como golpistas (concorrência, vingança) | O peso de cada relato depende da reputação de quem relata; contestação com prova |
+| **Envenenar o modelo** com dados falsos para ele aprender errado | Dados vêm de resultados verificáveis (o dinheiro ficou ou não), não de opinião |
+
+### 9.6 Perguntas que o cenário abre
+- **Quem vê o quê?** Os vendedores consultam a rede, mas não podem ver os dados uns dos outros. A rede responde "confiável/suspeito e por quê", sem expor clientes (privacidade e LGPD).
+- **Quem pode errar a reputação de alguém?** Uma pessoa honesta marcada como suspeita perde vendas no Brasil inteiro. É preciso ter recurso e correção rápida. É também o maior risco de segunda ordem da empresa.
+- **Começo sem dados (partida a frio).** A rede só vale com muitos vendedores. Como ela fica útil para os primeiros?
+- **A rede é da empresa ou é um padrão aberto?** Uma rede fechada é um ativo forte; um padrão aberto se espalha mais rápido.
+
+### 9.7 Analogia (sinal de que o modelo existe)
+Redes de reputação compartilhada já sustentam setores inteiros: o bureau de crédito (Serasa) para pessoas, a rede antifraude das bandeiras de cartão e as listas compartilhadas de spam do e-mail. A diferença em 2035 é a escala, a velocidade e o fato de o "cliente" ser um agente.
