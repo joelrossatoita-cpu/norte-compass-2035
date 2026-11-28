@@ -46,6 +46,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 ## 11. Decisões e perguntas em aberto
 - [x] ~~Território: clima~~ (descartado em 27/11: previsível e muito disputado; registro em [research/clima-territorios.md](research/clima-territorios.md))
 - [x] Território: **tecnologia aplicada**, focado em problemas que surgem *porque* IA e robôs deram certo. Candidatos em [research/tecnologia-territorios.md](research/tecnologia-territorios.md).
+- [x] Pesquisa de sinais antes da tese: [research/sinais-2035.md](research/sinais-2035.md) (10 forças, 6 cruzamentos)
 - [ ] Problema dentro de tecnologia (para aprofundar: operadores remotos de robôs, cartório da realidade, seguro de agentes)
 - [ ] Formato (hipótese: site ao vivo de 2035 + modelo de negócio)
 - [ ] Idioma da entrega (hipótese: inglês, como o case)
