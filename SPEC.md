@@ -14,9 +14,14 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 2. **(D)** A empresa **previne** (protege o agente antes do erro) e **repara** (seguro que devolve o dinheiro quando algo passa).
 3. **(D)** Foco no **Brasil**: mercado grande, sem produto especializado e com o problema em escala.
 4. **(D)** Cenário de 2035: as pessoas usam **agentes próprios** em situações comuns, para comprar, vender e pagar com Pix.
-5. **(D)** **A pessoa paga direto** (B2C). A empresa fica do lado do usuário, seja qual for o banco ou o agente dele.
+5. ~~**(D)** A pessoa paga direto (B2C).~~ **Substituída pela decisão 8.**
 6. **(D)** **Persona principal: quem vende.** A pessoa que deixa o agente atender, negociar e receber por Pix.
 7. **(D, 27/11) Foco da startup: a segurança das transações feitas por agentes.** O alvo é o momento em que o dinheiro e o produto trocam de mão entre agentes, e não a proteção geral do agente (navegação, arquivos, dados). O modelo "antivírus + seguro" continua, aplicado à transação.
+8. **(D, 27/11) No começo, a venda é para negócios (B2B).** Quem paga é o negócio que vende.
+9. **(D, 27/11) A empresa controla as etapas iniciais da transação:**
+   - **Etapa 1, checar quem é o agente do outro lado.** Defende o consumidor e tira do vendedor o risco do que o próprio agente dele faz e dos golpes.
+   - **Etapa 2, confirmar que o pagamento é real.** Protege o vendedor diretamente contra fraude.
+   - As etapas 3 (autorização), 4 (prova) e 5 (reembolso) ficam fora por enquanto. Concorrência e leitura em [research/transacoes-agentes.md](research/transacoes-agentes.md).
 
 ## 1. Problema
 Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
@@ -47,7 +52,7 @@ O que torna a empresa impossível em 2026 e possível em 2035:
 
 ## 3. Cliente e persona
 - **Quem usa:** a pessoa comum que usa agente no celular para comprar, vender e pagar, sem conhecimento técnico. 65% dos brasileiros conectados usam só o celular 🟢 [TIC Domicílios 2025](https://www.cetic.br/media/docs/publicacoes/2/pt-br/20260511173151/tic_domicilios_2025_resumoexecutivo%20pt.pdf).
-- **Quem paga:** **a própria pessoa (D)**. 51% dos brasileiros pretendem gastar mais com assinaturas nos próximos 5 anos 🟡 [Vindi + Opinion Box](https://monitordomercado.com.br/noticias/421610-brasileiros-pretendem-gastar-mais-com-assinaturas-nos-proximos-cinco-anos-diz-estudo/), mas antivírus de celular sempre foi gratuito no Brasil 🔴. Ver [pesquisa §10](research/antivirus-agentes-brasil.md).
+- **Quem paga:** **o negócio que vende (D, decisão 8).** _Pesquisa anterior, de quando a decisão era B2C:_ 51% dos brasileiros pretendem gastar mais com assinaturas nos próximos 5 anos 🟡 [Vindi + Opinion Box](https://monitordomercado.com.br/noticias/421610-brasileiros-pretendem-gastar-mais-com-assinaturas-nos-proximos-cinco-anos-diz-estudo/), mas antivírus de celular sempre foi gratuito no Brasil 🔴. Ver [pesquisa §10](research/antivirus-agentes-brasil.md).
 - **Persona (rascunho, H):** _a definir com o usuário._ Ideias possíveis: uma vendedora autônoma que deixa o agente atender clientes e receber por Pix; um aposentado cujo agente paga contas e faz compras.
 
 ## 4. A empresa
@@ -111,10 +116,12 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Temas abandonados em 27/11 (arquivados em [research/arquivo/](research/arquivo/)): clima, computação quântica, criptografia pós-quântica, cripto exposta ao quântico e nota de prontidão quântica.
 - [x] Foco: segurança num mundo em que todos usam agentes. Dossiê em [research/seguranca-agentes.md](research/seguranca-agentes.md).
 - [x] **Recorte:** antivírus + seguro para a pessoa comum que usa agente próprio no Brasil (compras, vendas, Pix). Pesquisa em [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md).
-- [x] **Quem paga:** a pessoa, direto (B2C)
+- [x] ~~Quem paga: a pessoa, direto (B2C)~~ → **o negócio que vende (B2B)**
+- [x] **Etapas controladas:** 1 (quem é o agente do outro lado) e 2 (o pagamento é real)
+- [ ] O seguro (etapa 5) fica para depois, sai, ou entra junto com as etapas 1 e 2?
 - [x] **Persona:** quem vende
 - [x] **Foco:** segurança das transações feitas por agentes (não a proteção geral do agente)
-- [ ] Quais momentos da transação a empresa protege primeiro
+- [x] Quais momentos da transação a empresa protege primeiro → etapas 1 e 2
 - [ ] Gratuito vs. pago: o que entra em cada plano
 - [ ] Persona principal
 - [ ] Peso de cada bloco (prevenir, limitar, provar, reparar)
