@@ -118,7 +118,42 @@ E por dentro, com a empresa:
 - **Índice setorial:** "quão pronto está o setor bancário brasileiro?", vendido a reguladores, imprensa e associações.
 - **Dados para seguro:** a nota entra no modelo de preço da seguradora; receita por apólice avaliada.
 
-## 11. Ressalvas
+## 11. Quem já ocupa o espaço (verificação de 27/11/2026)
+
+| Camada | Quem está lá | Fonte | Tipo |
+|---|---|---|---|
+| **Inventário e migração por dentro** | SandboxAQ (AQtive Guard; contrato de 5 anos com o Pentágono; avaliação entre US$ 5,3 e 13,9 bi conforme a fonte), IBM, DigiCert, Entrust, Keyfactor e várias startups de CBOM | [SecurityWeek](https://www.securityweek.com/sandboxaq-raises-300-million-at-5-3-billion-valuation/) · [S&P Global](https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/2/quantitative-ai-company-s-us-defense-deal-highlights-evolving-cybersecurity-97460811) · [DefiLlama](https://defillama.com/pre-ipo/sandbox-aq) | 🟡/🔴 (avaliações conflitantes) |
+| **Nota externa de fornecedores** | **Black Kite** já incluiu controles de prontidão quântica no seu rating cibernético (troca de chaves híbrida, assinatura dos certificados, ativos sem caminho de migração), como parte da nota e não como nota separada | [IT Brief](https://itbrief.com.au/story/black-kite-adds-quantum-readiness-to-supplier-cyber-ratings) | 🟡 |
+| **Metodologia de avaliação de terceiros** | IDC: framework com 11 domínios e 48 perguntas; diz que **nenhuma plataforma de risco de terceiros tinha módulo quântico pronto em maio de 2026** | [IDC](https://www.idc.com/resource-center/blog/quantum-risk-is-already-here-what-buyers-must-demand-and-vendors-must-build/) | 🟡 (consultoria) |
+| **Autoavaliação gratuita do governo** | Singapura (CSA): Quantum Readiness Index, um questionário de autoavaliação | [CSA Singapura](https://isomer-user-content.by.gov.sg/36/9002b9b1-bb24-46de-8e16-e09458a14d22/Quantum%20Readiness%20Index%20dtd%2016%20Jul%2026%20V1.pdf) | 🟢 |
+| **Índices de fornecedores** | IBM Quantum-Safe Readiness Index; EY/NQCC Business Readiness Report 2026 | [IBM](https://www.ibm.com/downloads/documents/us-en/1443d5f5af4f5316) · [EY/NQCC](https://www.nqcc.ac.uk/wp-content/uploads/2026/04/EY-NQCC-Quantum-Business-Readiness-Report-2026.pdf) | 🟢 (interessados) |
+| **Medição pública e gratuita** | Cloudflare Radar mostra o quanto do tráfego de cada rede já é pós-quântico; no fim de 2025, **52% do tráfego TLS 1.3** já usava proteção pós-quântica, por atualização dos navegadores | [Cloudflare](https://www.cloudflare.com/the-net/year-in-review-25/) · [heise](https://heise.de/-11116190) · [Radar](https://radar.cloudflare.com/post-quantum/as5766) | 🟢 |
+| BitSight / SecurityScorecard | **Não confirmado** se têm nota quântica | — | — |
+
+## 12. Pontos fortes e fracos
+
+### Fortes
+1. **Demanda com data marcada.** NIST, NCSC, UE e G7 definem etapas até 2030–2035. A prontidão deixa de ser opcional e passa a ser cobrada. (seção 2)
+2. **A informação falta de verdade.** A empresa não enxerga a própria criptografia (barreira nº 1 para 41%, Entrust), e a IDC diz que nenhuma plataforma de risco de terceiros tinha módulo quântico pronto em maio de 2026.
+3. **Há compradores com dinheiro e precedente.** Seguro cibernético (US$ 15 bi → 32 bi até 2030, Munich Re), crédito (Moody's fala em risco de crédito) e a Moody's já pagou caro por uma empresa de notas (BitSight, US$ 2,4 bi).
+4. **No Brasil não existe régua.** A CMN 5.274/2025 exige política de criptografia, mas ninguém define o que é estar pronto para o quântico. Os líderes globais são americanos e focados nos EUA.
+5. **Quem define a escala tende a ficar com o mercado.** Ratings costumam virar oligopólio (Moody's, S&P, Fitch), e o histórico de dados vira barreira com o tempo.
+6. **Uma parte é medível de fora sem pedir nada:** certificados públicos, TLS e endereços de blockchain (liga com [dinheiro-digital-quantico.md](dinheiro-digital-quantico.md)).
+
+### Fracos
+1. **Quem já está ao lado entra rápido.** A Black Kite já fez. BitSight e SecurityScorecard só precisam adicionar um módulo. A SandboxAQ tem bilhões e já tem o dado de dentro. Para elas é uma **funcionalidade**, não uma empresa.
+2. **A parte medível de fora fica sem valor sozinha.** A Cloudflare mede de graça, e CDNs e navegadores migram o tráfego automaticamente (52% em 2025). A nota externa tende a 100 para todo mundo e para de diferenciar.
+3. **O risco real está por dentro, e por dentro não escala.** Equipamentos legados, arquivos antigos e dados de longa vida exigem acesso à empresa, o que vira auditoria ou consultoria: margem baixa e venda lenta.
+4. **Prazo de validade coincide com o case.** O valor da nota é máximo entre 2026 e 2035. **Em 2035, quando todos tiverem migrado, a nota converge e perde a razão de existir.** Uma "empresa de 2035" com esse produto estaria no fim do seu ciclo, não no auge.
+5. **Não há perdas para calibrar.** Seguradoras precificam com histórico de sinistros. Ainda não houve nenhum ataque quântico real, então a nota não pode provar que prevê perda. Isso mina a credibilidade justamente com quem mais pagaria.
+6. **Rating exige confiança institucional.** Reconhecimento por regulador e por seguradora leva anos; uma startup sem histórico tem dificuldade de ser a "régua".
+7. **O mercado brasileiro é pequeno.** O seguro cibernético no Brasil está na casa de centenas de milhões de reais por ano (CNseg), uma fração do mercado global.
+8. **Os dados sobre o problema vêm de quem vende a solução** (DigiCert, Entrust, IBM), o que pode inflar o tamanho da dor.
+
+### Saldo
+A leitura de que o espaço "já está tomado" está **certa para a nota genérica de prontidão**: a medição externa está virando grátis ou funcionalidade, e a interna é dominada por quem tem bilhões. Os pontos fracos 1, 2 e 4 são os mais graves para o case. Os pontos fortes que sobrevivem são mais estreitos: a ausência de régua no Brasil e a medição externa de exposição on-chain, onde os ativos são públicos e o dano é irreversível.
+
+## 13. Ressalvas
 
 - Quase todas as pesquisas de prontidão vêm de **empresas que vendem a solução** (DigiCert, Entrust, IBM, Keyfactor).
 - Os números do Citi e da Moody's foram lidos em reportagens, não nos relatórios originais.
