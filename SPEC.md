@@ -15,6 +15,8 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 3. **(D)** Foco no **Brasil**: mercado grande, sem produto especializado e com o problema em escala.
 4. **(D)** Cenário de 2035: as pessoas usam **agentes próprios** em situações comuns, para comprar, vender e pagar com Pix.
 5. **(D)** **A pessoa paga direto** (B2C). A empresa fica do lado do usuário, seja qual for o banco ou o agente dele.
+6. **(D)** **Persona principal: quem vende.** A pessoa que deixa o agente atender, negociar e receber por Pix.
+7. **(D, 27/11) Foco da startup: a segurança das transações feitas por agentes.** O alvo é o momento em que o dinheiro e o produto trocam de mão entre agentes, e não a proteção geral do agente (navegação, arquivos, dados). O modelo "antivírus + seguro" continua, aplicado à transação.
 
 ## 1. Problema
 Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pix em nome da pessoa **(H, cenário da decisão 4)**. Ele pode ser enganado de jeitos que a pessoa não vê:
@@ -25,6 +27,8 @@ Em 2035 o agente pessoal faz compras, responde vendedores, negocia e paga por Pi
 - **Ninguém responde:** pelo STJ, o banco não paga quando a transação "combina com o perfil" do cliente 🟢 [STJ](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2026/15072026-Sem-transacoes-incompativeis-com-perfil-de-cliente--banco-nao-responde-por-golpe-da-falsa-central.aspx). Um Pix feito pelo agente autorizado da própria pessoa tende a cair nesse caso **(H)**. O fornecedor do agente também não garante nada hoje **(H, a verificar nos termos de uso)**.
 
 **Em uma frase:** o golpe muda de alvo, da pessoa para o agente dela, e a pessoa continua pagando a conta.
+
+**Recorte pela decisão 7:** de tudo acima, o que importa é o que acontece na transação: com quem o agente está negociando, se o pagamento é real, se o agente tinha autorização para aquele valor e quem devolve o dinheiro se der errado. Para quem vende, o golpe clássico de hoje já é na transação: comprovante falso e Pix agendado e cancelado. 64% dos varejistas conheciam esse golpe em 2023 🟡 (Pesquisa Cielo, citada no [blog da Cielo](https://blog.cielo.com.br/produtos-e-servicos/golpe-pix-agendado/)).
 
 ## 2. Por que 2035
 O que torna a empresa impossível em 2026 e possível em 2035:
@@ -48,11 +52,11 @@ O que torna a empresa impossível em 2026 e possível em 2035:
 
 ## 4. A empresa
 - **Nome:** _a definir._
-- **Frase de uma linha (rascunho, H):** "O antivírus do seu agente, com seguro se algo passar."
-- **Como funciona para o usuário (H):** a pessoa conecta o agente dela ao serviço. O serviço observa o que o agente faz, bloqueia o que parece golpe, pede confirmação quando algo foge do padrão e, se um golpe passar, devolve o dinheiro.
+- **Frase de uma linha:** _a reescrever com o novo foco (decisão 7)._ A versão anterior era "O antivírus do seu agente, com seguro se algo passar."
+- **Como funciona para o usuário:** _a reescrever._ Antes do novo foco, a ideia era: a pessoa conecta o agente ao serviço, que observa tudo o que o agente faz. Agora o serviço entra só nas transações.
 
 ## 5. Produto
-_A definir em detalhe._ Blocos que a pesquisa sugere (todos H):
+_A definir em detalhe._ Com a decisão 7, os blocos abaixo passam a valer só dentro da transação. A linha "Prevenir" deixa de cobrir navegação e arquivos e fica restrita a checar a outra parte e o pagamento. Blocos que a pesquisa sugere (todos H):
 
 | Bloco | O que faz | Análogo hoje |
 |---|---|---|
@@ -108,6 +112,9 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Foco: segurança num mundo em que todos usam agentes. Dossiê em [research/seguranca-agentes.md](research/seguranca-agentes.md).
 - [x] **Recorte:** antivírus + seguro para a pessoa comum que usa agente próprio no Brasil (compras, vendas, Pix). Pesquisa em [research/antivirus-agentes-brasil.md](research/antivirus-agentes-brasil.md).
 - [x] **Quem paga:** a pessoa, direto (B2C)
+- [x] **Persona:** quem vende
+- [x] **Foco:** segurança das transações feitas por agentes (não a proteção geral do agente)
+- [ ] Quais momentos da transação a empresa protege primeiro
 - [ ] Gratuito vs. pago: o que entra em cada plano
 - [ ] Persona principal
 - [ ] Peso de cada bloco (prevenir, limitar, provar, reparar)

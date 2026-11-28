@@ -136,3 +136,24 @@ O que a pesquisa diz sobre vender direto ao consumidor no Brasil:
 - O brasileiro paga assinatura, mas resiste a pagar por app, e antivírus no celular sempre foi gratuito. Isso aponta para um modelo freemium: proteção básica grátis e seguro na parte paga (H). É assim que a Norton separa os planos e como o PSafe cresceu.
 - Vender direto custa caro para adquirir cliente e enfrenta o banco, que já tem o canal. A vantagem é que a empresa fica do lado da pessoa, independente de qual banco ou agente ela use.
 - O caminho realista do seguro é começar com uma seguradora parceira e, depois, virar seguradora pelo sandbox, como fizeram Píer e 88i (H).
+
+## 11. Persona: quem vende (decisão de 27/11)
+
+| Dado | Valor | Fonte |
+|---|---|---|
+| MEIs em atividade | ~13,5 milhões | 🔴 [Brasil 247](https://www.brasil247.com/?p=1022339) (data da contagem não informada) ⚠️ |
+| MEIs entre as empresas abertas de jan a abr/2026 | 78% (1,59 milhão) | 🟢 [Agência Sebrae](https://agenciasebrae.com.br/dados/meis-lideram-abertura-de-empresas-no-pais-e-ja-representam-78-dos-novos-negocios-em-2026/) |
+| MEIs que usam o WhatsApp como canal de venda | 75% (micro e pequenas: 71%) | 🟡 Pulso dos Pequenos Negócios, 12ª ed., Sebrae, via [Metrópoles](https://metropoles.com/brasil/whatsapp-se-consolida-nas-vendas-on-line-diz-pesquisa-do-sebrae) |
+| Pequenos negócios que operam no digital | 73% | 🟡 mesma fonte |
+| Empreendedores que usaram IA nas 2 semanas anteriores | 52% no Brasil, 21% nos EUA | 🟢 [Agência Sebrae](https://agenciasebrae.com.br/dados/pequenos-negocios-abracam-a-inteligencia-artificial-para-otimizar-o-tempo-e-inovar/) ⚠️ conferir a edição |
+| Um dos usos mais frequentes de IA | Automação do atendimento no WhatsApp | 🟡 [Folha PE](https://www.folhape.com.br/economia/inteligencia-artificial-ja-faz-parte-da-rotina-de-negocios-de-pequenos/503105/) |
+| Meta Business Agent para micro e pequenas empresas | 2026 | 🟡 [Sebrae PR](https://sebraepr.com.br/?p=455167) |
+
+**Golpes contra quem vende, hoje (já são golpes na transação)**
+- Comprovante falso: o golpista edita o print ou reaproveita um comprovante antigo. 🟡 [Stone](https://conteudo.stone.com.br/pix-falso/), [Nuvemshop](https://www.nuvemshop.com.br/blog/pix-falso/)
+- Pix agendado: o golpista mostra um comprovante de agendamento como se o pagamento estivesse feito e cancela depois. 🟡 [Cielo](https://blog.cielo.com.br/produtos-e-servicos/golpe-pix-agendado/), [Canaltech](https://canaltech.com.br/seguranca/golpe-do-pix-agendado-aprenda-a-identificar-e-se-proteger-219119/)
+- 64% dos varejistas conheciam esse golpe. 🟡 Pesquisa Cielo de Segurança e Prevenção à Fraude no Varejo, out/2023 (dado antigo)
+- Caso: uma pessoa aplicou o golpe do Pix agendado mais de 40 vezes num vendedor de pamonha em Nerópolis (GO). 🔴 informe do Banco Pan, citado em reportagens
+- Não foi encontrada nenhuma pesquisa de 2026 sobre golpes contra vendedores.
+
+**Leitura:** o pequeno vendedor brasileiro já vende pelo WhatsApp, já usa IA para atender e já é vítima de golpe no momento do pagamento. Quando o agente dele passar a fechar a venda e confirmar o Pix sozinho, o golpe deixa de mirar o olho do vendedor e passa a mirar o agente (H).
