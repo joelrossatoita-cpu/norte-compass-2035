@@ -131,7 +131,11 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 - **Acesso ao resultado do cliente.** A empresa precisa ver o lucro sem ver os dados, o que conversa com o relatório sem dados da etapa 6.
 - **Caixa da empresa.** A receita só chega depois que o lucro aparece, então os primeiros anos dependem da instalação e de capital.
 - **Lucro cai por fora da IA.** Se o lucro cair por causa do mercado, a empresa não recebe nada naquele período, mesmo que a fábrica esteja funcionando bem.
-- **Por quanto tempo** a empresa recebe a parte do lucro (para sempre, alguns anos, ou decrescente).
+- ~~Por quanto tempo a empresa recebe a parte do lucro~~ → decidido abaixo.
+
+**Por quanto tempo (D, 05/12), nas palavras do usuário:** "Enquanto a empresa estiver recebendo o serviço, ou seja, enquanto durar o contrato."
+- A parte do lucro é paga enquanto o cliente usa a fábrica, que segue se melhorando (etapa 6). Se o cliente encerra o contrato, o pagamento para.
+- **Ponto de atenção (H):** como o pagamento não tem fim previsto, o cliente precisa continuar vendo valor. O relatório de resultado é o que sustenta a renovação.
 - **Hardware:** se entra no custo de instalação ou se o cliente compra à parte.
 
 **Por que tende a ter margem de software, e não de consultoria:**
@@ -197,7 +201,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Cobrança: **instalação pelo tamanho da operação + ~20% do lucro adicional gerado**, sem aluguel nem assinatura (§6)
 - [x] Quem mede o resultado: **a própria empresa, entregue ao cliente em relatório** (§6)
 - [ ] Linha de base e regra de cálculo do lucro adicional
-- [ ] Por quanto tempo a empresa recebe a parte do lucro
+- [x] Prazo da parte do lucro: **enquanto durar o contrato** (§6)
 - [ ] Hardware: dentro da instalação ou à parte
 - [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
 - [ ] Nome da empresa e frase de uma linha
