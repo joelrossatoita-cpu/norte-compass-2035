@@ -188,7 +188,9 @@ _Rascunho de 05/12 (H)._
 - **Os fornecedores de modelos prontos:** perdem a média empresa como cliente de uso contínuo.
 
 ## 8. Formato da entrega
-_A definir._
+**Página interativa (D, 05/12), nas palavras do usuário:** "Página interativa será a entrega para o nosso cliente. A página deve mostrar cada um dos processos monitorados, modelos usados e o seu rendimento."
+- A página é o que o dono da indústria vê em 2035: os processos que a fábrica monitora, os modelos que rodam em cada um e o rendimento de cada modelo.
+- Especificação própria em [docs/SPEC-pagina.md](docs/SPEC-pagina.md).
 
 ## 9. Uso de IA
 Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
@@ -225,4 +227,5 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Hardware: **entra na instalação**; o diferencial é a implementação completa (§6)
 - [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
 - [ ] Nome da empresa e frase de uma linha
-- [ ] Formato, idioma e tom da entrega
+- [x] Formato da entrega: **página interativa** para o cliente, com processos, modelos e rendimento (§8, [SPEC da página](docs/SPEC-pagina.md))
+- [ ] Idioma e tom da entrega

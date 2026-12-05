@@ -37,3 +37,4 @@ Um dos três critérios do case é "como você usou IA". Este arquivo guarda o p
 | 05/12 | Claude Code | registrar persona | o dono da média indústria escolhido pelo usuário; IA trouxe as opções (dono x diretor de operações) |
 | 05/12 | Claude Code | registrar recorte dos contextos | modelos por área na base, com produto personalizado para cada cliente; IA trouxe as opções (área x tipo de indústria) |
 | 05/12 | Claude Code | registrar revisor externo | o revisor é o Harness, IA independente da própria empresa; IA apontou a questão de confiança e a transparência do relatório |
+| 05/12 | Claude Code | formato da entrega e SPEC da página | página interativa com processos, modelos e rendimento; IA criou o rascunho do SPEC da página com as decisões em aberto |
