@@ -121,6 +121,15 @@ def processa(arquivo: Path, max_claude: int, titulo: str | None) -> tuple[str, d
         if tipo == "custom-title" and not titulo:
             titulo = d.get("customTitle")
 
+        # Mensagens que o Joel mandou enquanto o Claude ainda respondia (fila)
+        if tipo == "attachment":
+            att = d.get("attachment") or {}
+            if att.get("type") == "queued_command":
+                txt = texto_usuario(att.get("prompt") or "")
+                if txt:
+                    linhas.append(f"\n### [{ts}] JOEL (enviada durante a resposta)\n\n{txt}\n")
+            continue
+
         if tipo == "user" and not d.get("isMeta"):
             conteudo = d.get("message", {}).get("content")
             if isinstance(conteudo, list):
