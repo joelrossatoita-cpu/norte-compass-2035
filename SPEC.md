@@ -109,12 +109,26 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 
 **Quem paga:** a média empresa cliente.
 
-**De onde pode vir a receita (opções):**
-| Fonte | O que cobre | Observação |
-|---|---|---|
-| **Instalação da fábrica** (valor único) | Leitura do contexto, montagem dos modelos, revisão inicial | Com produção em massa, o custo de instalar cai a cada cliente |
-| **Assinatura mensal** | Atualizações da base, modelos novos do catálogo, melhoria embutida, revisão externa | É a receita recorrente, o que um VC quer ver |
-| **Hardware in-house** | O equipamento que roda os modelos dentro do cliente | Opções: o cliente compra, a empresa aluga, ou um parceiro fornece. _A decidir._ |
+**Como a empresa cobra (D, 05/12), nas palavras do usuário:**
+1. **Instalação:** um custo inicial para instalar a fábrica na empresa do cliente, calculado pelo tamanho da operação.
+2. **Depois disso, nada de aluguel ou assinatura.** A empresa recebe uma parte da diferença que fez no cliente.
+   - Exemplo: se a mudança aumentou o lucro do cliente em 10%, a empresa recebe **cerca de 20% desse lucro adicional**, além do que já foi pago na instalação.
+
+**Por que faz sentido com o resto da ideia (H):**
+- **Combina com a fábrica.** A instalação paga o custo de montar; a parte do lucro paga a melhoria contínua, que é a etapa 6.
+- **Alinha os incentivos.** A empresa só ganha se o cliente ganhar, o que responde à maior dúvida da média empresa: 52% dos executivos brasileiros não veem resultado mensurável da IA 🟡 [Folha PE](https://www.folhape.com.br/economia/61-das-empresas-brasileiras-ainda-estao-nos-estagios-iniciais-de/524978/).
+- **Tem precedentes:**
+  - **Contratos de desempenho em eficiência energética (ESCOs):** a empresa contratada é paga exclusivamente pela economia que gera para o cliente. É o modelo previsto no Programa de Eficiência Energética do Brasil 🟢 [MMA, estudo jurídico](https://www.gov.br/mma/pt-br/assuntos/mudanca-do-clima/mitigacao/repositorio/projeto-3e/publicacoes/estudo-juridico-pee-v01.pdf) · 🟢 [EPA](https://archive.epa.gov/international/jius/web/html/esco_model.html).
+  - **Cobrança por resultado em IA (2026):** a Fin (Intercom) cobra US$ 0,99 por atendimento resolvido 🟡 [Chargebee](https://www.chargebee.com/blog/how-intercom-built-its-outcome-based-pricing-model-for-ai/); a Sierra cobra por conversa resolvida desde o lançamento e tinha mais de US$ 150 mi de receita recorrente anual em fev/2026 🔴 [Sacra](https://sacra.com/chat/h/b671f19e-623a-479f-a438-3bf4cc0fa01f/); 27% dos compradores preferem cobrança por resultado 🟡 [Futurum](https://futurumgroup.com/?p=89753).
+  - **A diferença:** esses casos cobram por tarefa resolvida ou por economia. A ideia aqui cobra uma **parte do lucro adicional da empresa inteira**, o que é mais ambicioso e mais difícil de medir.
+
+**O que precisa ser resolvido (H):**
+- **Medir a diferença.** Como separar o lucro que veio da fábrica do que veio do mercado, da sazonalidade ou de outra decisão? É preciso uma linha de base antes da instalação e uma regra combinada em contrato. As ESCOs têm o mesmo problema e usam medição e verificação independentes 🟢 [MMA, 2013](https://www.gov.br/mma/pt-br/assuntos/mudanca-do-clima/mitigacao/repositorio/projeto-3e/publicacoes/o-estado-da-arte-dos-contratos-de-desempenho-no-brasil-2013-seminario-eficiencia-energetica-e-mudanca-do-clima). **O revisor externo da etapa 6 pode cumprir esse papel.**
+- **Acesso ao resultado do cliente.** A empresa precisa ver o lucro sem ver os dados, o que conversa com o relatório sem dados da etapa 6.
+- **Caixa da empresa.** A receita só chega depois que o lucro aparece, então os primeiros anos dependem da instalação e de capital.
+- **Lucro cai por fora da IA.** Se o lucro cair por causa do mercado, a empresa não recebe nada naquele período, mesmo que a fábrica esteja funcionando bem.
+- **Por quanto tempo** a empresa recebe a parte do lucro (para sempre, alguns anos, ou decrescente).
+- **Hardware:** se entra no custo de instalação ou se o cliente compra à parte.
 
 **Por que tende a ter margem de software, e não de consultoria:**
 - A produção segue uma base única, e cada cliente custa pouco trabalho humano: só a revisão (etapa 4) e o revisor externo (etapa 6).
@@ -122,9 +136,9 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 - Contraste: a Glean, que vende produto, faz questão de separar a assinatura dos serviços 🟢 [Glean](https://glean.com/press/glean-surpasses-300m-arr-unrivaled-enterprise-context-fuels-ai-adoption); Mistral e Palantir ainda dependem de pessoas no cliente ([mercado §1](research/ia-empresas-mercado.md)).
 
 **Tamanho de mercado (fórmula; os valores ainda faltam):**
-- Mercado total = nº de médias empresas no Brasil × receita anual por cliente.
-- **Falta:** o número de médias empresas no Cempre/IBGE (o único dado encontrado é de 2002: 23.652 🔴) e o preço da assinatura e da instalação.
-- O usuário decide o preço; depois o cálculo é refeito com premissas explícitas.
+- Mercado total = nº de médias empresas no Brasil × (instalação + 20% do lucro adicional médio por cliente ao ano).
+- **Falta:** o número de médias empresas no Cempre/IBGE (o único dado encontrado é de 2002: 23.652 🔴) , o valor típico da instalação e o lucro adicional médio que a fábrica gera.
+- Com esses três números, o cálculo é refeito com premissas explícitas.
 
 ## 7. Riscos e efeitos de segunda ordem
 _Rascunho de 05/12 (H)._
@@ -139,7 +153,7 @@ _Rascunho de 05/12 (H)._
 | **Contexto único é alvo único** | Rodar in-house protege dos de fora, mas concentra tudo num lugar só dentro da empresa | Permissões por pessoa e por área, e registro de quem viu o quê |
 | **O revisor externo falha ou vaza** | É o ponto de confiança de todo o modelo | Revisor independente e auditável; o relatório nunca leva dados |
 | **Regulação:** a empresa pode ser tratada como "fornecedora" de IA (AI Act, PL 2338) | Obrigações de documentação e avaliação de risco ([2035 §3.3](research/ia-empresas-2035.md)) | A base única facilita: documenta uma vez e vale para todos os clientes |
-| **Hardware e manutenção** em empresas sem equipe de TI | Se o equipamento parar, a empresa para | Modelo de aluguel com manutenção incluída _(se o usuário escolher essa opção)_ |
+| **Hardware e manutenção** em empresas sem equipe de TI | Se o equipamento parar, a empresa para | Manutenção incluída enquanto a empresa recebe a parte do lucro (incentivo para manter tudo rodando) _(H)_ |
 
 **Efeitos de segunda ordem (quem perde quando a ideia dá certo):**
 - **A gestão média:** a horizontalização elimina camadas que só repassavam informação. A empresa precisa ajudar o cliente a redesenhar esses papéis.
@@ -176,7 +190,10 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Etapa 6: melhoria embutida em cada cliente com os próprios dados; para a base volta só um relatório sem dados, com feedback validado por um revisor externo (§5)
 - [ ] Quem é o revisor externo e o que vai no relatório
 - [ ] Revisar os rascunhos das seções 1, 2, 6 e 7 (05/12)
-- [ ] Preço: instalação, assinatura e hardware (quem compra o equipamento)
+- [x] Cobrança: **instalação pelo tamanho da operação + ~20% do lucro adicional gerado**, sem aluguel nem assinatura (§6)
+- [ ] Como medir o lucro adicional (linha de base, quem verifica)
+- [ ] Por quanto tempo a empresa recebe a parte do lucro
+- [ ] Hardware: dentro da instalação ou à parte
 - [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
 - [ ] Nome da empresa e frase de uma linha
 - [ ] Formato, idioma e tom da entrega
