@@ -19,8 +19,7 @@
 3. **O rendimento** de cada modelo e de cada processo.
 
 ## 4. Ligações com o SPEC da empresa (H)
-- **Relatório de resultado (SPEC §6):** a empresa mede as métricas e entrega ao cliente. A página pode ser esse relatório, em forma de painel.
-- **Lucro adicional e a parte de 20% (SPEC §6):** o dono quer ver quanto ganhou e quanto pagou.
+- **Modelo de cobrança (SPEC §6):** retirado em 05/12 para ser repensado. Até lá, a página não mostra quanto o dono paga.
 - **Etapa 6 e o Harness (SPEC §5):** o que voltou para a base, sem dados, e o que o Harness liberou.
 - **Tudo in-house (SPEC §4):** a página roda dentro da empresa, sem dados saindo.
 
@@ -28,7 +27,7 @@
 - [ ] A empresa-exemplo: qual indústria fictícia aparece no painel (tipo, tamanho, nome)
 - [ ] Quais áreas e processos aparecem
 - [ ] O que é "rendimento": quais métricas por modelo e por processo
-- [ ] O que entra além dos processos (lucro adicional, parte paga, Harness, linha de base)
+- [ ] O que entra além dos processos (por exemplo o Harness)
 - [ ] Interações: o que o dono pode clicar, filtrar ou simular
 - [ ] Como o "por que 2035" aparece na página
 - [ ] Visual, idioma e tom
