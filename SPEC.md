@@ -42,7 +42,13 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
   - **Como produz:** em massa, seguindo uma **base única**.
   - **Por que 2035:** isso é uma realidade exclusiva de 2035.
 - **A base única (D, 05/12):** uma **base com diversos modelos**, cada um adaptado a contextos específicos. A fábrica escolhe e adapta os modelos que servem melhor a cada empresa, em vez de usar um modelo genérico para tudo. Segundo o usuário, isso **reduz o custo e facilita a implementação**.
-  - Ligação com a aposta econômica (§0): cada tarefa vai para o modelo menor e mais barato que dá conta dela. A IA de fronteira, cada vez mais cara, fica só para o que precisar.
+  - Ligação com a aposta econômica (§0): cada tarefa vai para o modelo menor e mais barato que dá conta dela.
+- **Tudo dentro da empresa (D, 05/12):** todos os modelos rodam **in-house**, dentro da empresa cliente. Nas palavras do usuário:
+  - Dados são um tema sensível e vão ficar ainda mais. O que é da empresa deve ficar com ela.
+  - Esse é um dos pontos contra usar modelos de fronteira.
+- **Sem modelos de fronteira (D, 05/12):** a empresa não usa modelos de fronteira. Usa modelos que façam o trabalho **inteiro e com baixo custo**.
+  - Isso substitui a ideia anterior de "guardar a fronteira para o que precisar".
+  - **O que precisa ser verdade em 2035 (H):** modelos pequenos que rodam na empresa precisam fazer sozinhos o trabalho inteiro, inclusive as partes mais difíceis. Os sinais de hoje: modelos abertos estão cerca de 4 meses atrás da fronteira 🟢 [Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), e modelos de uma única placa de vídeo alcançam a fronteira com 6 a 12 meses de atraso 🟡 [Epoch AI](https://epochai.substack.com/p/whats-the-best-model-you-can-run). Em 2026, os modelos pequenos ajustados só vencem em tarefas estreitas ([mercado §2.4](research/ia-empresas-mercado.md)). Esse é o ponto que precisa mudar até 2035.
   - Os contextos podem ser recortados por área da empresa (financeiro, RH, vendas), por setor (alimentos, saúde, logística) ou pelos dois. _A detalhar._
 - **Nome, frase de uma linha:** _a definir._
 
@@ -63,7 +69,7 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
 **Sinais em 2026 de que a linha é possível (só sinais):**
 - A NVIDIA propõe um método para converter agentes de modelos grandes para modelos pequenos 🟢 [arXiv](https://arxiv.org/abs/2506.02153).
 - A Mistral criou o Forge para empresas montarem modelos próprios a partir do seu conhecimento 🟢 [Mistral](https://mistral.ai/news/forge).
-- Analistas relatam que, nos bootcamps da Palantir, um funcionário do cliente fez em 48 h um modelo melhor que os de fronteira para o caso dele 🟡 [Futurum](https://futurumgroup.com/insights/palantir-q3-fy-2026-earnings-us-commercial-revenue-overtakes-us-government/).
+- Nos bootcamps da Palantir, o cliente vai "do zero ao caso de uso" em 1 a 5 dias, ao lado de engenheiros da Palantir 🟢 [folheto da Palantir](research/fontes/palantir-aip-bootcamp.pdf). No Sovereignty Bootcamp de 21/10/2026, a construtora McCarthy mostrou um modelo aberto de 4 bilhões de parâmetros, ajustado com os próprios dados, que superou modelos maiores na sua tarefa a um custo bem menor 🟡 [CryptoBriefing](https://cryptobriefing.com/palantir-nvidia-4b-model-outperforms-larger/). Detalhes em [research/palantir-bootcamp.md](research/palantir-bootcamp.md). _(Corrigido em 05/12: a versão anterior falava em "48 h", número que nenhuma fonte confirma.)_
 - O que falta em 2026 é fazer isso **sem** equipe de engenheiros em cada cliente. Essa é a parte de 2035.
 
 ## 6. Modelo de negócio
@@ -97,5 +103,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Base única: **diversos modelos, cada um adaptado a contextos específicos**; reduz custo e facilita a implementação (§4)
 - [x] Seguir pela linha de produção em rascunho (§5): o usuário aprovou a direção em 05/12
 - [ ] Recorte dos contextos: por área, por setor ou os dois
-- [ ] Onde os modelos rodam (na empresa cliente, na nuvem da nossa empresa, misto)
+- [x] Onde os modelos rodam: **tudo in-house, dentro da empresa cliente** (§4)
+- [x] Modelos de fronteira: **não usar**; só modelos que façam o trabalho inteiro com baixo custo (§4)
+- [ ] Como a etapa 6 (volta para a base) funciona se os dados nunca saem do cliente
 - [ ] Formato, idioma e tom da entrega
