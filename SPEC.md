@@ -60,7 +60,10 @@ _Rascunho de 05/12 (H)._
   - **Por que ajuda a fábrica (H):** muitos processos se repetem entre indústrias (produção, estoque, manutenção, compras), o que deixa a base única mais forte desde os primeiros clientes. O lucro também é mais fácil de medir, o que facilita o relatório de resultado.
   - **Sinal de 2026:** a construtora McCarthy ajustou um modelo aberto de 4 bilhões de parâmetros com os pedidos de informação das obras, e o modelo superou modelos maiores na tarefa 🟡 ([palantir-bootcamp](research/palantir-bootcamp.md)).
   - Depois da indústria, a base pode seguir para outros setores.
-- **Persona:** _a definir._
+- **Persona (D, 05/12):** **o dono** da média indústria, escolhido pelo usuário.
+  - **Por que ele (H):** numa empresa média, quem assina costuma ser o dono, e ele pensa em lucro. Cobrar uma parte do lucro adicional fala diretamente com ele: ele só paga se ganhar mais.
+  - **O que ele quer ouvir (H):** quanto vai ganhar, que os dados não saem da empresa e que não vai precisar montar um time de IA.
+  - _Detalhar: um exemplo concreto de dono e empresa para a apresentação._
 
 ## 4. A empresa
 - **Modelo (D, 05/12): uma fábrica de software, não uma consultoria.** Nas palavras do usuário:
@@ -197,7 +200,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Nova ideia: implementação de IA que gerencia o contexto da empresa, com modelos específicos por cliente (§0)
 - [x] Cliente: **médias empresas brasileiras**, com escala que só fica possível em 2035 (§3)
 - [x] Setor de entrada: **indústria** (§3)
-- [ ] Persona
+- [x] Persona: **o dono da média indústria** (§3)
 - [x] O que a empresa entrega: **produto feito em massa por uma fábrica de software**, a partir de uma base única e do contexto de cada empresa, com pouco auxílio humano (§4, §5)
 - [x] Base única: **diversos modelos, cada um adaptado a contextos específicos**; reduz custo e facilita a implementação (§4)
 - [x] Seguir pela linha de produção em rascunho (§5): o usuário aprovou a direção em 05/12
