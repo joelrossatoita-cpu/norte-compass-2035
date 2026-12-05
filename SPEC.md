@@ -79,7 +79,10 @@ _Rascunho de 05/12 (H)._
 - **Sem modelos de fronteira (D, 05/12):** a empresa não usa modelos de fronteira. Usa modelos que façam o trabalho **inteiro e com baixo custo**.
   - Isso substitui a ideia anterior de "guardar a fronteira para o que precisar".
   - **O que precisa ser verdade em 2035 (H):** modelos pequenos que rodam na empresa precisam fazer sozinhos o trabalho inteiro, inclusive as partes mais difíceis. Os sinais de hoje: modelos abertos estão cerca de 4 meses atrás da fronteira 🟢 [Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), e modelos de uma única placa de vídeo alcançam a fronteira com 6 a 12 meses de atraso 🟡 [Epoch AI](https://epochai.substack.com/p/whats-the-best-model-you-can-run). Em 2026, os modelos pequenos ajustados só vencem em tarefas estreitas ([mercado §2.4](research/ia-empresas-mercado.md)). Esse é o ponto que precisa mudar até 2035.
-  - Os contextos podem ser recortados por área da empresa (financeiro, RH, vendas), por setor (alimentos, saúde, logística) ou pelos dois. _A detalhar._
+  - **Recorte por área (D, 05/12), nas palavras do usuário:** "Vamos separar por área, contudo, cada cliente recebe um produto especificado sob uma base, logo, existe a possibilidade de tornar ele mais personalizável para cada uma das empresas parceiras."
+    - A base tem modelos por **área da indústria** (por exemplo produção, estoque, manutenção, compras, vendas e financeiro). Como essas áreas existem em quase toda indústria, o mesmo modelo serve a muitos clientes.
+    - **Cada cliente recebe um produto próprio:** a fábrica parte dos modelos de área da base e os especifica para aquela empresa, com os dados dela e dentro dela.
+    - **Duas camadas (H):** a base comum dá escala e reduz custo; a personalização por cliente dá o encaixe. É o que separa a fábrica tanto do produto pronto quanto da consultoria.
 - **Nome, frase de uma linha:** _a definir._
 
 ## 5. Produto
@@ -204,7 +207,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] O que a empresa entrega: **produto feito em massa por uma fábrica de software**, a partir de uma base única e do contexto de cada empresa, com pouco auxílio humano (§4, §5)
 - [x] Base única: **diversos modelos, cada um adaptado a contextos específicos**; reduz custo e facilita a implementação (§4)
 - [x] Seguir pela linha de produção em rascunho (§5): o usuário aprovou a direção em 05/12
-- [ ] Recorte dos contextos: por área, por setor ou os dois
+- [x] Recorte dos contextos: **por área**, com produto personalizado para cada cliente sobre a base (§4)
 - [x] Onde os modelos rodam: **tudo in-house, dentro da empresa cliente** (§4)
 - [x] Modelos de fronteira: **não usar**; só modelos que façam o trabalho inteiro com baixo custo (§4)
 - [x] Etapa 6: melhoria embutida em cada cliente com os próprios dados; para a base volta só um relatório sem dados, com feedback validado por um revisor externo (§5)
