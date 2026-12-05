@@ -36,10 +36,32 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
 - **Persona:** _a definir._
 
 ## 4. A empresa
-_A definir._ Nome, frase de uma linha, como funciona do ponto de vista do usuário.
+- **Modelo (D, 05/12): uma fábrica de software, não uma consultoria.** Nas palavras do usuário:
+  - **De onde vem a escala:** a maioria das empresas, apesar de diferentes entre si, tem semelhanças.
+  - **O que a fábrica faz:** a partir do contexto da empresa, e com pouco auxílio humano, ela desenvolve o produto para aquela empresa.
+  - **Como produz:** em massa, seguindo uma **base única**.
+  - **Por que 2035:** isso é uma realidade exclusiva de 2035.
+- **Nome, frase de uma linha:** _a definir._
 
 ## 5. Produto
-_A definir._
+**A linha de produção, em rascunho (H, a validar com o usuário).** É assim que a ideia da fábrica pode funcionar:
+
+| Etapa da linha | O que acontece | Quem faz |
+|---|---|---|
+| 1. Entrada | A fábrica lê o contexto da empresa: sistemas, documentos, conversas, processos, jeito de decidir | Máquina, com autorização do cliente |
+| 2. Encaixe | Separa o que é igual a outras empresas (vem da base única) do que é só dela | Máquina |
+| 3. Montagem | Gera o produto da empresa: modelos específicos ajustados, o contexto compartilhado e os fluxos de trabalho | Máquina |
+| 4. Revisão | Pessoas da empresa confirmam o que importa: regras, limites, o que a IA pode decidir | Pouco auxílio humano |
+| 5. Operação | O produto roda; todos os funcionários trabalham sobre o mesmo contexto | Máquina + funcionários |
+| 6. Volta para a base | O que a fábrica aprende com cada empresa melhora a base única para as próximas, sem expor dados de um cliente para outro | Máquina |
+
+**Por que a etapa 6 importa (H):** ela transforma cada cliente novo em melhoria da fábrica. É o "ativo que acumula" que os dois relatórios apontaram como o que separa produto de consultoria ([mercado §5](research/ia-empresas-mercado.md), [2035 §5.3](research/ia-empresas-2035.md)).
+
+**Sinais em 2026 de que a linha é possível (só sinais):**
+- A NVIDIA propõe um método para converter agentes de modelos grandes para modelos pequenos 🟢 [arXiv](https://arxiv.org/abs/2506.02153).
+- A Mistral criou o Forge para empresas montarem modelos próprios a partir do seu conhecimento 🟢 [Mistral](https://mistral.ai/news/forge).
+- Analistas relatam que, nos bootcamps da Palantir, um funcionário do cliente fez em 48 h um modelo melhor que os de fronteira para o caso dele 🟡 [Futurum](https://futurumgroup.com/insights/palantir-q3-fy-2026-earnings-us-commercial-revenue-overtakes-us-government/).
+- O que falta em 2026 é fazer isso **sem** equipe de engenheiros em cada cliente. Essa é a parte de 2035.
 
 ## 6. Modelo de negócio
 _A definir._
@@ -68,6 +90,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Cliente: **médias empresas brasileiras**, com escala que só fica possível em 2035 (§3)
 - [ ] Setor de entrada (indústria, varejo, saúde, serviços...) ou todos
 - [ ] Persona
-- [ ] O que a empresa entrega: projeto, produto, ou os dois
+- [x] O que a empresa entrega: **produto feito em massa por uma fábrica de software**, a partir de uma base única e do contexto de cada empresa, com pouco auxílio humano (§4, §5)
+- [ ] Do que é feita a base única: semelhanças por setor, por área da empresa, ou as duas
+- [ ] Validar a linha de produção em rascunho (§5)
 - [ ] Onde os modelos rodam (na empresa cliente, na nuvem da nossa empresa, misto)
 - [ ] Formato, idioma e tom da entrega
