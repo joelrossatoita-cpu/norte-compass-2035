@@ -114,6 +114,10 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 2. **Depois disso, nada de aluguel ou assinatura.** A empresa recebe uma parte da diferença que fez no cliente.
    - Exemplo: se a mudança aumentou o lucro do cliente em 10%, a empresa recebe **cerca de 20% desse lucro adicional**, além do que já foi pago na instalação.
 
+**Quem mede o resultado (D, 05/12), nas palavras do usuário:** "A verificação de métricas com base no nosso produto deve ser feita por nós, é entregue para a empresa em uma espécie de relatório."
+- A própria empresa mede as métricas do produto e entrega ao cliente um **relatório de resultado**.
+- **Ponto de atenção (H):** quem mede também é quem recebe pela medição. Nas ESCOs, a verificação costuma ser independente justamente por isso 🟢 [MMA, 2013](https://www.gov.br/mma/pt-br/assuntos/mudanca-do-clima/mitigacao/repositorio/projeto-3e/publicacoes/o-estado-da-arte-dos-contratos-de-desempenho-no-brasil-2013-seminario-eficiencia-energetica-e-mudanca-do-clima). Formas de manter a confiança sem tirar a medição da empresa: a linha de base e a regra de cálculo fixadas em contrato antes da instalação, e o cliente com direito de conferir os números do relatório.
+
 **Por que faz sentido com o resto da ideia (H):**
 - **Combina com a fábrica.** A instalação paga o custo de montar; a parte do lucro paga a melhoria contínua, que é a etapa 6.
 - **Alinha os incentivos.** A empresa só ganha se o cliente ganhar, o que responde à maior dúvida da média empresa: 52% dos executivos brasileiros não veem resultado mensurável da IA 🟡 [Folha PE](https://www.folhape.com.br/economia/61-das-empresas-brasileiras-ainda-estao-nos-estagios-iniciais-de/524978/).
@@ -123,7 +127,7 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
   - **A diferença:** esses casos cobram por tarefa resolvida ou por economia. A ideia aqui cobra uma **parte do lucro adicional da empresa inteira**, o que é mais ambicioso e mais difícil de medir.
 
 **O que precisa ser resolvido (H):**
-- **Medir a diferença.** Como separar o lucro que veio da fábrica do que veio do mercado, da sazonalidade ou de outra decisão? É preciso uma linha de base antes da instalação e uma regra combinada em contrato. As ESCOs têm o mesmo problema e usam medição e verificação independentes 🟢 [MMA, 2013](https://www.gov.br/mma/pt-br/assuntos/mudanca-do-clima/mitigacao/repositorio/projeto-3e/publicacoes/o-estado-da-arte-dos-contratos-de-desempenho-no-brasil-2013-seminario-eficiencia-energetica-e-mudanca-do-clima). **O revisor externo da etapa 6 pode cumprir esse papel.**
+- **Medir a diferença.** Como separar o lucro que veio da fábrica do que veio do mercado, da sazonalidade ou de outra decisão? É preciso uma linha de base antes da instalação e uma regra combinada em contrato. As ESCOs têm o mesmo problema e usam medição e verificação independentes 🟢 [MMA, 2013](https://www.gov.br/mma/pt-br/assuntos/mudanca-do-clima/mitigacao/repositorio/projeto-3e/publicacoes/o-estado-da-arte-dos-contratos-de-desempenho-no-brasil-2013-seminario-eficiencia-energetica-e-mudanca-do-clima). **Decidido: a medição é feita pela própria empresa e entregue em relatório (ver acima).** Falta definir a linha de base e a regra de cálculo.
 - **Acesso ao resultado do cliente.** A empresa precisa ver o lucro sem ver os dados, o que conversa com o relatório sem dados da etapa 6.
 - **Caixa da empresa.** A receita só chega depois que o lucro aparece, então os primeiros anos dependem da instalação e de capital.
 - **Lucro cai por fora da IA.** Se o lucro cair por causa do mercado, a empresa não recebe nada naquele período, mesmo que a fábrica esteja funcionando bem.
@@ -191,7 +195,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [ ] Quem é o revisor externo e o que vai no relatório
 - [ ] Revisar os rascunhos das seções 1, 2, 6 e 7 (05/12)
 - [x] Cobrança: **instalação pelo tamanho da operação + ~20% do lucro adicional gerado**, sem aluguel nem assinatura (§6)
-- [ ] Como medir o lucro adicional (linha de base, quem verifica)
+- [x] Quem mede o resultado: **a própria empresa, entregue ao cliente em relatório** (§6)
+- [ ] Linha de base e regra de cálculo do lucro adicional
 - [ ] Por quanto tempo a empresa recebe a parte do lucro
 - [ ] Hardware: dentro da instalação ou à parte
 - [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
