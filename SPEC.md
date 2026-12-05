@@ -8,6 +8,16 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 
 ---
 
+## 0. A ideia, nas palavras do usuário (05/12)
+- **Ramo (D):** implementação de IA em empresas.
+- **Ideia-chave (D):** o maior potencial da IA será **gerenciar o contexto geral da empresa**. Com isso, todos os funcionários ficam **horizontalizados**, trabalhando sob o mesmo contexto. O trabalho pesado fica com a IA; o humano faz a parte criativa e estratégica.
+- **Aposta econômica (D):** a IA de fronteira fica cada vez mais cara e a IA simples, cada vez mais barata.
+- **Como a empresa transforma o mercado (D):** em vez de prender as empresas a modelos prontos, com seus riscos de segurança e outros, ela implementa **modelos específicos para cada caso**, adaptados ao padrão de cada cliente e seguindo a ideia-chave.
+
+**Pesquisas em andamento (sessões paralelas, 05/12):**
+- Mercado e viabilidade → `research/ia-empresas-mercado.md`
+- IA nas empresas em 2035 → `research/ia-empresas-2035.md`
+
 ## 1. Problema
 _A definir._ Qual problema importa em 2035, para quem, e por que ele não existe (ou não é resolvível) hoje.
 
@@ -46,5 +56,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Ideias abandonadas, todas arquivadas em [research/arquivo/](research/arquivo/):
   - clima, computação quântica, criptografia pós-quântica, cripto exposta ao quântico, nota de prontidão quântica (27/11)
   - segurança de transações entre agentes (05/12), com o SPEC antigo em [research/arquivo/SPEC-seguranca-transacoes.md](research/arquivo/SPEC-seguranca-transacoes.md)
-- [ ] Nova ideia
+- [x] Nova ideia: implementação de IA que gerencia o contexto da empresa, com modelos específicos por cliente (§0)
+- [ ] Tamanho e tipo de empresa cliente
+- [ ] O que a empresa entrega: projeto, produto, ou os dois
+- [ ] Onde os modelos rodam (na empresa cliente, na nuvem da nossa empresa, misto)
 - [ ] Formato, idioma e tom da entrega
