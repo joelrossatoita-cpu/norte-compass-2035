@@ -41,6 +41,9 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
   - **O que a fábrica faz:** a partir do contexto da empresa, e com pouco auxílio humano, ela desenvolve o produto para aquela empresa.
   - **Como produz:** em massa, seguindo uma **base única**.
   - **Por que 2035:** isso é uma realidade exclusiva de 2035.
+- **A base única (D, 05/12):** uma **base com diversos modelos**, cada um adaptado a contextos específicos. A fábrica escolhe e adapta os modelos que servem melhor a cada empresa, em vez de usar um modelo genérico para tudo. Segundo o usuário, isso **reduz o custo e facilita a implementação**.
+  - Ligação com a aposta econômica (§0): cada tarefa vai para o modelo menor e mais barato que dá conta dela. A IA de fronteira, cada vez mais cara, fica só para o que precisar.
+  - Os contextos podem ser recortados por área da empresa (financeiro, RH, vendas), por setor (alimentos, saúde, logística) ou pelos dois. _A detalhar._
 - **Nome, frase de uma linha:** _a definir._
 
 ## 5. Produto
@@ -91,7 +94,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [ ] Setor de entrada (indústria, varejo, saúde, serviços...) ou todos
 - [ ] Persona
 - [x] O que a empresa entrega: **produto feito em massa por uma fábrica de software**, a partir de uma base única e do contexto de cada empresa, com pouco auxílio humano (§4, §5)
-- [ ] Do que é feita a base única: semelhanças por setor, por área da empresa, ou as duas
-- [ ] Validar a linha de produção em rascunho (§5)
+- [x] Base única: **diversos modelos, cada um adaptado a contextos específicos**; reduz custo e facilita a implementação (§4)
+- [x] Seguir pela linha de produção em rascunho (§5): o usuário aprovou a direção em 05/12
+- [ ] Recorte dos contextos: por área, por setor ou os dois
 - [ ] Onde os modelos rodam (na empresa cliente, na nuvem da nossa empresa, misto)
 - [ ] Formato, idioma e tom da entrega
