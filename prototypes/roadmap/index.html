@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudos do roadmap · Norte Compass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr;font:14px system-ui,sans-serif;color:#131416;background:#f2f3f3}
+header,nav{display:flex;align-items:center;gap:6px}header{justify-content:space-between;padding:7px clamp(8px,2vw,32px);border-bottom:1px solid #cdced1}
+strong{font:500 13px ui-monospace,monospace}a{color:#41494b;text-decoration:none;padding:7px 10px;border-radius:5px}a[aria-current]{background:#d9e9ed;color:#0e3b47}iframe{height:100%;width:100%;border:0}
+@media(max-width:420px){header{font-size:12px}strong{font-size:11px}a{padding:7px}}
+</style>
+<header><strong>Norte / Roadmap</strong><nav aria-label="Protótipos"><a href="#ramais">A · Ramais</a><a href="#pranchas">B · Pranchas</a></nav></header>
+<iframe title="Protótipo de storytelling"></iframe>
+<script>
+function showVariant(){
+  const variant=location.hash==='#pranchas'?'pranchas':'ramais';
+  document.querySelector('iframe').src=variant+'.html';
+  for(const link of document.querySelectorAll('nav a')){
+    if(link.hash==='#'+variant)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+}
+addEventListener('hashchange',showVariant);
+showVariant();
+</script>
+</html>

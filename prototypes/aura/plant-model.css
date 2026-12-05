@@ -1,0 +1,20 @@
+﻿.pm-scene {
+  display:block;
+  width:100%;
+  height:auto;
+  background:radial-gradient(ellipse at 46% 58%, #f1f4f5 0, #f9fafb 63%, #fff 100%);
+  overflow:hidden;
+  font:500 10px/1.2 inherit;
+}
+.pm-scene polygon { stroke:rgba(53,78,92,.26); stroke-width:.52; stroke-linejoin:round; }
+.pm-scene .pm-floor-shadow { filter:url(#pm-soft-shadow); opacity:.28; stroke:none; pointer-events:none; }
+.pm-scene .pm-shadow { opacity:.15; stroke:none; pointer-events:none; }
+.pm-scene .pm-zone-pad { stroke:#c7d2d6; stroke-width:1; }
+.pm-scene a { cursor:pointer; }
+.pm-scene .pm-equipment:hover polygon:not(.pm-shadow), .pm-scene .pm-equipment:focus-visible polygon:not(.pm-shadow) { stroke:#345f80; stroke-width:.95; }
+.pm-scene .pm-zone:hover .pm-zone-pad, .pm-scene .pm-zone:focus-visible .pm-zone-pad { fill:#dce7ec; stroke:#7897aa; }
+.pm-scene .pm-plaque rect { fill:#fcfdfd; stroke:#c7d1d4; stroke-width:.65; }
+.pm-scene .pm-plaque text { fill:#364954; font:600 9.25px system-ui,sans-serif; letter-spacing:.01em; }
+.pm-scene .pm-label-link:hover .pm-plaque rect { stroke:#38658c; }
+.pm-scene .pm-alert-halo { fill:#bf780f; fill-opacity:.15; }
+.pm-scene .pm-alert-core { fill:#a86a13; stroke:#fff; stroke-width:1; }
