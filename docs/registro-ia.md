@@ -33,3 +33,4 @@ Um dos três critérios do case é "como você usou IA". Este arquivo guarda o p
 | 05/12 | Claude Code | registrar quem mede o resultado | a própria empresa mede as métricas e entrega um relatório ao cliente; IA apontou o conflito de interesse e formas de manter a confiança |
 | 05/12 | Claude Code | registrar prazo da parte do lucro | a parte do lucro é paga enquanto durar o contrato; IA apontou que o relatório de resultado sustenta a renovação |
 | 05/12 | Claude Code | registrar hardware | equipamento entra na instalação; implementação completa vira o diferencial; IA apontou o efeito no caixa inicial |
+| 05/12 | Claude Code | registrar setor de entrada | indústria escolhida pelo usuário; IA trouxe as opções (indústria x varejo) e o sinal do caso McCarthy |

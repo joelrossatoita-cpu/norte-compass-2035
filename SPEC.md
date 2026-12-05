@@ -56,6 +56,10 @@ _Rascunho de 05/12 (H)._
   - **Os grandes de fora também miram a média empresa, mas a americana.** É o caso da firma de implantação da Anthropic com Blackstone e Goldman 🟢 [Anthropic](https://www.anthropic.com/news/enterprise-ai-services-company).
   - **Quantas médias empresas existem:** _a levantar_ no Cempre/IBGE, filtrando por faixa de pessoal ocupado. O único número encontrado é antigo: 23.652 médias empresas em 2002 🔴. O Brasil tinha 10,6 milhões de empresas e organizações em 2024 🟢 [IBGE](https://agenciadenoticias.ibge.gov.br/pt/agencia-noticias/47285-cresce-o-numero-de-empresas-no-pais-em-2024-mas-salario-medio-fica-estavel.html?lang=pt-BR).
 - **Consequência para o produto (H):** para atender milhares de médias empresas, a implantação não pode depender de engenheiros dentro de cada cliente, como fazem Palantir e DeployCo. Ela precisa ser quase toda automática, e esse é o ponto que só fica possível em 2035.
+- **Setor de entrada (D, 05/12):** indústria, nas palavras do usuário: "Vamos focar em indústria inicialmente."
+  - **Por que ajuda a fábrica (H):** muitos processos se repetem entre indústrias (produção, estoque, manutenção, compras), o que deixa a base única mais forte desde os primeiros clientes. O lucro também é mais fácil de medir, o que facilita o relatório de resultado.
+  - **Sinal de 2026:** a construtora McCarthy ajustou um modelo aberto de 4 bilhões de parâmetros com os pedidos de informação das obras, e o modelo superou modelos maiores na tarefa 🟡 ([palantir-bootcamp](research/palantir-bootcamp.md)).
+  - Depois da indústria, a base pode seguir para outros setores.
 - **Persona:** _a definir._
 
 ## 4. A empresa
@@ -192,7 +196,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
   - segurança de transações entre agentes (05/12), com o SPEC antigo em [research/arquivo/SPEC-seguranca-transacoes.md](research/arquivo/SPEC-seguranca-transacoes.md)
 - [x] Nova ideia: implementação de IA que gerencia o contexto da empresa, com modelos específicos por cliente (§0)
 - [x] Cliente: **médias empresas brasileiras**, com escala que só fica possível em 2035 (§3)
-- [ ] Setor de entrada (indústria, varejo, saúde, serviços...) ou todos
+- [x] Setor de entrada: **indústria** (§3)
 - [ ] Persona
 - [x] O que a empresa entrega: **produto feito em massa por uma fábrica de software**, a partir de uma base única e do contexto de cada empresa, com pouco auxílio humano (§4, §5)
 - [x] Base única: **diversos modelos, cada um adaptado a contextos específicos**; reduz custo e facilita a implementação (§4)
