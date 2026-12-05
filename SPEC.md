@@ -19,10 +19,33 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 - IA nas empresas em 2035 → [research/ia-empresas-2035.md](research/ia-empresas-2035.md) (pronto)
 
 ## 1. Problema
-_A definir._ Qual problema importa em 2035, para quem, e por que ele não existe (ou não é resolvível) hoje.
+_Rascunho de 05/12, a corrigir pelo usuário. Cenário de 2035 (H); os dados de 2026 são só sinais._
+
+**Em 2035, trabalhar com IA deixou de ser vantagem e virou o jeito normal de trabalhar.** Ganha a empresa em que todos trabalham sobre o mesmo contexto: a IA faz o trabalho pesado e as pessoas cuidam do criativo e do estratégico. As grandes empresas chegam lá com equipes próprias, consultorias e plataformas caras. A média empresa brasileira fica no meio, presa entre três obstáculos:
+
+1. **O contexto está espalhado.** Cada funcionário, planilha e sistema guarda um pedaço da empresa. Uma IA sem esse contexto erra e não aprende.
+   - Sinal: a falta de memória e de contexto é a causa mais citada para a IA falhar nas empresas (MIT NANDA 🟡; Gartner 🟢). Ver [2035 §1.3](research/ia-empresas-2035.md).
+2. **Usar modelos prontos é entregar o que a empresa tem de mais seu e pagar uma conta que só cresce.** Os dados da empresa saem para fora, num tema que fica cada vez mais sensível, e o custo dos modelos de ponta sobe todo ano.
+   - Sinais: rodar a fronteira encarece de 3 a 18 vezes por ano 🟢 [arXiv](https://arxiv.org/abs/2511.23455); 89% das organizações cortaram ou refizeram planos de IA por custo 🟡 [ITPro](https://www.itpro.com/uk/technology/artificial-intelligence/ais-price-tag-is-starting-to-shape-its-path-through-the-enterprise-89-percent-of-enterprises-have-scaled-back-ai-deployments-over-token-costs-and-theyre-still-struggling-to-track-spending); 1 em cada 5 organizações sofreu ataque ligado a IA não aprovada 🟡 [VentureBeat](https://venturebeat.com/business/ibm-shadow-ai-breaches-cost-670k-more-97-of-firms-lack-controls).
+3. **Ter IA própria exige uma equipe que a média empresa não tem.** Ajustar, instalar e manter modelos dentro de casa é trabalho de engenheiro especializado.
+   - Sinais: 48% das empresas brasileiras citam a falta de profissionais de IA como barreira (AWS) 🟡; a Palantir faz isso em 1 a 5 dias, mas com engenheiros dela ao lado do cliente 🟢 ([palantir-bootcamp.md](research/palantir-bootcamp.md)).
+
+**Em uma frase:** em 2035, a média empresa brasileira precisa de uma IA que conheça a empresa inteira, rode dentro de casa e custe pouco, e não tem como construí-la sozinha.
 
 ## 2. Por que 2035
-_A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só como prova de que o caminho existe.
+_Rascunho de 05/12 (H)._
+
+| O que precisa existir | Em 2026 (sinal) | Em 2035 (H) |
+|---|---|---|
+| **Modelos pequenos fazem o trabalho inteiro** | Só vencem em tarefas estreitas; os abertos estão ~4 meses atrás da fronteira 🟢 [Epoch](https://epoch.ai/data-insights/open-closed-eci-gap) | Modelos que cabem no servidor de uma média empresa fazem o que a fronteira fazia poucos anos antes |
+| **O custo da mesma tarefa despenca** | O preço de um nível fixo de desempenho cai ~13 vezes por ano 🟢 [Epoch](https://epoch.ai/publications/the-plunging-price-of-thought) | Rodar a IA da empresa em casa custa menos que pagar por uso a um laboratório |
+| **Hardware de IA comum nas empresas** | 33% dos PCs vendidos com chip de IA em 2025 → 79% em 2030 (previsão) 🟡 [Omdia](https://omdia.tech.informa.com/blogs/2026/oct/as-enterprise-ai-spend-continues-to-rise-the-pc-ecosystem-must-define-the-on-device-case-for-hybrid-ai) | Rodar modelos in-house é tão normal quanto ter um servidor |
+| **IA que monta IA** | A Palantir ajusta modelos para o cliente em 1 a 5 dias, com engenheiros 🟢 | A fábrica lê o contexto, escolhe e ajusta os modelos com pouco auxílio humano |
+| **Dados ficam em casa** | Previsão: 60% das empresas reguladas levam a IA para infraestrutura própria até 2028 🟢 [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-01-29-gartner-predicts-35-percent-of-countries-will-be-locked-into-region-specific-ai-platforms-by-2027) | Manter dados e modelos dentro da empresa vira padrão e, em setores regulados, regra |
+| **Organização plana aceita** | 74% esperam times menores com IA 🟢 [Gartner](https://www.gartner.com/en/articles/ai-shaped-organization); a McKinsey fala em "organização agêntica" 🟢 | Trabalhar horizontalizado sobre um contexto único é o modelo de gestão esperado |
+
+**Por que não hoje:** os modelos pequenos ainda não fazem o trabalho inteiro, montar IA própria exige engenheiros em cada cliente e quase nenhuma média empresa tem hardware para rodar modelos em casa.
+**Por que não é mágica:** cada peça já existe em 2026, em teste ou nas grandes empresas. A fábrica junta as peças e as leva para milhares de médias empresas.
 
 ## 3. Cliente e persona
 - **Cliente (D, 05/12):** **médias empresas brasileiras.**
@@ -82,10 +105,46 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
 - O que falta em 2026 é fazer isso **sem** equipe de engenheiros em cada cliente. Essa é a parte de 2035.
 
 ## 6. Modelo de negócio
-_A definir._
+_Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
+
+**Quem paga:** a média empresa cliente.
+
+**De onde pode vir a receita (opções):**
+| Fonte | O que cobre | Observação |
+|---|---|---|
+| **Instalação da fábrica** (valor único) | Leitura do contexto, montagem dos modelos, revisão inicial | Com produção em massa, o custo de instalar cai a cada cliente |
+| **Assinatura mensal** | Atualizações da base, modelos novos do catálogo, melhoria embutida, revisão externa | É a receita recorrente, o que um VC quer ver |
+| **Hardware in-house** | O equipamento que roda os modelos dentro do cliente | Opções: o cliente compra, a empresa aluga, ou um parceiro fornece. _A decidir._ |
+
+**Por que tende a ter margem de software, e não de consultoria:**
+- A produção segue uma base única, e cada cliente custa pouco trabalho humano: só a revisão (etapa 4) e o revisor externo (etapa 6).
+- Cada cliente melhora a base para os próximos, sem expor dados. Quanto mais clientes, melhor e mais barata a fábrica fica.
+- Contraste: a Glean, que vende produto, faz questão de separar a assinatura dos serviços 🟢 [Glean](https://glean.com/press/glean-surpasses-300m-arr-unrivaled-enterprise-context-fuels-ai-adoption); Mistral e Palantir ainda dependem de pessoas no cliente ([mercado §1](research/ia-empresas-mercado.md)).
+
+**Tamanho de mercado (fórmula; os valores ainda faltam):**
+- Mercado total = nº de médias empresas no Brasil × receita anual por cliente.
+- **Falta:** o número de médias empresas no Cempre/IBGE (o único dado encontrado é de 2002: 23.652 🔴) e o preço da assinatura e da instalação.
+- O usuário decide o preço; depois o cálculo é refeito com premissas explícitas.
 
 ## 7. Riscos e efeitos de segunda ordem
-_A definir._
+_Rascunho de 05/12 (H)._
+
+| Risco | Por que importa | Resposta possível |
+|---|---|---|
+| **A aposta técnica falha:** em 2035 os modelos pequenos ainda não fazem o trabalho inteiro | A decisão de não usar a fronteira fica cara: o cliente perde qualidade | Quebrar o trabalho em tarefas menores, cada uma com o modelo certo do catálogo. A base existe para isso |
+| **Microsoft e Google** oferecem contexto da empresa com nuvem soberana | Já guardam os e-mails e os documentos das empresas ([mercado §5](research/ia-empresas-mercado.md)) | O diferencial é rodar tudo dentro da empresa, sem nuvem de terceiros, e a base feita para a média empresa brasileira |
+| **Laboratórios lançam versões locais** (Mistral Forge; Cohere, que roda em 2 placas de vídeo) | Mesma proposta, com marca global | Eles vendem o modelo; a fábrica entrega a empresa funcionando sobre um contexto único, com pouco auxílio humano |
+| **A Palantir desce para a média empresa** | É a concorrente mais próxima da ideia | O modelo dela depende de bootcamp e engenheiros, o que não escala para milhares de médias empresas |
+| **"Pouco auxílio humano" não se confirma** | A empresa vira consultoria, com margem baixa | Medir o tempo humano por cliente e colocar uma meta de queda a cada geração da base |
+| **Contexto único é alvo único** | Rodar in-house protege dos de fora, mas concentra tudo num lugar só dentro da empresa | Permissões por pessoa e por área, e registro de quem viu o quê |
+| **O revisor externo falha ou vaza** | É o ponto de confiança de todo o modelo | Revisor independente e auditável; o relatório nunca leva dados |
+| **Regulação:** a empresa pode ser tratada como "fornecedora" de IA (AI Act, PL 2338) | Obrigações de documentação e avaliação de risco ([2035 §3.3](research/ia-empresas-2035.md)) | A base única facilita: documenta uma vez e vale para todos os clientes |
+| **Hardware e manutenção** em empresas sem equipe de TI | Se o equipamento parar, a empresa para | Modelo de aluguel com manutenção incluída _(se o usuário escolher essa opção)_ |
+
+**Efeitos de segunda ordem (quem perde quando a ideia dá certo):**
+- **A gestão média:** a horizontalização elimina camadas que só repassavam informação. A empresa precisa ajudar o cliente a redesenhar esses papéis.
+- **Os jovens em início de carreira:** se a IA faz o trabalho pesado, onde os juniores aprendem? Em 2026, o emprego de jovens de 22 a 25 anos em ocupações expostas à IA já está ~19% abaixo do esperado nos EUA 🟢 [Stanford](https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine/). Quem forma os estrategistas de 2035?
+- **Os fornecedores de modelos prontos:** perdem a média empresa como cliente de uso contínuo.
 
 ## 8. Formato da entrega
 _A definir._
@@ -116,4 +175,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Modelos de fronteira: **não usar**; só modelos que façam o trabalho inteiro com baixo custo (§4)
 - [x] Etapa 6: melhoria embutida em cada cliente com os próprios dados; para a base volta só um relatório sem dados, com feedback validado por um revisor externo (§5)
 - [ ] Quem é o revisor externo e o que vai no relatório
+- [ ] Revisar os rascunhos das seções 1, 2, 6 e 7 (05/12)
+- [ ] Preço: instalação, assinatura e hardware (quem compra o equipamento)
+- [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
+- [ ] Nome da empresa e frase de uma linha
 - [ ] Formato, idioma e tom da entrega
