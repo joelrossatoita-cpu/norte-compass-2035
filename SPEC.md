@@ -136,7 +136,12 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 **Por quanto tempo (D, 05/12), nas palavras do usuário:** "Enquanto a empresa estiver recebendo o serviço, ou seja, enquanto durar o contrato."
 - A parte do lucro é paga enquanto o cliente usa a fábrica, que segue se melhorando (etapa 6). Se o cliente encerra o contrato, o pagamento para.
 - **Ponto de atenção (H):** como o pagamento não tem fim previsto, o cliente precisa continuar vendo valor. O relatório de resultado é o que sustenta a renovação.
-- **Hardware:** se entra no custo de instalação ou se o cliente compra à parte.
+- ~~Hardware~~ → decidido abaixo.
+
+**Hardware (D, 05/12), nas palavras do usuário:** "A nossa empresa fará tudo o que for necessário. Entra na instalação. O diferencial da nossa empresa é justamente a implementação completa."
+- O equipamento onde os modelos rodam entra no custo de instalação. O cliente não compra nem configura nada.
+- **Diferencial:** implementação completa, do equipamento aos modelos em operação.
+- **Ponto de atenção (H):** a instalação fica mais cara e a empresa gasta mais antes de receber a parte do lucro, o que aumenta a necessidade de capital no início (ver "Caixa da empresa").
 
 **Por que tende a ter margem de software, e não de consultoria:**
 - A produção segue uma base única, e cada cliente custa pouco trabalho humano: só a revisão (etapa 4) e o revisor externo (etapa 6).
@@ -202,7 +207,7 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Quem mede o resultado: **a própria empresa, entregue ao cliente em relatório** (§6)
 - [ ] Linha de base e regra de cálculo do lucro adicional
 - [x] Prazo da parte do lucro: **enquanto durar o contrato** (§6)
-- [ ] Hardware: dentro da instalação ou à parte
+- [x] Hardware: **entra na instalação**; o diferencial é a implementação completa (§6)
 - [ ] Número de médias empresas (Cempre/IBGE) para o tamanho de mercado
 - [ ] Nome da empresa e frase de uma linha
 - [ ] Formato, idioma e tom da entrega
