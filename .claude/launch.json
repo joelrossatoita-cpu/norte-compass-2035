@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototypes",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5178", "--directory", "C:/Users/joelr/OneDrive/Desktop/norte-compass-2035/prototypes"],
+      "port": 5178
+    }
+  ]
+}

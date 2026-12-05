@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condutta network — Prototype B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Prototype B — "Data terminal": a control room read through the shift.
+   Face: every figure and time in IBM Plex Mono so digits stack like a test log; the one accent is the
+   orange of high-voltage cable, used only as a 1px selection line and on the main data element.
+   Grid: canvas = 1fr + 384px rail, 24px gap, 32px padding. */
+:root{
+  --ground:#171719; --surface:#131217; --raised:#212023; --border:#26262a; --rule:#1d1c21; --control:#3a3a3e;
+  --text:#fff; --muted:#8a8c92; --accent:#f08a24; --positive:#44a282; --negative:#e5566f; --warning:#d9a441;
+  --chart-1:#f2f2f3; --chart-hv:#f08a24;
+  --pill-pos-bg:#1b2828; --pill-pos-ink:#5fc39c; --pill-neg-bg:#2c1a20; --pill-neg-ink:#e5566f;
+  --pill-warn-bg:#2a2416; --pill-warn-ink:#d9a441; --pill-neu-bg:#212023; --pill-neu-ink:#bdbdc0;
+  --shadow:0 12px 28px rgba(0,0,0,.2);
+  --radius-card:6px; --gap:24px; --pad:32px; --rail:55px;
+  --font:"Public Sans",Inter,system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.5 var(--font);font-variant-numeric:tabular-nums;color:var(--text);background:var(--ground);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.fig{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* ---------- Opening: one screen per chapter, read by scrolling ---------- */
+.story{max-width:1280px;margin:0 auto;padding:0 32px}
+.story-top{position:sticky;top:0;z-index:5;background:var(--ground);display:flex;justify-content:space-between;align-items:center;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.mark{width:22px;height:22px}
+.chap{min-height:calc(100vh - 56px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:72px;align-items:center;padding:48px 0;border-top:1px solid var(--border)}
+.chap:first-of-type{border-top:0}
+.chap h1,.chap h2{font-size:clamp(40px,5.4vw,78px);line-height:.98;letter-spacing:-.035em;font-weight:700;max-width:12ch}
+.chap .lead{font-size:20px;line-height:1.5;margin-top:28px;max-width:36ch;color:#e6e6e8}
+.when{font-family:var(--mono);color:var(--accent);font-size:14px;margin-bottom:18px;display:block}
+.sig{list-style:none;padding:0;display:grid;gap:0}
+.sig li{padding:18px 0;border-top:1px solid var(--border);display:grid;grid-template-columns:auto 1fr;gap:4px 18px}
+.sig .k{font-family:var(--mono);font-size:30px;color:var(--text);grid-row:span 2;min-width:3.2ch}
+.sig .src{color:var(--muted);font-size:12px}
+.sig .f{font-size:15px}
+.figs{display:grid;gap:0}
+.figs .r{display:grid;grid-template-columns:1fr auto auto;gap:24px;padding:18px 0;border-top:1px solid var(--border);align-items:baseline}
+.figs .a{font-family:var(--mono);color:var(--muted);font-size:18px}
+.figs .b{font-family:var(--mono);font-size:34px;color:var(--accent)}
+.pts{list-style:none;padding:0;display:grid;gap:0}
+.pts li{padding:16px 0;border-top:1px solid var(--border);font-size:16px}
+.doors{display:grid;gap:14px}
+.door{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:22px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.door:hover{border-color:var(--control)}
+.door strong{font-size:18px}
+.door span{color:var(--muted);font-size:14px}
+.linkish{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+/* the floor drawing: the factory seen from above */
+.floor{width:100%;height:auto;display:block}
+
+/* ---------- App ---------- */
+.app{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh}
+.rail{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;position:sticky;top:0;height:100vh}
+.rail .mark{margin-bottom:18px}
+.ri{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--muted);position:relative}
+.ri svg{width:18px;height:18px}
+.ri:hover{color:var(--text)}
+.ri[aria-current=page]{color:var(--text)}
+.ri[aria-current=page]::after{content:"";position:absolute;right:-8px;top:10px;bottom:10px;width:1px;background:var(--accent)}
+.rail .gap{flex:1}
+.canvas{padding:28px var(--pad) 48px;max-width:1500px}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.titlerow h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:15px;color:#d6d6d9;margin-top:4px;max-width:72ch}
+.btn{height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--control);background:none;white-space:nowrap}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:#fff;color:#111;border-color:#fff;font-weight:600}
+.btn.primary:hover{background:#e6e6e6}
+.btn:disabled{opacity:.4;cursor:default}
+.scope{display:flex;gap:22px;align-items:center;margin:20px 0 20px;border-bottom:1px solid var(--border)}
+.scope button{background:none;border:0;padding:8px 0 10px;color:var(--muted);position:relative}
+.scope button[aria-pressed=true]{color:var(--text)}
+.scope button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--accent)}
+.scope .stamp{margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:var(--gap);align-items:start}
+.col{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow)}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 0;gap:12px}
+.card-h h2,.card-h h3{font-size:16px;font-weight:600}
+.card-h .m{color:var(--muted);font-size:12px}
+.railh{font-size:16px;font-weight:600;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr)}
+.kpi{padding:16px 18px;border-right:1px solid var(--border);display:grid;gap:4px}
+.kpi:last-child{border-right:0}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .v{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;color:var(--muted);margin-left:2px}
+.kpi .c{font-size:12px;color:var(--muted)}
+.up{color:var(--positive)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500}
+.pill.warn{background:var(--pill-warn-bg);color:var(--pill-warn-ink)} .pill.pos{background:var(--pill-pos-bg);color:var(--pill-pos-ink)} .pill.neu{background:var(--pill-neu-bg);color:var(--pill-neu-ink)}
+svg text{font-family:var(--mono)}
+.chart{padding:8px 18px 14px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+details.calc{padding:0 18px 16px}
+details.calc summary{cursor:pointer;list-style:none;color:var(--text);text-decoration:underline;text-underline-offset:3px;display:inline-block}
+details.calc summary::-webkit-details-marker{display:none}
+.calc table{width:100%;border-collapse:collapse;margin-top:10px}
+.calc td{padding:8px 0;border-top:1px solid var(--rule)}
+.calc td:last-child{text-align:right;font-family:var(--mono)}
+.calc tr.t td{border-top:1px solid var(--control);font-weight:600}
+.list{list-style:none;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:0 18px;height:45px;align-items:center;border-top:1px solid var(--rule)}
+.list li:first-child{border-top:0}
+.list .fig{font-size:13px}
+.dec{padding:18px;display:grid;gap:12px}
+.dec h3{font-size:17px;font-weight:600;line-height:1.3}
+.bar2{display:flex;height:22px;gap:2px}
+.bar2 span{display:flex;align-items:center;padding:0 8px;font-family:var(--mono);font-size:11px}
+.bar2 .a{background:var(--accent);color:#1a0e02} .bar2 .b{background:var(--raised);color:var(--muted)}
+.dec .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cost{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:12px;border-top:1px solid var(--rule);padding-top:12px}
+.cost dd{font-family:var(--mono);text-align:right}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:12px;font-weight:400;color:var(--muted);text-align:left;padding:12px 18px 8px}
+.t td{padding:0 18px;height:46px;border-top:1px solid var(--rule)}
+.t .r{text-align:right;font-family:var(--mono)}
+.step{display:inline-flex;align-items:center;gap:0;border:1px solid var(--control);border-radius:999px}
+.step button{width:28px;height:26px;background:none;border:0;color:var(--muted)}
+.step button:hover:not(:disabled){color:var(--text)}
+.step button:disabled{opacity:.3}
+.step .lv{font-family:var(--mono);min-width:168px;text-align:center;font-size:12px;white-space:nowrap}
+tr.changed .lv{color:var(--accent)}
+.eff{font-size:12px;color:var(--muted)}
+
+/* operation: lanes */
+.lanes{padding:6px 18px 6px}
+.lanes svg{width:100%;height:auto;display:block}
+.lane-label{fill:#d6d6d9;font-family:var(--font);font-size:12px}
+.ev{cursor:pointer}
+.ev rect{fill:var(--raised);stroke:var(--control)}
+.ev.done rect{fill:#3a2a1a;stroke:var(--accent)}
+.ev.cur rect{fill:var(--accent);stroke:var(--accent)}
+.ev:focus{outline:none}
+.ev:focus-visible rect{stroke:#fff;stroke-width:2}
+.scrub{display:flex;align-items:center;gap:14px;padding:4px 18px 16px}
+.scrub input{flex:1;accent-color:var(--accent)}
+.log{list-style:none;padding:0;max-height:none}
+.log li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:12px 18px;border-top:1px solid var(--rule);opacity:.45}
+.log li.past{opacity:1}
+.log li.cur{opacity:1;box-shadow:inset 1px 0 0 var(--accent)}
+.log .tm{font-family:var(--mono);color:var(--muted)}
+.log b{display:block;font-weight:600;font-size:13px}
+.log p{color:#d6d6d9}
+.agents{display:grid;grid-template-columns:repeat(5,1fr)}
+.ag{background:none;border:0;border-right:1px solid var(--border);text-align:left;padding:14px 16px;display:grid;gap:4px;position:relative}
+.ag:last-child{border-right:0}
+.ag[aria-pressed=true]::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--accent)}
+.ag .n{font-weight:600}
+.ag .md{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ag .v{font-family:var(--mono);font-size:20px}
+.agd{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.agd div{padding:14px 16px;border-right:1px solid var(--rule)}
+.agd div:last-child{border-right:0}
+.agd .l{color:var(--muted);font-size:12px}
+.agd .v{font-family:var(--mono);font-size:15px}
+.cyc{display:grid;grid-template-columns:repeat(5,1fr)}
+.cyc div{padding:14px 16px;border-right:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.cyc div:last-child{border-right:0}
+.cyc div.on{color:var(--text);box-shadow:inset 0 1px 0 var(--accent)}
+.cyc b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0;max-width:780px;width:calc(100% - 32px);box-shadow:0 24px 64px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:28px 30px}
+.dlg h2{font-size:24px;font-weight:700}
+.dlg .lead{color:#d6d6d9;margin:8px 0 16px;font-size:15px}
+.dlg .t td{height:auto;padding:12px 18px;vertical-align:top}
+.dlg-foot{padding:0 30px 22px;display:flex;justify-content:flex-end}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:1180px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(3){border-right:0}.kpi{border-bottom:1px solid var(--border)}}
+@media (max-width:760px){
+  .story{padding:0 18px}
+  .chap{grid-template-columns:1fr;gap:32px;min-height:auto;padding:56px 0}
+  .app{grid-template-columns:1fr}
+  .rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:56px;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--border);background:var(--ground);z-index:10;padding:0}
+  .rail .mark,.rail .gap{display:none}
+  .ri[aria-current=page]::after{right:10px;left:10px;top:auto;bottom:-6px;width:auto;height:1px}
+  .canvas{padding:20px 16px 88px}
+  .titlerow{flex-direction:column;align-items:flex-start}
+  .kpis{grid-template-columns:1fr 1fr}.kpi{border-right:1px solid var(--border)!important}.kpi:nth-child(2n){border-right:0!important}
+  .agents{grid-template-columns:1fr 1fr}.agd,.cyc{grid-template-columns:1fr 1fr}
+  .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="story">
+  <div class="story">
+    <div class="story-top">
+      <div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="none" stroke="#f08a24" stroke-width="1.5"/><path d="M5 15h4l3-7 3 7h4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Condutta network</div>
+      <button class="linkish" data-open-ai>How we built this with AI</button>
+    </div>
+    <div id="chapters"></div>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <nav class="rail" aria-label="Main">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="none" stroke="#f08a24" stroke-width="1.5"/><path d="M5 15h4l3-7 3 7h4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="ri" data-view="owner" aria-label="Owner panel" title="Owner panel" aria-current="page"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 15h14M4 12V8M9 12V3M14 12V6"/></svg></button>
+    <button class="ri" data-view="op" aria-label="Operation" title="Operation"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h14M2 9h14M2 14h14"/><circle cx="6" cy="4" r="1.5" fill="currentColor"/><circle cx="11" cy="9" r="1.5" fill="currentColor"/><circle cx="8" cy="14" r="1.5" fill="currentColor"/></svg></button>
+    <div class="gap"></div>
+    <button class="ri" data-open-ai aria-label="How we built this with AI" title="How we built this with AI"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7"/><path d="M9 8.5V13M9 5.5h.01"/></svg></button>
+    <button class="ri" id="toStory" aria-label="Back to the story" title="Back to the story"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M11 3L5 9l6 6"/></svg></button>
+  </nav>
+  <main class="canvas" id="canvas"></main>
+</div>
+
+<dialog id="aiDlg" aria-labelledby="aiT"><div class="dlg" id="aiBody"></div><div class="dlg-foot"><button class="btn" data-close>Close</button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const st = { view: "owner", range: "today", decision: null, auto: Object.fromEntries(D.autonomy.map(r => [r.id, r.level])), t: 0, agent: "quality" };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); };
+
+/* AI dialog */
+$("#aiBody").innerHTML = `<h2 id="aiT">How we built this with AI</h2><p class="lead">${D.builtWithAI.lead}</p><table class="t"><tbody>${D.builtWithAI.rows.map(r => `<tr><td style="font-weight:600;width:30%">${r.what}<div class="muted" style="font-weight:400;font-size:12px">${r.tool}</div></td><td>${r.outcome}</td></tr>`).join("")}</tbody></table>`;
+document.querySelectorAll("[data-open-ai]").forEach(b => b.onclick = () => $("#aiDlg").showModal());
+$("#aiDlg [data-close]").onclick = () => $("#aiDlg").close();
+
+/* ---------- Opening ---------- */
+const floorSVG = `<svg class="floor" viewBox="0 0 480 300" role="img" aria-label="Plan of the Condutta floor: cutting and crimping, robotic assembly cells, high-voltage test, shipping">
+ <rect x="1" y="1" width="478" height="298" fill="none" stroke="#3a3a3e"/>
+ ${[0,1,2,3].map(i => `<rect x="${24 + i * 56}" y="28" width="44" height="60" fill="#212023"/><circle cx="${46 + i * 56}" cy="58" r="10" fill="none" stroke="#f08a24" stroke-width="1.5"/>`).join("")}
+ <text x="24" y="108" font-size="11" fill="#8a8c92">Cutting and crimping</text>
+ ${[0,1,2].map(i => `<rect x="${260 + i * 70}" y="28" width="56" height="80" fill="#212023"/><path d="M${276 + i * 70} 90 l10 -30 l12 10" stroke="#fff" stroke-width="1.5" fill="none"/>`).join("")}
+ <text x="260" y="128" font-size="11" fill="#8a8c92">Robotic assembly cells</text>
+ <rect x="24" y="170" width="200" height="70" fill="#212023"/><text x="24" y="262" font-size="11" fill="#8a8c92">High-voltage test, 100% of parts</text>
+ <rect x="300" y="170" width="156" height="70" fill="#212023"/><text x="300" y="262" font-size="11" fill="#8a8c92">Shipping to the carmakers</text>
+ <path d="M60 145 H420" stroke="#8a8c92" stroke-dasharray="4 6"/><rect x="150" y="139" width="18" height="12" fill="#f08a24"/><rect x="330" y="139" width="18" height="12" fill="#f08a24"/>
+ <text x="190" y="158" font-size="10" fill="#8a8c92">autonomous carts</text>
+</svg>`;
+const chapters = D.story.map((s, i) => {
+  const H = i === 0 ? "h1" : "h2";
+  let right = "";
+  if (s.signals) right = `<ul class="sig">${s.signals.map(x => { const k = (x.fact.match(/\d+[×%]?/) || [""])[0]; return `<li><span class="k">${k}</span><span class="f">${x.fact}</span><span class="src">${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.src}</a>` : x.src} · signal from 2026</span></li>`; }).join("")}</ul>`;
+  if (s.figures) right = `<div><div class="figs"><div class="r muted" style="border-top:0;padding-bottom:6px"><span></span><span>2026</span><span>2035</span></div>${s.figures.map(f => `<div class="r"><span>${f.label}</span><span class="a">${f.b === "R$ 860k" ? f.a : f.a}</span><span class="b">${f.b}</span></div>`).join("")}</div><div style="margin-top:28px">${floorSVG}</div></div>`;
+  if (s.points) right = `<ul class="pts">${s.points.map(p => `<li>${p}</li>`).join("")}</ul>`;
+  if (s.key === "enter") right = `<div class="doors">
+    <button class="door" data-go="owner"><strong>Enter as the owner</strong><span>Marina's morning screen: the profit the network adds, the one decision waiting for her, and how far the network may decide alone.</span></button>
+    <button class="door" data-go="op"><strong>Enter the operation</strong><span>The shift as a log: every agent, robot and person on one timeline. Scrub through the morning the insulation failed.</span></button>
+    <p class="muted">In this prototype both views share one place. In the product they are separate accesses.</p></div>`;
+  const stamp = ["2026 → 2035", "The shop floor", "Camaçari, Bahia", "Us", "Tuesday 6 Nov 2035 · 08:00"][i];
+  return `<section class="chap"><div><span class="when">${stamp}</span><${H}>${s.title}</${H}><p class="lead">${s.lead}</p></div>${right}</section>`;
+}).join("");
+$("#chapters").innerHTML = chapters;
+$("#chapters").onclick = e => { const d = e.target.closest("[data-go]"); if (d) openApp(d.dataset.go); };
+function openApp(v) { $("#story").hidden = true; $("#app").hidden = false; setView(v); window.scrollTo(0, 0); }
+$("#toStory").onclick = () => { $("#app").hidden = true; $("#story").hidden = false; };
+document.querySelectorAll(".ri[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+function setView(v) {
+  st.view = v;
+  document.querySelectorAll(".ri[data-view]").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  v === "owner" ? owner() : operation();
+}
+
+/* ---------- Owner ---------- */
+// October daily additional profit, deterministic, scaled so the days sum to the month total
+function days(total, seed) { let a = [], x = seed; for (let i = 0; i < 31; i++) { x = (x * 9301 + 49297) % 233280; a.push(0.6 + x / 233280); } const s = a.reduce((p, c) => p + c, 0); return a.map(v => v * total / s); }
+const oct = days(D.profit.total, 7), sep = days(D.profit.history[4].v, 3).slice(0, 30);
+const cum = a => a.reduce((o, v) => (o.push((o.at(-1) || 0) + v), o), []);
+function cumChart() {
+  const w = 760, h = 220, pl = 46, pb = 24, pt = 12, max = 1000, co = cum(oct), cs = cum(sep);
+  const x = i => pl + (w - pl - 60) * i / 30, y = v => pt + (h - pt - pb) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Additional profit accumulated through October against September">`;
+  [0, 250, 500, 750, 1000].forEach(t => s += `<line x1="${pl}" x2="${w - 60}" y1="${y(t)}" y2="${y(t)}" stroke="#26262a" ${t ? 'stroke-dasharray="2 4"' : ''}/><text x="${pl - 8}" y="${y(t) + 4}" fill="#8a8c92" font-size="11" text-anchor="end">${t ? t + "k" : "0"}</text>`);
+  s += `<polyline points="${cs.map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="#8a8c92" stroke-width="1.5"/>`;
+  s += `<polyline points="${co.map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="var(--chart-hv)" stroke-width="2"/>`;
+  s += `<text x="${x(30) + 8}" y="${y(co[30]) + 4}" fill="#fff" font-size="12">${D.profit.total}k</text><text x="${x(29) + 8}" y="${y(cs[29]) + 14}" fill="#8a8c92" font-size="12">${D.profit.history[4].v}k</text>`;
+  [1, 8, 15, 22, 29].forEach(d => s += `<text x="${x(d - 1)}" y="${h - 6}" fill="#8a8c92" font-size="11" text-anchor="middle">${d}</text>`);
+  return s + "</svg>";
+}
+function owner() {
+  const m = D.metrics, p = D.profit, pr = D.rupture.proposal;
+  const decided = st.decision;
+  $("#canvas").innerHTML = `
+  <div class="titlerow"><div><h1>Owner panel</h1><p class="sub">${decided ? `Nothing is waiting for you. The network made ${D.decisionsToday} decisions alone since midnight.` : `The network made ${D.decisionsToday} decisions alone since midnight. One waits for you: a partial delivery to Aurora Motors.`}</p></div>
+    ${decided ? "" : `<button class="btn primary" onclick="document.getElementById('decide').scrollIntoView({behavior:'smooth',block:'center'})">Decide on the delivery</button>`}</div>
+  <div class="scope"><button aria-pressed="true">Results</button><button data-goop>Operation log</button><span class="stamp">Tue 6 Nov 2035 · 08:00 · on-site network, no data leaves the plant</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="card"><div class="kpis">
+        <div class="kpi"><span class="l">Additional profit, Oct</span><span class="v">${F.brlk(p.total)}</span><span class="c">≈ ${F.usdk(p.total)} · <span class="up">+${p.total - p.history[4].v}k</span> on Sep</span></div>
+        <div class="kpi"><span class="l">OEE</span><span class="v">${m.oee.now}<small>%</small></span><span class="c"><span class="up">+${(m.oee.now - m.oee.base).toFixed(1)} pts</span> on ${m.oee.base}% baseline</span></div>
+        <div class="kpi"><span class="l">Defects at carmaker</span><span class="v">${m.ppm.now}<small>PPM</small></span><span class="c">was ${m.ppm.base} PPM</span></div>
+        <div class="kpi"><span class="l">On time, in full</span><span class="v">${m.otif.now}<small>%</small></span><span class="c">${m.otif.onTime}/${m.otif.total} · was ${m.otif.base}%</span></div>
+        <div class="kpi"><span class="l">Decided alone today</span><span class="v">${D.decisionsToday}</span><span class="c">${D.undoneToday} undone · ${D.andonToday} to people</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h2>Additional profit, accumulated in October</h2><div class="legend"><span><i style="background:var(--chart-hv)"></i>October</span><span><i style="background:#8a8c92"></i>September</span></div></div>
+        <div class="chart">${cumChart()}</div>
+        <details class="calc"><summary>How we calculate</summary><table><tbody>
+          <tr><td>Gross gain against the 8 weeks before installation, same type of order</td><td>${F.brlk(p.gross)}</td></tr>
+          ${p.discounts.map(d => `<tr><td>Minus ${d.label.toLowerCase()}</td><td>−${F.brlk(d.value)}</td></tr>`).join("")}
+          <tr class="t"><td>Attributed to the network</td><td>${F.brlk(p.total)}</td></tr>
+          <tr><td colspan="2" class="muted" style="font-family:var(--font);text-align:left">By source: ${p.sources.map(s => `${s.label.toLowerCase()} ${s.value}k`).join(" · ")}</td></tr>
+        </tbody></table></details></div>
+      <div class="card"><div class="card-h"><h2>How far the network decides alone</h2><span class="m" id="autoNote">Raise or lower a level; the time it costs people changes with it</span></div>
+        <table class="t"><thead><tr><th>Decision</th><th>Level</th><th class="hide-s">People's time a month</th><th class="hide-s">Who can change it</th></tr></thead><tbody id="auto"></tbody></table></div>
+      <div class="card"><div class="card-h"><h2>${D.commonCase.title}</h2><span class="m">Level 4 · every night</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:24px;padding:12px 18px 18px;align-items:center">
+          <div><p style="color:#d6d6d9;font-size:14px">${D.commonCase.text}</p><p style="margin-top:12px"><span class="fig" style="font-size:30px">${D.commonCase.before}<span class="muted"> → </span><span style="color:var(--accent)">${D.commonCase.after}</span></span><br><span class="muted">${D.commonCase.unit} · ${D.commonCase.gain}</span></p></div>
+          <div>${changeBars()}</div></div></div>
+    </div>
+    <div class="col">
+      <div><p class="railh">Waiting for you</p>
+      <div class="card" id="decide">${decided ? `<div class="dec"><span class="pill ${decided === "approved" ? "pos" : "neu"}">${decided === "approved" ? "Approved 08:04" : "Refused 08:04"}</span><p>${decided === "approved" ? `${pr.onTime} harnesses ship ${pr.onTimeAt}; ${pr.later} at ${pr.laterAt}.` : `All ${pr.total} ship ${pr.laterAt}, 4 hours late.`} Aurora Motors notified.</p><button class="linkish" data-undo>Undo</button></div>` :
+      `<div class="dec"><span class="pill warn">Level 2 · decide by 10:00</span><h3>Ship ${pr.onTime} of ${pr.total} on time, ${pr.later} four hours later</h3>
+        <p class="muted">${pr.order}. Robot C-4 drifted out of spec from 04:00; 41 parts went to rework.</p>
+        <div class="bar2"><span class="a" style="flex:${pr.onTime}">${pr.onTime} · 10:00</span><span class="b" style="flex:${pr.later}">${pr.later} · 14:00</span></div>
+        <div class="acts"><button class="btn primary" data-decide="approved">Approve</button><button class="btn" data-decide="refused">Refuse</button><button class="linkish" data-goop>See the log</button></div>
+        <dl class="cost">${D.rupture.withoutNetwork.map(x => `<dt class="muted">Without the network: ${x.label.toLowerCase()}</dt><dd>${x.value}</dd>`).join("")}</dl></div>`}</div></div>
+      <div><p class="railh">Solved today without anyone</p>
+      <div class="card"><ul class="list">${D.solvedToday.map(s => `<li><span>${s.label}</span><span class="fig">${s.n}</span></li>`).join("")}<li><span class="muted">Andon calls to a person</span><span class="fig">${D.andonToday}</span></li><li><span class="muted">Undone by a person</span><span class="fig">${D.undoneToday}</span></li></ul></div></div>
+      <div><p class="railh">Could run next</p>
+      <div class="card"><ul class="list">${D.notYet.map(n => `<li style="height:auto;padding:12px 18px;align-items:flex-start"><span><b style="font-weight:600">${n.process}</b><br><span class="muted" style="font-size:12px">${n.note}</span></span><button class="btn" data-req="${n.process}">Request</button></li>`).join("")}</ul></div></div>
+    </div>
+  </div>`;
+  auto();
+  $("#canvas").onclick = ownerClick;
+}
+function changeBars() {
+  const s = D.commonCase.series, w = 420, h = 130, bw = w / s.length;
+  return `<svg viewBox="0 0 ${w} ${h + 20}" role="img" aria-label="Changeovers per cell per day, last 14 working days">` + s.map((v, i) => {
+    const bh = v / 20 * h, after = i >= D.commonCase.installIndex + 1;
+    return `<rect x="${i * bw + 3}" y="${h - bh}" width="${bw - 6}" height="${bh}" fill="${after ? 'var(--chart-hv)' : '#3a3a3e'}"/>`;
+  }).join("") + `<text x="0" y="${h + 16}" fill="#8a8c92" font-size="11">before</text><text x="${w}" y="${h + 16}" fill="#8a8c92" font-size="11" text-anchor="end">today</text></svg>`;
+}
+const hrs = (n, l) => Math.round(n * D.minutesPerDecision[l] / 60);
+function auto(changed) {
+  $("#auto").innerHTML = D.autonomy.map(r => {
+    if (!r.level) return `<tr><td>${r.decision}</td><td><span class="pill neu">Local, always</span></td><td class="hide-s eff">Outside the network</td><td class="hide-s eff">${r.who}</td></tr>`;
+    const l = st.auto[r.id], ch = l !== r.level;
+    return `<tr class="${ch ? "changed" : ""}"><td>${r.decision}</td><td><div class="step" role="group" aria-label="Level for ${r.decision}"><button data-dn="${r.id}" aria-label="Lower" ${l === 1 ? "disabled" : ""}>−</button><span class="lv">${l} · ${D.levels[l - 1].name}</span><button data-up="${r.id}" aria-label="Raise" ${l === 4 ? "disabled" : ""}>+</button></div></td>
+    <td class="hide-s fig">${hrs(r.perMonth, l)} h${ch ? ` <span class="muted">(was ${hrs(r.perMonth, r.level)} h)</span>` : ""}</td><td class="hide-s eff">${r.who}</td></tr>`;
+  }).join("");
+  if (changed) { const r = D.autonomy.find(x => x.id === changed), l = st.auto[changed]; $("#autoNote").textContent = l === r.level ? "Back to the agreed level" : `${r.decision}: now “${D.levels[l - 1].name.toLowerCase()}”. Logged with your name.`; }
+}
+function ownerClick(e) {
+  const d = e.target.closest("[data-decide]"); if (d) { st.decision = d.dataset.decide; owner(); toast(st.decision === "approved" ? "Approved. Aurora Motors notified." : "Refused. Full order at 14:00."); return; }
+  if (e.target.closest("[data-undo]")) { st.decision = null; owner(); return; }
+  if (e.target.closest("[data-goop]")) { st.t = 5; setView("op"); return; }
+  const u = e.target.closest("[data-up]"), dn = e.target.closest("[data-dn]");
+  if (u) { st.auto[u.dataset.up]++; auto(u.dataset.up); } if (dn) { st.auto[dn.dataset.dn]--; auto(dn.dataset.dn); }
+  const q = e.target.closest("[data-req]"); if (q) { q.disabled = true; q.textContent = "Requested"; toast("Request sent. A plan comes back in 2 days."); }
+}
+
+/* ---------- Operation: the shift as lanes ---------- */
+const lanes = [
+  { id: "quality", label: "Quality agent" }, { id: "production", label: "Production agent" }, { id: "maintenance", label: "Maintenance agent" },
+  { id: "supply", label: "Supply agent" }, { id: "delivery", label: "Delivery agent" }, { id: "people", label: "People" }, { id: "base", label: "Revy and the base" },
+];
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const evs = D.rupture.steps.map((s, i) => ({ ...s, i, lane: s.people.length && s.people[0] !== "owner" ? "people" : s.people[0] === "owner" ? "people" : s.agent || "base" }));
+// a precursor the sensor logged at 04:00, shown so the drift is visible before the failure
+const pre = { t: "04:00", lane: "maintenance", head: "Crimp height on C-4 starts drifting", pre: true };
+// routine decisions as faint ticks (deterministic)
+const routine = []; { let x = 11; for (let k = 0; k < 70; k++) { x = (x * 9301 + 49297) % 233280; const lane = ["production", "production", "production", "quality", "supply", "maintenance"][k % 6]; routine.push({ lane, m: 240 + (x / 233280) * 260 }); } }
+function laneSVG() {
+  const w = 980, lh = 38, top = 26, L = 150, R = 60, H = top + lanes.length * lh + 8;
+  const t0 = 240, t1 = 510, xm = m => m > t1 ? w - R / 2 : L + (w - L - R) * (m - t0) / (t1 - t0);
+  const cur = evs[st.t];
+  let s = `<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="The shift from 04:00 to 18:00 as lanes, one per agent, people and the base">`;
+  for (let h = 4; h <= 8; h++) s += `<line x1="${xm(h * 60)}" x2="${xm(h * 60)}" y1="${top - 6}" y2="${H}" stroke="#222226"/><text x="${xm(h * 60)}" y="14" fill="#8a8c92" font-size="11" text-anchor="middle">0${h}:00</text>`;
+  s += `<text x="${w - R / 2}" y="14" fill="#8a8c92" font-size="11" text-anchor="middle">18:00</text><line x1="${w - R}" x2="${w - R}" y1="${top - 6}" y2="${H}" stroke="#3a3a3e" stroke-dasharray="2 3"/>`;
+  lanes.forEach((l, i) => { const y = top + i * lh; s += `<text class="lane-label" x="0" y="${y + lh / 2 + 4}">${l.label}</text><line x1="${L}" x2="${w}" y1="${y + lh}" y2="${y + lh}" stroke="#1d1c21"/>`; });
+  const li = id => lanes.findIndex(l => l.id === id);
+  routine.forEach(r => { const y = top + li(r.lane) * lh; s += `<rect x="${xm(r.m)}" y="${y + 14}" width="2" height="10" fill="#3a3a3e"/>`; });
+  const now = toMin(cur.t);
+  s += `<rect x="${L}" y="${top}" width="${Math.max(0, xm(now) - L)}" height="${lanes.length * lh}" fill="rgba(240,138,36,.05)"/>`;
+  s += `<line x1="${xm(now)}" x2="${xm(now)}" y1="${top - 6}" y2="${H}" stroke="var(--accent)"/>`;
+  { const y = top + li(pre.lane) * lh; s += `<path d="M${xm(240)} ${y + 19} L${xm(370)} ${y + 19}" stroke="#d9a441" stroke-dasharray="3 3"/><text x="${xm(244)}" y="${y + 13}" fill="#d9a441" font-size="10">C-4 drifting from 04:00</text>`; }
+  evs.forEach(e => {
+    const y = top + li(e.lane) * lh, x = xm(toMin(e.t)), cls = e.i === st.t ? "cur" : e.i < st.t ? "done" : "";
+    s += `<g class="ev ${cls}" tabindex="0" role="button" aria-label="${e.t} ${e.head}" data-t="${e.i}"><rect x="${x - 7}" y="${y + 12}" width="14" height="14" rx="2" transform="rotate(45 ${x} ${y + 19})"/></g>`;
+  });
+  return s + "</svg>";
+}
+function operation() {
+  const a = D.agents.find(x => x.id === st.agent);
+  $("#canvas").innerHTML = `
+  <div class="titlerow"><div><h1>Operation</h1><p class="sub">Every event on the floor and in the office lands on one shared timeline. Five agents read it and write to it; people are called only when something leaves the rules.</p></div>
+    <button class="btn primary" id="play">Play the morning</button></div>
+  <div class="scope"><button data-goowner>Results</button><button aria-pressed="true">Operation log</button><span class="stamp">${D.rupture.title} · Tue 6 Nov 2035</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="card"><div class="card-h"><h2>The shift, lane by lane</h2><span class="m">Grey ticks are routine decisions; diamonds are this morning's failure</span></div>
+        <div class="lanes" id="lanes"></div>
+        <div class="scrub"><button class="btn" id="pv" aria-label="Previous moment">←</button><input type="range" min="0" max="${evs.length - 1}" value="${st.t}" id="rng" aria-label="Moment of the morning"><button class="btn" id="nx" aria-label="Next moment">→</button><span class="fig" id="clock" style="font-size:18px;min-width:54px;text-align:right"></span></div>
+        <div class="cyc" id="cyc"></div></div>
+      <div class="card"><div class="card-h"><h2>Agents, models and how they perform</h2><span class="m">Small models from the base, tuned for Condutta, on site</span></div>
+        <div class="agents" style="margin-top:12px">${D.agents.map(g => `<button class="ag" aria-pressed="${g.id === st.agent}" data-ag="${g.id}"><span class="n">${g.name}</span><span class="md">${g.model}</span><span class="v">${g.today || g.proposals + " prop."}</span><span class="muted" style="font-size:12px">decided alone today</span></button>`).join("")}</div>
+        <div class="agd"><div><span class="l">Owns</span><br><span>${a.owns}</span></div><div><span class="l">From the base / tuned</span><br><span style="font-size:13px">${a.base}<br>${a.tuned}</span></div><div><span class="l">${a.metricLabel}</span><br><span class="v">${a.metric}</span></div><div><span class="l">Cost per decision · undone</span><br><span class="v">R$ ${a.cost.toFixed(3)} · ${a.undone}</span></div></div></div>
+    </div>
+    <div class="col"><div><p class="railh">Log</p><div class="card"><ul class="log" id="log"></ul></div></div></div>
+  </div>`;
+  drawT();
+  $("#canvas").onclick = opClick;
+  $("#canvas").onkeydown = e => { const g = e.target.closest(".ev"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); st.t = +g.dataset.t; drawT(); } };
+  $("#rng").oninput = e => { stop(); st.t = +e.target.value; drawT(); };
+  $("#play").onclick = play;
+}
+let tm = null;
+function stop() { clearInterval(tm); tm = null; const p = $("#play"); if (p) p.textContent = "Play the morning"; }
+function play() { if (tm) return stop(); st.t = 0; drawT(); $("#play").textContent = "Pause"; tm = setInterval(() => { if (st.t >= evs.length - 1) return stop(); st.t++; drawT(); }, 2400); }
+function drawT() {
+  const cur = evs[st.t];
+  $("#lanes").innerHTML = laneSVG();
+  $("#rng").value = st.t; $("#clock").textContent = cur.t;
+  $("#cyc").innerHTML = D.cycle.map((c, i) => `<div class="${i === cur.cycle ? "on" : ""}"><b>${c.name}</b><span class="hide-s">${c.text}</span></div>`).join("");
+  $("#log").innerHTML = `<li class="past"><span class="tm">04:00</span><div><b>${pre.head}</b><p>Maintenance agent logs it. Still inside tolerance, so nothing is called.</p></div></li>` + evs.map(e => {
+    let extra = "";
+    if (e.decision && e.i <= st.t) extra = st.decision ? `<p style="margin-top:6px"><span class="pill ${st.decision === "approved" ? "pos" : "neu"}">${st.decision === "approved" ? "Approved 08:04" : "Refused 08:04"}</span></p>` : `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" data-decide="approved">Approve</button><button class="btn" data-decide="refused">Refuse</button></div>`;
+    return `<li class="${e.i === st.t ? "cur" : e.i < st.t ? "past" : ""}"><span class="tm">${e.t}</span><div><b>${e.head}</b><p>${e.body}</p>${extra}</div></li>`;
+  }).join("");
+}
+function opClick(e) {
+  const g = e.target.closest(".ev"); if (g) { stop(); st.t = +g.dataset.t; drawT(); return; }
+  if (e.target.closest("#pv")) { stop(); st.t = Math.max(0, st.t - 1); drawT(); }
+  if (e.target.closest("#nx")) { stop(); st.t = Math.min(evs.length - 1, st.t + 1); drawT(); }
+  const a = e.target.closest("[data-ag]"); if (a) { st.agent = a.dataset.ag; operation(); }
+  const d = e.target.closest("[data-decide]"); if (d) { st.decision = d.dataset.decide; drawT(); toast("Decision recorded. The owner panel is updated."); }
+  if (e.target.closest("[data-goowner]")) setView("owner");
+}
+</script>
+</body>
+</html>

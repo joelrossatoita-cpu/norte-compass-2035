@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condutta network — Prototype C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Prototype C — "Achromatic ledger": the network as a book of decisions.
+   Face: every figure in Geist Mono so money and counts read as a ledger's columns; the ground is a
+   blue-grey taken from the plant's epoxy floor; the one hue (#1d5fbf) marks this month and the live row.
+   Grid: one centred column of 1200px max, 12px gap between cards, 24px padding inside them. */
+:root{
+  --ground:#f2f4f7; --surface:#fff; --raised:#eceef2; --border:#e3e6ea; --rule:#eff1f4; --control:#d4d7dc;
+  --text:#0a0a0a; --muted:#61656b; --accent:#141414; --positive:#2e7d32; --negative:#c4242a; --warning:#92400e;
+  --hue:#1d5fbf; --hue-pale:#e6eefa;
+  --pill-pos-bg:#dcfae5; --pill-pos-ink:#04250e; --pill-warn-bg:#fffbeb; --pill-warn-ink:#92400e; --pill-neu-bg:#eeeeee; --pill-neu-ink:#3d3d3d;
+  --radius-card:8px; --radius-control:6px; --gap:12px; --pad:24px;
+  --font:"Geist",Inter,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 var(--font);color:var(--text);background:var(--ground);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+.m{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:var(--ground)}
+.bar .wrap{display:flex;align-items:center;gap:28px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.mark{width:24px;height:24px}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:0;padding:6px 12px;border-radius:var(--radius-control);color:var(--muted)}
+.tab:hover{color:var(--text)}
+.tab[aria-current=page]{background:#e2e5ea;color:var(--text);font-weight:500}
+.bar .right{margin-left:auto;display:flex;gap:16px;align-items:center;color:var(--muted);font-size:13px}
+.linkish{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.btn{height:36px;padding:0 16px;border-radius:var(--radius-control);border:0;background:#e5e5e5;white-space:nowrap}
+.btn:hover{background:#d9d9d9}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:#333}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- Opening: one editorial column, read top to bottom ---------- */
+.intro{padding:72px 0 96px}
+.intro h1{font-size:clamp(44px,6vw,84px);line-height:.96;letter-spacing:-.04em;font-weight:700;max-width:13ch}
+.intro .deck{font-size:22px;line-height:1.45;max-width:38ch;margin-top:28px}
+.chapter{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,1fr);gap:40px;padding:56px 0;border-top:1px solid var(--control)}
+.chapter .yr{font-family:var(--mono);font-size:15px;color:var(--muted)}
+.chapter h2{font-size:32px;line-height:1.08;letter-spacing:-.02em;font-weight:700;max-width:16ch}
+.chapter .body{font-size:17px;line-height:1.55;margin-top:14px;max-width:44ch}
+.notes{list-style:none;padding:0;display:grid;gap:14px;font-size:14px}
+.notes li{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.notes .n{font-family:var(--mono);color:var(--hue)}
+.notes .s{color:var(--muted);font-size:13px}
+.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger th{font-weight:400;color:var(--muted);font-size:13px;text-align:right;padding-bottom:8px}
+.ledger th:first-child{text-align:left}
+.ledger td{border-top:1px solid var(--control);padding:12px 0;text-align:right;font-family:var(--mono)}
+.ledger td:first-child{text-align:left;font-family:var(--font)}
+.ledger td.now{color:var(--hue);font-size:20px}
+.photo{width:100%;height:auto;display:block;margin-top:20px;background:var(--surface);border-radius:var(--radius-card)}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.choice{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:22px;text-align:left;display:grid;gap:6px}
+.choice:hover{border-color:var(--control)}
+.choice strong{font-size:18px}
+.choice span{color:var(--muted)}
+
+/* ---------- App ---------- */
+.page{padding:28px 0 72px;display:grid;gap:36px}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.titlerow h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.finding{font-size:15px;margin-top:4px;max-width:72ch}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:16px}
+.sh h2{font-size:16px;font-weight:500}
+.sh .f{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500}
+.pill.warn{background:var(--pill-warn-bg);color:var(--pill-warn-ink)} .pill.pos{background:var(--pill-pos-bg);color:var(--pill-pos-ink)} .pill.neu{background:var(--pill-neu-bg);color:var(--pill-neu-ink)}
+
+/* the statement: money as a ledger */
+.statement{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.statement > div{padding:24px}
+.statement > div + div{border-left:1px solid var(--border)}
+.big{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-.01em}
+.stmt{width:100%;border-collapse:collapse;margin-top:16px}
+.stmt td{padding:9px 0;border-top:1px solid var(--rule)}
+.stmt td:last-child{text-align:right;font-family:var(--mono)}
+.stmt tr.sum td{border-top:1px solid var(--text);font-weight:700}
+.stmt tr.sub td{color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:150px;margin-top:20px}
+.months div{display:grid;gap:6px;align-items:end;justify-items:center;height:100%;grid-template-rows:1fr auto}
+.months i{display:block;width:100%;background:#d8dbe0;border-radius:3px 3px 0 0}
+.months .cur i{background:var(--hue)}
+.months span{font-size:12px;color:var(--muted)}
+.months b{font-family:var(--mono);font-weight:500;font-size:12px}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip > div{padding:18px 24px;border-right:1px solid var(--border);display:grid;gap:2px}
+.strip > div:last-child{border-right:0}
+.strip .l{color:var(--muted);font-size:13px}
+.strip .v{font-family:var(--mono);font-size:24px}
+.strip .c{font-size:12px;color:var(--muted)}
+.tri{color:var(--positive);font-size:11px}
+
+.ask{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);}
+.ask > div{padding:22px 24px}
+.ask > div + div{border-left:1px solid var(--border);background:#fafbfc;border-radius:0 var(--radius-card) var(--radius-card) 0}
+.ask h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:8px 0 6px;line-height:1.25}
+.ship{display:grid;grid-template-columns:auto 1fr auto;gap:8px 16px;margin:14px 0;font-size:14px;align-items:center}
+.ship .track{height:8px;background:var(--raised);border-radius:4px;overflow:hidden}
+.ship .track i{display:block;height:100%;background:var(--hue)}
+.ask .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kv{display:grid;grid-template-columns:1fr auto;gap:10px 16px}
+.kv dt{color:var(--muted)} .kv dd{font-family:var(--mono);text-align:right}
+
+/* autonomy matrix */
+.matrix{width:100%;border-collapse:collapse}
+.matrix th{font-weight:400;font-size:12px;color:var(--muted);padding:12px 8px;text-align:center;vertical-align:bottom}
+.matrix th:first-child{text-align:left;padding-left:24px}
+.matrix th b{display:block;color:var(--text);font-weight:500;font-size:13px}
+.matrix td{border-top:1px solid var(--rule);height:52px;text-align:center;padding:0 8px}
+.matrix td:first-child{text-align:left;padding-left:24px}
+.matrix td:last-child{text-align:right;padding-right:24px;color:var(--muted);font-size:13px}
+.cell{width:28px;height:28px;border-radius:50%;border:1px solid var(--control);background:var(--surface);display:inline-grid;place-items:center}
+.cell:hover{border-color:var(--text)}
+.cell[aria-checked=true]{background:var(--text);border-color:var(--text)}
+.cell[aria-checked=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.cell.was:not([aria-checked=true]){border-style:dashed;border-color:var(--hue)}
+.matrix .eff{font-family:var(--mono);color:var(--text)}
+
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--gap)}
+.pad{padding:22px 24px}
+.dots{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end;height:120px;margin-top:16px}
+.dots div{display:flex;flex-direction:column-reverse;gap:3px}
+.dots i{display:block;height:4px;border-radius:1px;background:#c9ccd2}
+.dots .aft i{background:var(--hue)}
+.rows{list-style:none;padding:0}
+.rows li{display:flex;justify-content:space-between;height:44px;align-items:center;border-top:1px solid var(--rule);padding:0 24px}
+.rows li:first-child{border-top:0}
+.rows .m{font-size:14px}
+
+/* the book of decisions */
+.book{width:100%;border-collapse:collapse;table-layout:fixed}
+.book th{font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.book th b{display:block;color:var(--text);font-weight:500;font-size:14px}
+.book td{vertical-align:top;padding:14px;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.45;color:#a3a7ad;transition:color .3s,background .3s}
+.book td:first-child{width:92px}
+.book tr.routine td{color:var(--muted)}
+.book td.lit{color:var(--text)}
+.book td.cur{color:var(--text);background:var(--hue-pale);box-shadow:inset 0 2px 0 var(--hue)}
+.book .tm{font-family:var(--mono);font-size:14px;color:var(--text)}
+.book .lv{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:999px;background:var(--raised);color:var(--text);margin-top:4px}
+.book tr.group td{background:#fafbfc;color:var(--text);font-weight:500;padding:10px 14px}
+.book tr[data-row]{cursor:pointer}
+.book tr[data-row]:hover td:first-child{text-decoration:underline}
+.controls{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--border)}
+.agents{width:100%;border-collapse:collapse}
+.agents th{font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding:12px 16px}
+.agents td{border-top:1px solid var(--rule);height:56px;padding:0 16px}
+.agents .r{text-align:right;font-family:var(--mono)}
+.agents tr{cursor:pointer}
+.agents tr:hover td{background:#fafbfc}
+.agents tr[aria-selected=true] td{background:var(--hue-pale)}
+.agents td small{display:block;color:var(--muted);font-family:var(--mono);font-size:12px}
+
+dialog{border:0;border-radius:10px;padding:0;max-width:760px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(10,10,10,.3)}
+.dlg{padding:28px 30px}
+.dlg h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.dlg .lead{font-size:16px;margin:8px 0 14px}
+.dlg-foot{padding:0 30px 22px;display:flex;justify-content:flex-end}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  .chapter{grid-template-columns:1fr;gap:16px}
+  .statement,.ask,.two,.choose{grid-template-columns:1fr}
+  .statement > div + div,.ask > div + div{border-left:0;border-top:1px solid var(--border);border-radius:0 0 var(--radius-card) var(--radius-card)}
+  .strip{grid-template-columns:1fr 1fr}.strip > div:nth-child(2){border-right:0}.strip > div{border-bottom:1px solid var(--border)}
+  .titlerow{flex-direction:column;align-items:flex-start}
+  .bar .right .stamp{display:none}
+  .bar .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:8px 16px}
+  .tabs{order:3;width:100%}
+  .book-wrap{overflow-x:auto}.book{min-width:880px}
+  .hide-s{display:none}
+  .matrix th:last-child,.matrix td:last-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141414"/><path d="M6 8h12M6 12h12M6 16h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="16" r="1.8" fill="#1d5fbf"/></svg>Condutta</div>
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <button class="tab" data-view="story" aria-current="page">The story</button>
+    <button class="tab" data-view="owner">Owner panel</button>
+    <button class="tab" data-view="op">Operation</button>
+  </nav>
+  <div class="right"><span class="stamp m" id="stamp"></span><button class="linkish" data-open-ai>How we built this with AI</button></div>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<dialog id="aiDlg" aria-labelledby="aiT"><div class="dlg" id="aiBody"></div><div class="dlg-foot"><button class="btn" data-close>Close</button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const S = { view: "story", decision: null, auto: Object.fromEntries(D.autonomy.map(r => [r.id, r.level])), cur: { row: 0, col: 0 }, agent: "quality" };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); };
+
+$("#aiBody").innerHTML = `<h2 id="aiT">How we built this with AI</h2><p class="lead">${D.builtWithAI.lead}</p><table class="agents"><tbody>${D.builtWithAI.rows.map(r => `<tr style="cursor:default"><td style="height:auto;padding:12px 16px;font-weight:500;width:34%">${r.what}<small style="font-family:var(--font)">${r.tool}</small></td><td style="height:auto;padding:12px 16px">${r.outcome}</td></tr>`).join("")}</tbody></table>`;
+document.querySelectorAll("[data-open-ai]").forEach(b => b.onclick = () => $("#aiDlg").showModal());
+$("#aiDlg [data-close]").onclick = () => $("#aiDlg").close();
+$("#tabs").onclick = e => { const t = e.target.closest("[data-view]"); if (t) go(t.dataset.view); };
+function go(v) {
+  S.view = v; stop();
+  document.querySelectorAll(".tab").forEach(t => t.dataset.view === v ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+  $("#stamp").textContent = v === "story" ? "" : "Tue 6 Nov 2035 · 08:00";
+  ({ story, owner, op })[v](); window.scrollTo(0, 0);
+}
+
+/* ---------- The story ---------- */
+const harness = `<svg class="photo" viewBox="0 0 560 200" role="img" aria-label="Drawing of a high-voltage harness: two orange cables between black connectors">
+ <path d="M60 90 C 180 90, 200 50, 300 50 S 420 90, 500 90" stroke="#f08a24" stroke-width="12" fill="none" stroke-linecap="round"/>
+ <path d="M60 110 C 180 110, 210 150, 310 150 S 420 110, 500 110" stroke="#f08a24" stroke-width="12" fill="none" stroke-linecap="round"/>
+ <rect x="24" y="74" width="46" height="52" rx="6" fill="#141414"/><rect x="490" y="74" width="46" height="52" rx="6" fill="#141414"/>
+ <rect x="290" y="38" width="22" height="24" rx="3" fill="#1d5fbf"/><rect x="300" y="138" width="22" height="24" rx="3" fill="#1d5fbf"/>
+ <text x="24" y="186" font-family="Geist" font-size="12" fill="#61656b">Connector</text><text x="270" y="186" font-family="Geist" font-size="12" fill="#61656b">Crimped terminals</text><text x="536" y="186" text-anchor="end" font-family="Geist" font-size="12" fill="#61656b">800 V side</text>
+</svg>`;
+function story() {
+  const [c1, c2, c3, c4, c5] = D.story;
+  let n = 0; const note = x => `<li><span class="n">${++n}</span><span>${x.fact}<br><span class="s">${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.src}</a>` : x.src}</span></span></li>`;
+  $("#main").innerHTML = `
+  <section class="intro"><h1>One factory, one context</h1><p class="deck">How a mid-size harness maker in Bahia came to run robots, agents and people on one shared picture of the plant, and who built it.</p></section>
+  <section class="chapter"><span class="yr">2026 → 2035</span><div><h2>${c1.title}</h2><p class="body">${c1.lead}</p></div><ol class="notes" aria-label="Signals already visible in 2026">${c1.signals.map(note).join("")}</ol></section>
+  <section class="chapter"><span class="yr">The shop floor</span><div><h2>${c2.title}</h2><p class="body">${c2.lead}</p></div><ol class="notes">${c2.signals.map(note).join("")}</ol></section>
+  <section class="chapter"><span class="yr">Camaçari, Bahia</span><div><h2>${c3.title}</h2><p class="body">${c3.lead}</p>${harness}</div>
+    <table class="ledger"><thead><tr><th></th><th>2026</th><th>2035</th></tr></thead><tbody>${c3.figures.map(f => `<tr><td>${f.label}</td><td>${f.a}</td><td class="now">${f.b}</td></tr>`).join("")}</tbody></table></section>
+  <section class="chapter"><span class="yr">Who we are</span><div><h2>${c4.title}</h2><p class="body">${c4.lead}</p></div><ol class="notes">${c4.points.map((p, i) => `<li><span class="n">${String.fromCharCode(97 + i)}</span><span>${p}</span></li>`).join("")}</ol></section>
+  <section class="chapter"><span class="yr">Tue 6 Nov 2035 · 08:00</span><div><h2>${c5.title}</h2><p class="body">${c5.lead} Both views sit in one place in this prototype; in the product they are separate accesses.</p></div>
+    <div class="choose"><button class="choice" data-go="owner"><strong>Owner panel</strong><span>What the network earns, the decision waiting for Marina, and how far it may decide alone.</span></button>
+    <button class="choice" data-go="op"><strong>Operation</strong><span>The book of decisions: every event through the same five steps, replayed from 06:10.</span></button></div></section>`;
+  $("#main").onclick = e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); };
+}
+
+/* ---------- Owner ---------- */
+function owner() {
+  const p = D.profit, m = D.metrics, pr = D.rupture.proposal, max = 1000;
+  const dec = S.decision;
+  $("#main").innerHTML = `<div class="page">
+  <div class="titlerow"><div><h1>Owner panel</h1><p class="finding">${dec ? `Nothing waits for you. ${D.decisionsToday} decisions made alone since midnight, ${D.undoneToday} undone by a person.` : `One decision waits for you: a partial delivery to Aurora Motors, after this morning's insulation failure. ${D.decisionsToday} other decisions were made alone since midnight.`}</p></div>
+    ${dec ? "" : `<button class="btn primary" onclick="document.getElementById('ask').scrollIntoView({behavior:'smooth',block:'center'})">Decide on the delivery</button>`}</div>
+
+  <section id="ask" aria-labelledby="askh"><div class="sh"><h2 id="askh">Waiting for you</h2><span class="f">Delivery agent · 07:00 · level 2, proposes and waits</span></div>
+    <div class="card ask"><div>${dec ? `<span class="pill ${dec === "approved" ? "pos" : "neu"}">${dec === "approved" ? "Approved by you at 08:04" : "Refused by you at 08:04"}</span><p style="margin-top:10px;font-size:15px">${dec === "approved" ? `${pr.onTime} harnesses ship ${pr.onTimeAt}; ${pr.later} follow at ${pr.laterAt}.` : `All ${pr.total} ship ${pr.laterAt}, four hours late.`} Aurora Motors has been told.</p><button class="linkish" data-undo style="margin-top:8px">Undo</button>` :
+      `<span class="pill warn">Decide by 10:00</span><h3>Ship ${pr.onTime} of ${pr.total} harnesses on time and ${pr.later} four hours later?</h3><p class="muted">${pr.order}. Crimping robot C-4 drifted from 04:00; 41 parts went to rework.</p>
+      <div class="ship"><span class="m">${pr.onTime}</span><span class="track"><i style="width:${pr.onTime / pr.total * 100}%"></i></span><span class="m">${pr.onTimeAt}</span><span class="m">${pr.later}</span><span class="track"><i style="width:${pr.later / pr.total * 100}%;background:#9aa4b2"></i></span><span class="m">${pr.laterAt}</span></div>
+      <div class="acts"><button class="btn primary" data-decide="approved">Approve the partial delivery</button><button class="btn" data-decide="refused">Refuse</button><button class="linkish" data-goop>Open this morning in the book</button></div>`}</div>
+      <div><p style="font-weight:500;margin-bottom:12px">What this morning would have cost without the network</p><dl class="kv">${D.rupture.withoutNetwork.map(x => `<dt>${x.label}</dt><dd>${x.value}</dd>`).join("")}</dl><p class="muted" style="font-size:12px;margin-top:12px">Estimate: drift found at end of shift, R$ 1,200 a harness.</p></div></div></section>
+
+  <section aria-labelledby="sth"><div class="sh"><h2 id="sth">Statement, ${p.month}</h2><span class="f">Closed on 1 Nov · against the 8 weeks before installation</span></div>
+    <div class="card statement">
+      <div><p class="muted">Additional profit attributed to the network</p><p class="big">R$ ${p.total},000</p><p class="muted">about ${F.usdk(p.total)} · <span class="tri">▲</span> ${p.total - p.history[4].v}k on September</p>
+        <div class="months" role="img" aria-label="Additional profit per month, May to October">${p.history.map((h, i) => `<div class="${i === 5 ? "cur" : ""}"><i style="height:${h.v / max * 100}%"></i><span>${h.m} <b>${h.v}</b></span></div>`).join("")}</div></div>
+      <div><p style="font-weight:500">How we calculate</p>
+        <table class="stmt"><tbody>
+          ${p.sources.map(s => `<tr><td>${s.label}</td><td>${s.value.toFixed(0)}k</td></tr>`).join("")}
+          <tr class="sub"><td>Gross gain, same type of order as the baseline</td><td>${p.gross}k</td></tr>
+          ${p.discounts.map(d => `<tr class="sub"><td>Less ${d.label.toLowerCase()} (not the network)</td><td>−${d.value}k</td></tr>`).join("")}
+          <tr class="sum"><td>Net, attributed to the network</td><td>${p.total}k</td></tr>
+        </tbody></table>
+        <p class="muted" style="font-size:12px;margin-top:10px">Sources are shown after the discounts. On-site running costs (energy, equipment upkeep) are already deducted.</p></div>
+    </div></section>
+
+  <section aria-label="Process metrics"><div class="card strip">
+    <div><span class="l">OEE</span><span class="v">${m.oee.now}%</span><span class="c">${m.oee.parts.a}% × ${m.oee.parts.p}% × ${m.oee.parts.q}% · was ${m.oee.base}%</span></div>
+    <div><span class="l">Defects at the carmaker</span><span class="v">${m.ppm.now} PPM</span><span class="c">${m.ppm.defects} in ${F.int(m.ppm.shipped)} · was ${m.ppm.base}</span></div>
+    <div><span class="l">On time, in full</span><span class="v">${m.otif.now}%</span><span class="c">${m.otif.onTime} of ${m.otif.total} deliveries · was ${m.otif.base}%</span></div>
+    <div><span class="l">Unplanned stops</span><span class="v">${m.stops.now} h</span><span class="c">this month · was ${m.stops.base} h</span></div>
+  </div></section>
+
+  <section class="two" aria-label="Work the network does alone">
+    <div><div class="sh"><h2>${D.commonCase.title}</h2><span class="f">Level 4 · every night</span></div>
+      <div class="card pad"><p style="max-width:60ch">${D.commonCase.text}</p>
+        <p style="margin-top:14px"><span class="big" style="font-weight:500">${D.commonCase.before} → ${D.commonCase.after}</span> <span class="muted">${D.commonCase.unit}</span></p><p class="muted">${D.commonCase.gain}</p>
+        <div class="dots" role="img" aria-label="Changeovers per day for the last 14 working days; grey before installation, blue after">${D.commonCase.series.map((v, i) => `<div class="${i > D.commonCase.installIndex ? "aft" : ""}">${"<i></i>".repeat(v)}</div>`).join("")}</div>
+        <p class="muted" style="font-size:12px;margin-top:8px">One mark per changeover, one column per working day, last 14 days.</p></div></div>
+    <div><div class="sh"><h2>Solved today without anyone</h2><span class="f">since 00:00</span></div>
+      <div class="card"><ul class="rows">${D.solvedToday.map(s => `<li><span>${s.label}</span><span class="m">${s.n}</span></li>`).join("")}
+        <li style="font-weight:700"><span>Decided alone</span><span class="m">${D.decisionsToday}</span></li>
+        <li class="muted"><span>Andon calls to a person</span><span class="m">${D.andonToday}</span></li><li class="muted"><span>Undone by a person</span><span class="m">${D.undoneToday}</span></li></ul></div>
+      <div class="sh" style="margin-top:20px"><h2>Could run next</h2></div>
+      <div class="card"><ul class="rows">${D.notYet.map(n => `<li style="height:auto;padding:12px 24px;gap:12px"><span>${n.process}<br><span class="muted" style="font-size:12px">${n.note}</span></span><button class="btn" data-req>Request</button></li>`).join("")}</ul></div></div>
+  </section>
+
+  <section aria-labelledby="mxh"><div class="sh"><h2 id="mxh">How far the network decides alone</h2><span class="f" id="mxNote">Pick a level in any row. The dashed circle is the level agreed at installation.</span></div>
+    <div class="card"><table class="matrix"><thead><tr><th>Decision</th>${D.levels.map(l => `<th title="${l.text}"><b>${l.name}</b>level ${l.n}</th>`).join("")}<th>People's time a month</th></tr></thead><tbody id="mx"></tbody></table></div></section>
+  </div>`;
+  matrix();
+  $("#main").onclick = ownerClick;
+}
+const hrs = (n, l) => Math.round(n * D.minutesPerDecision[l] / 60);
+function matrix(ch) {
+  $("#mx").innerHTML = D.autonomy.map(r => {
+    if (!r.level) return `<tr><td>${r.decision}</td><td colspan="4" class="muted">Never through the network: it stays local on the machine (NR-12, Brazil's machine safety standard)</td><td>—</td></tr>`;
+    const l = S.auto[r.id];
+    return `<tr><td>${r.decision}<br><span class="muted" style="font-size:12px">${r.who}</span></td>${[1, 2, 3, 4].map(n => `<td><button class="cell ${n === r.level ? "was" : ""}" role="radio" aria-checked="${n === l}" aria-label="${r.decision}: ${D.levels[n - 1].name}" data-r="${r.id}" data-l="${n}"></button></td>`).join("")}<td><span class="eff">${hrs(r.perMonth, l)} h</span>${l !== r.level ? ` <span class="muted">was ${hrs(r.perMonth, r.level)} h</span>` : ""}</td></tr>`;
+  }).join("");
+  if (ch) { const r = D.autonomy.find(x => x.id === ch), l = S.auto[ch]; $("#mxNote").textContent = l === r.level ? "Back to the agreed level." : `${r.decision}: “${D.levels[l - 1].name.toLowerCase()}” from now on. Logged with your name.`; }
+}
+function ownerClick(e) {
+  const d = e.target.closest("[data-decide]"); if (d) { S.decision = d.dataset.decide; owner(); toast(S.decision === "approved" ? "Approved. Aurora Motors has been told." : "Refused. Full order ships at 14:00."); return; }
+  if (e.target.closest("[data-undo]")) { S.decision = null; owner(); return; }
+  if (e.target.closest("[data-goop]")) { S.cur = { row: 3, col: 2 }; go("op"); return; }
+  const c = e.target.closest(".cell"); if (c) { S.auto[c.dataset.r] = +c.dataset.l; matrix(c.dataset.r); }
+  const q = e.target.closest("[data-req]"); if (q) { q.disabled = true; q.textContent = "Requested"; toast("Request sent. A plan comes back in 2 days."); }
+}
+
+/* ---------- Operation: the book of decisions ---------- */
+const lv = n => `<span class="lv">level ${n}</span>`;
+const book = [
+  { routine: true, t: "23:40", cells: ["Tomorrow's 46 orders arrive", "Production: 9 terminal types, 3 share an applicator", `Regroup orders by terminal within dates ${lv(4)}`, "New sequence sent to 6 cells", "7 changeovers planned instead of 18"] },
+  { routine: true, t: "05:12", cells: ["Copper terminal stock below reorder point", "Supply: 2 days left at current pace", `Replacement order, R$ 8.4k ${lv(3)}`, "Order sent to the usual supplier", "Lead time logged for next time"] },
+  { group: "06:10 · The Tuesday the insulation failed" },
+  { t: "06:10", cells: ["HV test fails 3 harnesses in a row; tester stops itself, locally", "Quality: all 3 went through robot C-4; crimp height drifting since 04:00; new wire lot", `Move to cell C-2 ${lv(4)} · 41 parts to rework ${lv(3)} · order applicator ${lv(3)}`, "C-2 resequenced; 41 parts tagged; order 7731 open", "Drift pattern linked to the new wire lot"] },
+  { t: "06:15", cells: ["Residue of the new wire on the applicator", "Andon: Joana, the cell operator, gets the full context", "Joana: clean the applicator, record the reason", "Applicator cleaned; C-4 back within spec", "This wire needs more frequent cleaning"] },
+  { t: "06:20", cells: ["C-4 applicator wear history", "Maintenance: swap due within 48 h", `Swap in the lunch window ${lv(3)}`, "Rafael, the technician, booked for 12:00", "Wear model updated with the new wire"] },
+  { t: "07:00", decision: true, cells: ["Order AM-2035-1187 is 88 harnesses short for 10:00", "Delivery: 41 in rework, C-2 slower by 9%", `Propose partial delivery ${lv(2)}`, "Lúcia (PCP) and Marina told; waiting", "—"] },
+  { t: "18:00", cells: ["End of day", "A report with no Condutta data: “wire type X needs applicator cleaning every N cycles”", "Revy, our independent reviewer, checks it holds no company data", "Released to the base", "Every factory on the base learns it"] },
+];
+const live = book.map((r, i) => r.cells && !r.routine ? i : -1).filter(i => i >= 0);
+function op() {
+  const a = D.agents.find(x => x.id === S.agent);
+  $("#main").innerHTML = `<div class="page">
+  <div class="titlerow"><div><h1>Operation</h1><p class="finding">Every event in the plant goes through the same five steps. Five agents, one per area, write each step into one shared context; a person is called only outside the agreed limits.</p></div>
+    <button class="btn primary" id="play">Replay from 06:10</button></div>
+  <section aria-labelledby="bkh"><div class="sh"><h2 id="bkh">The book of decisions, Tuesday 6 Nov</h2><span class="f">${D.decisionsToday} decisions so far today; showing 2 routine ones and this morning's failure</span></div>
+    <div class="card"><div class="book-wrap"><table class="book"><thead><tr><th>Time</th>${D.cycle.map(c => `<th title="${c.text}"><b>${c.name}</b><span class="hide-s">${c.text.split(".")[0]}</span></th>`).join("")}</tr></thead><tbody id="bk"></tbody></table></div>
+      <div class="controls"><button class="btn" id="pv">Previous step</button><button class="btn" id="nx">Next step</button><span class="muted" id="where" style="margin-left:12px"></span><span class="muted" style="margin-left:auto;font-size:12px">Times and counts are illustrative</span></div></div></section>
+  <section class="two" aria-labelledby="agh">
+    <div><div class="sh"><h2 id="agh">Agents and the models they run</h2><span class="f">Small models from the base, tuned for Condutta, on site</span></div>
+      <div class="card"><table class="agents"><thead><tr><th>Agent</th><th class="hide-s">Owns</th><th style="text-align:right">Alone today</th><th style="text-align:right">Undone</th></tr></thead><tbody>
+      ${D.agents.map(g => `<tr data-ag="${g.id}" aria-selected="${g.id === S.agent}" tabindex="0"><td>${g.name}<small>${g.model}</small></td><td class="hide-s muted">${g.owns}</td><td class="r">${g.today || g.proposals + " proposal"}</td><td class="r">${g.undone}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div><div class="sh"><h2>${a.name} agent</h2><span class="f">How it performs</span></div>
+      <div class="card pad"><dl class="kv"><dt>Model</dt><dd>${a.model}</dd><dt>From the base</dt><dd>${a.base}</dd><dt>Tuned for</dt><dd>${a.tuned}</dd><dt>${a.metricLabel}</dt><dd>${a.metric}</dd><dt>Cost per decision</dt><dd>R$ ${a.cost.toFixed(3)}</dd><dt>Undone by a person today</dt><dd>${a.undone}</dd></dl></div></div>
+  </section></div>`;
+  drawBook();
+  $("#main").onclick = opClick;
+  $("#main").onkeydown = e => { const r = e.target.closest("[data-ag]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); S.agent = r.dataset.ag; op(); } };
+  $("#play").onclick = play;
+}
+function drawBook() {
+  const { row, col } = S.cur, ri = live[row];
+  $("#bk").innerHTML = book.map((r, i) => {
+    if (r.group) return `<tr class="group"><td colspan="6">${r.group}</td></tr>`;
+    const li = live.indexOf(i);
+    const cells = r.cells.map((c, j) => {
+      let cls = r.routine ? "" : li < row || (li === row && j < col) ? "lit" : li === row && j === col ? "cur" : "";
+      let extra = "";
+      if (r.decision && j === 2 && (li < row || (li === row && j <= col))) extra = S.decision ? `<div style="margin-top:6px"><span class="pill ${S.decision === "approved" ? "pos" : "neu"}">${S.decision === "approved" ? "Marina approved, 08:04" : "Marina refused, 08:04"}</span></div>` : `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" data-decide="approved" style="height:30px;padding:0 10px">Approve</button><button class="btn" data-decide="refused" style="height:30px;padding:0 10px">Refuse</button></div>`;
+      if (r.decision && j === 3 && S.decision && cls) c = S.decision === "approved" ? "312 ship 10:00, 88 at 14:00; Aurora Motors told" : "All 400 ship 14:00; Aurora Motors told";
+      if (r.decision && j === 4 && S.decision && cls) c = "Aurora Motors accepts partials on this part family";
+      return `<td class="${cls}">${c}${extra}</td>`;
+    }).join("");
+    return `<tr class="${r.routine ? "routine" : ""}" ${li >= 0 ? `data-row="${li}"` : ""}><td><span class="tm">${r.t}</span></td>${cells}</tr>`;
+  }).join("");
+  $("#where").textContent = `${book[ri].t} · ${D.cycle[col].name}`;
+}
+let tm = null;
+function stop() { clearInterval(tm); tm = null; const p = $("#play"); if (p) p.textContent = "Replay from 06:10"; }
+function step(d) {
+  let { row, col } = S.cur; col += d;
+  if (col > 4) { if (row < live.length - 1) { row++; col = 0; } else col = 4; }
+  if (col < 0) { if (row > 0) { row--; col = 4; } else col = 0; }
+  S.cur = { row, col }; drawBook();
+}
+function play() { if (tm) return stop(); S.cur = { row: 0, col: 0 }; drawBook(); $("#play").textContent = "Pause"; tm = setInterval(() => { const end = S.cur.row === live.length - 1 && S.cur.col === 4; if (end) return stop(); step(1); }, 900); }
+function opClick(e) {
+  const d = e.target.closest("[data-decide]"); if (d) { e.stopPropagation(); S.decision = d.dataset.decide; drawBook(); toast("Decision recorded. The owner panel is updated."); return; }
+  if (e.target.closest("#pv")) { stop(); step(-1); return; }
+  if (e.target.closest("#nx")) { stop(); step(1); return; }
+  const r = e.target.closest("tr[data-row]"); if (r) { stop(); S.cur = { row: +r.dataset.row, col: 4 }; drawBook(); return; }
+  const g = e.target.closest("[data-ag]"); if (g) { S.agent = g.dataset.ag; op(); }
+}
+go("story");
+</script>
+</body>
+</html>

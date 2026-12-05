@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condutta network · Panels v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shell.css">
+<style>
+/* v3 "The day": Actions as a list with the answer on each row, Data as three horizons of profit over a
+   before-and-after table, Operation as the day drawn hour by hour, one lane per agent.
+   Content column 1040px; lanes: 168px label + 24 hour cells (1fr each, gap 3) + 96px count. */
+.rows{list-style:none;padding:0}
+.rows > li{border-top:1px solid var(--rule)}
+.rows > li:first-child{border-top:0}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:16px 20px}
+.row .key{font-size:14px}
+.row b{font-weight:500;font-size:15px}
+.row .meta{font-size:13px;color:var(--muted)}
+.row .meta .soon{color:var(--pill-warn-ink)}
+.row .acts{display:flex;gap:8px;align-items:center}
+.more{background:none;border:0;padding:0 2px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.facts{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px;padding:0 20px 18px}
+.facts div{display:grid;gap:2px;align-content:start}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{font-size:14px}
+.row-done{display:flex;gap:16px;align-items:center;padding:14px 20px;color:var(--muted)}
+.row-done span:first-child{flex:1;color:var(--text)}
+.calm{padding:40px 24px;display:grid;gap:8px;justify-items:start}
+.enter{animation:enter .35s ease-out}
+
+.horizons{display:grid;grid-template-columns:1.3fr 1fr 1fr}
+.horizons > div{padding:22px 24px;display:grid;gap:4px;align-content:start}
+.horizons > div + div{border-left:1px solid var(--border)}
+.ba td.now{font-weight:500}
+.ba td.chg{color:var(--positive)}
+.ba .bar{display:inline-block;width:120px;height:6px;border-radius:3px;background:var(--track);position:relative;vertical-align:middle;margin-left:12px}
+.ba .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+
+.ticker{display:flex;gap:12px;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--border);font-size:14px;min-height:50px}
+.ticker .t{color:var(--muted);font-size:13px}
+.ticker .g{margin-left:auto;font-weight:500;white-space:nowrap}
+.ticker .txt.enter{animation:enter .45s ease-out}
+.lanes{padding:12px 20px 16px;display:grid;gap:6px}
+.lane{display:grid;grid-template-columns:168px 1fr 96px;gap:16px;align-items:end}
+.lane .name b{display:block;font-weight:500}
+.lane .name span{font-size:12px;color:var(--muted)}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:36px;align-items:end;position:relative}
+.hours i{display:block;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px;transition:height .5s ease-out}
+.hours i.future{background:var(--rule)}
+.hours i.now{background:#0f4f5f}
+.lane .cnt{text-align:right}
+.lane .cnt b{display:block;font-weight:500;font-size:16px}
+.lane .cnt span{font-size:12px;color:var(--muted)}
+.axis{display:grid;grid-template-columns:168px 1fr 96px;gap:16px;font-size:11px;color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:var(--r-control);overflow:hidden}
+.seg button{border:0;background:var(--surface);width:32px;height:30px;border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--text);color:#fff}
+.seg button:hover:not([aria-pressed=true]){background:var(--raised)}
+.effect{font-size:13px;color:var(--muted)}
+.effect b{color:var(--text);font-weight:500}
+tr.changed td{background:#f6fafb}
+
+@media (max-width:1100px){.lane,.axis{grid-template-columns:120px 1fr 72px}}
+@media (max-width:1024px){.row{grid-template-columns:1fr auto;gap:8px 16px}.row .key{grid-column:1;grid-row:2}.row .acts{grid-row:1/3;grid-column:2}}
+@media (max-width:760px){
+  .row{grid-template-columns:1fr;padding:14px 16px}
+  .row .key,.row .acts{grid-column:1;grid-row:auto}
+  .row .acts{flex-wrap:wrap}
+  .facts{grid-template-columns:1fr 1fr;padding:0 16px 16px}
+  .row-done{padding:12px 16px;flex-wrap:wrap}
+  .horizons{grid-template-columns:1fr 1fr}
+  .horizons > div:first-child{grid-column:1/-1;border-bottom:1px solid var(--border)}
+  .horizons > div{padding:18px 16px}
+  .horizons > div:nth-child(2){border-left:0}
+  .ba .bar,.hide-s{display:none}
+  .lane,.axis{grid-template-columns:1fr 64px;gap:4px 12px}
+  .lane .name{grid-column:1/-1}
+  .axis > span:first-child{display:none}
+  .hours{gap:2px}
+  .ticker{padding:12px 16px;flex-wrap:wrap}
+  .lanes{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shell.js"></script>
+<script>
+/* ---------- Actions: each row answers in place ---------- */
+const openFacts = new Set();
+function renderActions(sheet, enterId) {
+  const open = D.actions.filter(a => !S.acts[a.id]);
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Actions</h1><p class="sub">${open.length ? `<b>${open.length} for you today.</b> ${open.some(x => x.due.startsWith("Today")) ? "The cable purchase closes at 14:00." : "None has a deadline."}` : "Nothing needs you."}</p></div></div>
+    ${open.length ? "" : `<div class="card calm"><p class="fig">Nothing needs you today.</p><p class="muted num" id="calmLine">${calmLine()}</p><a class="linkish" href="#operation">Watch the day</a></div>`}
+    <ul class="card rows" ${D.actions.some(a => S.acts[a.id] && !S.acts[a.id].hide) || open.length ? "" : "hidden"}>
+    ${D.actions.filter(a => !(S.acts[a.id] && S.acts[a.id].hide)).map(a => {
+      const st = S.acts[a.id];
+      if (st) return `<li class="${enterId === a.id ? "enter" : ""}"><div class="row-done"><span>${a.title}</span><span class="num">${st.v === "yes" ? a.saidYes : a.saidNo} · ${st.t}</span><button class="linkish" data-undo="${a.id}">Undo</button></div></li>`;
+      const shown = openFacts.has(a.id), facts = a.facts.filter(f => f[0] !== "Due").slice(0, 4);
+      return `<li class="${enterId === a.id ? "enter" : ""}"><div class="row"><div><b>${a.title}</b><div class="meta">${a.agent ? D.agentById[a.agent].name + " agent" : "Norte Compass"} · <span class="${a.due.startsWith("Today") ? "soon" : ""}">${a.due}</span> · <button class="more" aria-expanded="${shown}" aria-controls="f-${a.id}" data-more="${a.id}">${shown ? "Hide details" : "Details"}</button></div></div>
+        <span class="key num">${a.key}</span>
+        <div class="acts"><button class="btn" data-ans="no" data-id="${a.id}">${a.no}</button><button class="btn primary" data-ans="yes" data-id="${a.id}">${a.yes}</button></div></div>
+        <dl class="facts" id="f-${a.id}" style="--n:${facts.length}" ${shown ? "" : "hidden"}>${facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></li>`;
+    }).join("")}</ul>
+  </div>`;
+  sheet.onclick = e => {
+    const m = e.target.closest("[data-more]"); if (m) { const id = m.dataset.more; openFacts.has(id) ? openFacts.delete(id) : openFacts.add(id); renderActions(sheet); $(`[data-more="${id}"]`).focus(); return; }
+    const b = e.target.closest("[data-ans]"); if (b) { answer(b.dataset.id, b.dataset.ans); renderActions(sheet, b.dataset.id); const f = $("[data-ans]") || $("#sheet h1"); if (f.tagName === "H1") f.tabIndex = -1; f.focus(); return; }
+    const u = e.target.closest("[data-undo]"); if (u) { undo(u.dataset.undo); renderActions(sheet, u.dataset.undo); const f = $(`[data-id="${u.dataset.undo}"]`); if (f) f.focus(); }
+  };
+}
+function calmLine() { return `The network has made ${F.int(L.decided())} decisions alone today, worth ${F.brl(L.todayGain())}.`; }
+
+/* ---------- Data: three horizons, then before and after ---------- */
+const BA = [
+  { label: "OEE", before: D.metrics.oee.base, now: D.metrics.oee.now, unit: "%", d: 1, better: "up" },
+  { label: "Defects at the carmaker", before: D.metrics.ppm.base, now: D.metrics.ppm.now, unit: " PPM", d: 0, better: "down" },
+  { label: "On time, in full", before: D.metrics.otif.base, now: D.metrics.otif.now, unit: "%", d: 0, better: "up" },
+  { label: "Unplanned stops a month", before: D.agentById.maintenance.perfBefore, now: D.agentById.maintenance.perfNow, unit: " h", d: 1, better: "down" },
+  { label: "Changeovers per cell a day", before: D.agentById.production.perfBefore, now: D.agentById.production.perfNow, unit: "", d: 0, better: "down" },
+];
+function renderData(sheet) {
+  const p = D.profit;
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Data</h1><p class="sub">Since it was installed in April, the network has added <b class="num" id="sinceLine">${F.brlm(p.sinceInstall + L.monthGain() / 1000)}</b> of profit.</p></div></div>
+    <div class="card horizons">
+      <div><span class="lbl">Today, so far</span><span class="fig num"><span id="todayFig">${F.brl(L.todayGain())}</span><span class="bump" id="bump"></span></span><span class="delta num" id="todayN">from ${F.int(L.decided())} decisions</span></div>
+      <div><span class="lbl">November so far</span><span class="val num" id="monthFig">${F.brlk(L.monthGain() / 1000)}</span><span class="delta num">${D.nov.days.length} days and today</span></div>
+      <div><span class="lbl">October</span><span class="val num">${F.brlkInt(p.total)}</span><span class="delta num"><b>+${Math.round((p.total / p.history[4].v - 1) * 100)}%</b> on September</span></div>
+    </div>
+    <section>
+      <div class="sec-head"><h2>Before the network and now</h2><span class="meta">The 8 weeks before April against October</span></div>
+      <table class="t ba"><thead><tr><th>What you report</th><th class="r">Before</th><th class="r">October</th><th class="r">Change</th></tr></thead><tbody>
+      ${BA.map(r => { const ch = r.now - r.before;
+        return `<tr><td>${r.label}</td><td class="r num muted">${r.before.toFixed(r.d)}${r.unit}</td><td class="r num now">${r.now.toFixed(r.d)}${r.unit}</td><td class="r num chg">${ch > 0 ? "+" : "−"}${Math.abs(ch).toFixed(r.d)}${r.unit === "%" ? " pts" : r.unit}</td></tr>`; }).join("")}
+      </tbody></table>
+    </section>
+    <details class="how"><summary>How we calculate</summary>
+      <table class="calc"><tbody>
+        <tr><td>October gain against the 8-week baseline, same type of order</td><td class="num">${F.brlkInt(p.gross)}</td></tr>
+        ${p.discounts.map(d => `<tr><td>Minus: ${d.label.toLowerCase()}</td><td class="num">−${F.brlkInt(d.value)}</td></tr>`).join("")}
+        <tr class="total"><td>Additional profit attributed to the network</td><td class="num">${F.brlkInt(p.total)}</td></tr>
+        <tr><td colspan="2" class="muted">Today counts each decision at October's average for its kind.</td></tr>
+      </tbody></table></details>
+  </div>`;
+}
+function liveData(e) {
+  $("#todayFig").textContent = F.brl(L.todayGain());
+  $("#todayN").textContent = `from ${F.int(L.decided())} decisions`;
+  $("#monthFig").textContent = F.brlk(L.monthGain() / 1000);
+  $("#sinceLine").textContent = F.brlm(D.profit.sinceInstall + L.monthGain() / 1000);
+  if (e.gain) bump($("#bump"), "+" + F.brl(e.gain));
+}
+
+/* ---------- Operation: the day, hour by hour ---------- */
+// decisions before 08:00 spread over the night hours (largest remainder, so each lane sums to its count)
+const W8 = [1, 1, 1.2, 1.2, 1, 1, 1.4, 1.6];
+const hourly = Object.fromEntries(D.agents.map(a => {
+  const sw = W8.reduce((s, w) => s + w, 0), raw = W8.map(w => a.today * w / sw), h = raw.map(Math.floor);
+  let rest = a.today - h.reduce((s, v) => s + v, 0);
+  raw.map((v, i) => [v - h[i], i]).sort((x, y) => y[0] - x[0]).slice(0, rest).forEach(([, i]) => h[i]++);
+  const arr = Array(24).fill(0); h.forEach((v, i) => arr[i] = v);
+  console.assert(arr.reduce((s, v) => s + v, 0) === a.today, "hourly sums to today");
+  return [a.id, arr];
+}));
+function laneHTML(a) {
+  const arr = hourly[a.id], now = Math.floor(S.live.clock / 60), max = Math.max(1, ...arr.slice(0, 8));
+  return `<div class="lane"><div class="name"><b>${a.name}</b><span>${a.model}</span></div>
+    <div class="hours" aria-label="${a.name}: ${F.int(S.live.decided[a.id])} decisions today">${arr.map((v, i) => `<i class="${i > now || !a.month ? "future" : i === now ? "now" : ""}" style="height:${i > now ? 2 : Math.max(2, Math.min(36, v / max * 36))}px"></i>`).join("")}</div>
+    <div class="cnt"><b class="num">${a.month ? F.int(S.live.decided[a.id]) : "—"}</b><span>${a.month ? (100 * (1 - a.monthUndone / a.month)).toFixed(1) + "% kept" : a.proposals.accepted + " of " + a.proposals.month + " accepted"}</span></div></div>`;
+}
+function hoursOfPeople(id, lvl) { return Math.round(D.autonomy.find(r => r.id === id).perMonth * D.minutesPerDecision[lvl] / 60); }
+function onTick(e) { if (e.agent) hourly[e.agent][Math.floor(e.t / 60)] += e.n; }
+function autoRows() {
+  return D.autonomy.map(r => {
+    const l = S.autonomy[r.id], h = hoursOfPeople(r.id, l);
+    const eff = `${F.int(r.perMonth)} a month · <b>${h ? h + " h" : "no time"}</b>`;
+    return `<tr class="${l !== r.level ? "changed" : ""}"><td>${r.decision}</td><td class="hide-s effect">${D.levels[l - 1].name}</td>
+      <td class="r"><div class="seg" role="group" aria-label="Level for: ${r.decision}">${[1, 2, 3, 4].map(k => `<button aria-pressed="${k === l}" data-row="${r.id}" data-lvl="${k}" aria-label="Level ${k}, ${D.levels[k - 1].name}">${k}</button>`).join("")}</div></td>
+      <td class="r effect num hide-s">${eff}</td></tr>`;
+  }).join("");
+}
+function renderOp(sheet) {
+  const last = S.live.events[0];
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Operation</h1><p class="sub num" id="opSub">${opSub()}</p></div></div>
+    <section>
+      <div class="sec-head"><h2>Today, hour by hour</h2><span class="meta">Decisions alone · each row on its own scale · kept over 30 days</span></div>
+      <div class="card">
+        <div class="ticker" aria-live="polite" id="ticker">${tickerHTML(last)}</div>
+        <div class="lanes" id="lanes">${D.agents.map(laneHTML).join("")}
+          <div class="axis"><span></span><div><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><span></span></div></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>How far it decides alone</h2><span class="meta" id="autoNote">1 informs · 2 proposes · 3 acts and tells · 4 acts within limits</span></div>
+      <table class="t"><thead><tr><th>Decision</th><th class="hide-s">Now</th><th class="r">Level</th><th class="r hide-s">People's time</th></tr></thead><tbody id="autoRows">${autoRows()}</tbody></table>
+    </section>
+  </div>`;
+  sheet.onclick = e => {
+    const s = e.target.closest("[data-lvl]"); if (!s) return;
+    const id = s.dataset.row, lvl = +s.dataset.lvl, r = D.autonomy.find(x => x.id === id);
+    S.autonomy[id] = lvl; $("#autoRows").innerHTML = autoRows(); $(`[data-row="${id}"][data-lvl="${lvl}"]`).focus();
+    toast(`${r.decision}: ${D.levels[lvl - 1].name.toLowerCase()}. Logged with your name.`);
+  };
+}
+function tickerHTML(e) {
+  if (!e) return `<span class="muted">Waiting for the next decision</span>`;
+  return `<span class="t num">${F.time(e.t)}</span><span class="txt">${e.text} <span class="muted">· ${e.agent ? D.agentById[e.agent].name : "Andon"}</span></span><span class="g num ${e.gain ? "" : "muted"}">${e.gain ? "+" + F.brl(e.gain) : "to a person"}</span>`;
+}
+function opSub() { return `<b>${F.int(L.decided())} decisions alone</b> since 00:00, worth ${F.brl(L.todayGain())} · ${S.live.andon} calls to a person`; }
+function liveOp(e) {
+  $("#opSub").innerHTML = opSub();
+  $("#ticker").innerHTML = tickerHTML(e); const t = $("#ticker .txt"); if (t && !REDUCED) t.classList.add("enter");
+  $("#lanes").querySelectorAll(".lane").forEach((el, i) => el.outerHTML = laneHTML(D.agents[i]));
+}
+
+Shell.start({
+  actions:   { title: "Actions",   render: s => renderActions(s), onLive: () => { const c = $("#calmLine"); if (c) c.textContent = calmLine(); } },
+  data:      { title: "Data",      render: renderData, onLive: liveData },
+  operation: { title: "Operation", render: renderOp,   onLive: liveOp },
+});
+</script>
+</body>
+</html>

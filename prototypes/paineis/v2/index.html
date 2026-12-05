@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condutta network · Panels v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shell.css">
+<style>
+/* v2 "One thing at a time": Actions as one card for the item in front of you, Data as a ledger of
+   what each kind of decision earned today, Operation as the context ring with the agent you pick.
+   Content column 1040px; facts row 4 x 1fr inside the card; operation 1.1fr 1fr, gap 24. */
+.today{padding:28px 32px;display:grid;gap:24px}
+.today .top-line{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:var(--muted)}
+.today h2{font-size:22px;letter-spacing:-.01em;line-height:1.3;max-width:34ch}
+.ticket{display:grid;grid-template-columns:repeat(var(--n),1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.ticket div{padding:14px 16px 14px 0;display:grid;gap:2px;align-content:start}
+.ticket div + div{padding-left:16px;border-left:1px solid var(--rule)}
+.ticket dt{font-size:13px;color:var(--muted)}
+.ticket dd{font-size:15px}
+.today .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.today .acts .later{margin-left:auto;color:var(--muted)}
+.today.enter{animation:card .35s ease-out}
+@keyframes card{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.queue{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.queue i{width:24px;height:4px;border-radius:2px;background:var(--track)}
+.queue i.on{background:var(--text)}
+.queue i.done{background:var(--accent)}
+.done{list-style:none;padding:0}
+.done li{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.done li:first-child{border-top:0}
+.done li span:first-of-type{flex:1}
+.calm{padding:40px 32px;display:grid;gap:8px;justify-items:start}
+
+.ledger{padding:24px}
+.ledger .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:20px}
+.ledger td.earned{font-weight:500;color:var(--accent)}
+.ledger tr.total td{border-top:1px solid var(--border);font-weight:600;height:52px}
+.ledger .x{color:var(--muted)}
+.share{display:inline-block;width:96px;height:6px;border-radius:3px;background:var(--track);vertical-align:middle;overflow:hidden}
+.share i{display:block;height:100%;background:var(--accent);transition:width .6s ease-out}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr)}
+.kpis > div{padding:18px 20px;display:grid;gap:4px;border-right:1px solid var(--border)}
+.kpis > div:last-child{border-right:0}
+
+.ring-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--gap);align-items:start}
+.ring{padding:12px}
+.ring svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--font)}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node .bg{fill:#fff;stroke:var(--border);stroke-width:1.5;transition:fill .6s,stroke .6s}
+.node.hit .bg{fill:var(--pale);stroke:var(--accent)}
+.node.sel .bg{stroke:var(--text);stroke-width:2}
+.node:focus-visible .bg{stroke:var(--accent);stroke-width:3}
+.edge{stroke:#a9c9d2;stroke-width:1.5;transition:stroke .6s}
+.cnt{fill:var(--accent);font-weight:500}
+.edge.hit{stroke:var(--accent);stroke-width:2.5}
+.core{cursor:pointer}
+.core:focus{outline:none}
+.core:focus-visible circle{stroke:var(--accent);stroke-width:3}
+.core.sel circle{stroke:#8a8c8e;stroke-width:3}
+.agent{padding:22px 24px;display:grid;gap:18px}
+.agent h2{font-size:18px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{text-align:right;font-weight:500}
+.lvl-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);font-size:13px}
+.lvl-row .n{color:var(--muted);display:flex;gap:10px;align-items:center;white-space:nowrap}
+.feed li{grid-template-columns:44px 1fr auto;font-size:13px;padding:9px 0}
+
+@media (max-width:1100px){.ring-wrap{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .today{padding:20px 16px}
+  .ticket{grid-template-columns:1fr 1fr}
+  .ticket div,.ticket div + div{padding:12px 12px 12px 0;border-left:0;border-top:1px solid var(--rule)}
+  .ticket div:nth-child(-n+2){border-top:0}
+  .today .acts .later{margin-left:0}
+  .ledger{padding:20px 16px}
+  .ledger .head{flex-direction:column;align-items:flex-start}
+  .hide-s{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis > div:nth-child(2n){border-right:0}
+  .kpis > div:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .agent{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shell.js"></script>
+<script>
+let cur = null; // the action in front of the owner
+
+/* ---------- Actions: one card at a time ---------- */
+function renderActions(sheet, fresh) {
+  const open = D.actions.filter(a => !S.acts[a.id]), done = D.actions.filter(a => S.acts[a.id] && !S.acts[a.id].hide);
+  if (!open.find(a => a.id === cur)) cur = open[0] && open[0].id;
+  const a = D.actions.find(x => x.id === cur), i = open.indexOf(a), next = open[(i + 1) % open.length];
+  const facts = a ? a.facts.slice(0, 4) : [];
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Actions</h1><p class="sub">${open.length ? `<b>${open.length} for you today.</b> ${open.some(x => x.due.startsWith("Today")) ? "The cable purchase closes at 14:00." : "None has a deadline."}` : "Nothing needs you."}</p></div>
+      <div class="queue" aria-label="${done.length} of ${D.actions.length} done">${D.actions.map(x => `<i class="${S.acts[x.id] ? "done" : x.id === cur ? "on" : ""}"></i>`).join("")}</div></div>
+    ${a ? `<div class="card today ${fresh ? "enter" : ""}">
+      <div class="top-line"><span>${a.agent ? D.agentById[a.agent].name + " agent" : "Norte Compass"} asks</span><span class="${a.due.startsWith("Today") ? "pill warn" : ""}">${a.due}</span></div>
+      <h2 id="curTitle">${a.title}</h2>
+      <dl class="ticket" style="--n:${facts.length}">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl>
+      <div class="acts"><button class="btn primary" data-ans="yes">${a.yes}</button><button class="btn" data-ans="no">${a.no}</button>
+        ${open.length > 1 ? `<button class="linkish later" data-skip>Later · next: ${next.title.split(" (")[0].toLowerCase()}</button>` : ""}</div>
+    </div>`
+    : `<div class="card calm"><p class="fig">Nothing needs you today.</p>
+        <p class="muted num">The network has made <span id="calmLine">${calmLine()}</span>.</p>
+        <a class="linkish" href="#data">See what it earned</a></div>`}
+    ${done.length ? `<section><div class="sec-head"><h2>Done today</h2></div><ul class="done">${done.map(x => `<li><span>${x.title}</span><span class="muted num">${S.acts[x.id].v === "yes" ? x.saidYes : x.saidNo} · ${S.acts[x.id].t}</span><button class="linkish" data-undo="${x.id}">Undo</button></li>`).join("")}</ul></section>` : ""}
+  </div>`;
+  sheet.onclick = e => {
+    const b = e.target.closest("[data-ans]"); if (b) { answer(cur, b.dataset.ans); cur = null; renderActions(sheet, true); focusCard(); return; }
+    if (e.target.closest("[data-skip]")) { cur = next.id; renderActions(sheet, true); focusCard(); return; }
+    const u = e.target.closest("[data-undo]"); if (u) { undo(u.dataset.undo); cur = u.dataset.undo; renderActions(sheet, true); focusCard(); }
+  };
+}
+function focusCard() { const f = $("#curTitle") || $("#sheet h1"); f.tabIndex = -1; f.focus(); }
+function calmLine() { return `${F.int(L.decided())} decisions alone today, worth ${F.brl(L.todayGain())}`; }
+
+/* ---------- Data: the ledger of today's earnings ---------- */
+function ledgerRows() {
+  return D.profit.sources.map(s => {
+    const n = S.live.decided[s.agent];
+    console.assert(n * s.perDecision === S.live.bySrc[s.key], "ledger: decisions x worth = earned");
+    return `<tr><td>${s.label}<span class="muted hide-s"> · ${D.agentById[s.agent].name}</span></td><td class="r num" data-n="${s.key}">${F.int(n)}</td><td class="r num x hide-s">× ${F.brl(s.perDecision)}</td><td class="r num earned" data-e="${s.key}">${F.brl(S.live.bySrc[s.key])}</td><td class="r hide-s"><span class="share" aria-label="${Math.round(S.live.bySrc[s.key] / L.todayGain() * 100)}% of today"><i style="width:${S.live.bySrc[s.key] / L.todayGain() * 100}%"></i></span></td></tr>`;
+  }).join("");
+}
+function renderData(sheet) {
+  const m = D.metrics, p = D.profit;
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Data</h1><p class="sub num">November so far: <b id="monthLine">${F.brlk(L.monthGain() / 1000)}</b> of additional profit. October closed at ${F.brlkInt(p.total)}.</p></div></div>
+    <div class="card ledger">
+      <div class="head"><div><p class="lbl">Earned by the network today</p><p class="fig num"><span id="todayFig">${F.brl(L.todayGain())}</span><span class="bump" id="bump"></span></p></div>
+        <p class="delta">Each decision counted at October's average for its kind</p></div>
+      <table class="t"><thead><tr><th>Where it comes from</th><th class="r">Decisions today</th><th class="r hide-s">Worth each</th><th class="r">Earned</th><th class="r hide-s">Share of today</th></tr></thead>
+        <tbody id="ledger">${ledgerRows()}</tbody>
+        <tfoot><tr class="total"><td>Total</td><td class="r num" id="nTot">${F.int(L.decided())}</td><td class="hide-s"></td><td class="r num" id="eTot">${F.brl(L.todayGain())}</td><td class="hide-s"></td></tr></tfoot></table>
+    </div>
+    <section>
+      <div class="sec-head"><h2>October, closed</h2><span class="meta">Against the 8 weeks before the network</span></div>
+      <div class="card kpis">
+        <div><span class="lbl">Additional profit</span><span class="val num">${F.brlkInt(p.total)}</span><span class="delta num"><b>+${Math.round((p.total / p.history[4].v - 1) * 100)}%</b> on September</span></div>
+        <div><span class="lbl">OEE</span><span class="val num">${m.oee.now}<small>%</small></span><span class="delta num"><b>+${(m.oee.now - m.oee.base).toFixed(1)} pts</b> on ${m.oee.base.toFixed(1)}%</span></div>
+        <div><span class="lbl">Defects at the carmaker</span><span class="val num">${m.ppm.now}<small>PPM</small></span><span class="delta num"><b>−${m.ppm.base - m.ppm.now}</b> on ${m.ppm.base} PPM</span></div>
+        <div><span class="lbl">On time, in full</span><span class="val num">${m.otif.now}<small>%</small></span><span class="delta num"><b>+${m.otif.now - m.otif.base} pts</b> on ${m.otif.base}%</span></div>
+      </div>
+    </section>
+    <details class="how"><summary>How we calculate</summary>
+      <table class="calc"><tbody>
+        <tr><td>October gain against the 8-week baseline, same type of order</td><td class="num">${F.brlkInt(p.gross)}</td></tr>
+        ${p.discounts.map(d => `<tr><td>Minus: ${d.label.toLowerCase()}</td><td class="num">−${F.brlkInt(d.value)}</td></tr>`).join("")}
+        <tr class="total"><td>Additional profit attributed to the network</td><td class="num">${F.brlkInt(p.total)}</td></tr>
+        <tr><td colspan="2" class="muted">A kind's worth each is its October profit divided by its October decisions, e.g. changeovers ${F.brlkInt(p.sources[0].value)} ÷ ${F.int(D.agentById.production.month)} = ${F.brl(p.sources[0].perDecision)}.</td></tr>
+      </tbody></table></details>
+  </div>`;
+}
+function liveData(e) {
+  $("#todayFig").textContent = F.brl(L.todayGain());
+  $("#monthLine").textContent = F.brlk(L.monthGain() / 1000);
+  $("#ledger").innerHTML = ledgerRows();
+  $("#nTot").textContent = F.int(L.decided()); $("#eTot").textContent = F.brl(L.todayGain());
+  if (e.gain) bump($("#bump"), "+" + F.brl(e.gain));
+}
+
+/* ---------- Operation: the context ring and the agent you pick ---------- */
+let pick = "all";
+const P = (i, n, r, cx, cy) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+function ringSVG() {
+  const W = 520, H = 440, cx = 260, cy = 222;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Five agents around one shared factory context">`;
+  D.agents.forEach((a, i) => { const [x, y] = P(i, 5, 156, cx, cy); g += `<line class="edge" data-edge="${a.id}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; });
+  g += `<g class="core ${pick === "all" ? "sel" : ""}" tabindex="0" role="button" aria-pressed="${pick === "all"}" aria-label="All agents" data-pick="all"><circle cx="${cx}" cy="${cy}" r="66" fill="var(--text)"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">One factory</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">context</text></g>`;
+  D.agents.forEach((a, i) => {
+    const [x, y] = P(i, 5, 156, cx, cy);
+    g += `<g class="node ${pick === a.id ? "sel" : ""}" data-node="${a.id}" tabindex="0" role="button" aria-pressed="${pick === a.id}" aria-label="${a.name} agent" data-pick="${a.id}">
+      <circle class="bg" cx="${x}" cy="${y}" r="48"/><text x="${x}" y="${y - 4}" text-anchor="middle" font-size="13" font-weight="600">${a.name}</text>
+      <text x="${x}" y="${y + 14}" text-anchor="middle" font-size="12" class="${a.month ? "cnt" : ""}" fill="#5d5f60" data-cnt="${a.id}">${a.month ? F.int(S.live.decided[a.id]) + " today" : "proposes"}</text></g>`;
+  });
+  return g + "</svg>";
+}
+function agentPane() {
+  const evs = S.live.events.filter(e => pick === "all" || e.agent === pick).slice(0, pick === "all" ? 5 : 4);
+  if (pick === "all") return `<h2>All agents</h2>
+    <dl class="kv"><dt>Decided alone today</dt><dd class="num" id="pAll">${F.int(L.decided())}</dd><dt>Calls to a person</dt><dd class="num" id="pAndon">${S.live.andon}</dd><dt>Undone by a person</dt><dd class="num">${S.live.undone}</dd><dt>Kept, October</dt><dd class="num">${(100 * (1 - D.undoneOct / D.decidedOct)).toFixed(1)}%</dd></dl>
+    <div><p class="lbl" style="margin-bottom:4px">Latest</p><ul class="feed" id="feed">${evs.map(e => feedRow(e)).join("")}</ul></div>`;
+  const a = D.agentById[pick], rows = D.autonomy.filter(r => r.agent === pick);
+  return `<div><h2>${a.name} agent</h2><p class="muted">${a.watches}</p></div>
+    <dl class="kv"><dt>Model</dt><dd>${a.model}</dd><dt>From the base</dt><dd>${a.tuned}</dd>
+      <dt>Decided alone today</dt><dd class="num" id="pOne">${a.month ? F.int(S.live.decided[a.id]) : "—"}</dd>
+      <dt>${a.month ? "Kept, last 30 days" : "Proposals accepted, 30 days"}</dt><dd class="num">${a.month ? (100 * (1 - a.monthUndone / a.month)).toFixed(1) + "%" : a.proposals.accepted + " of " + a.proposals.month}</dd>
+      <dt>${a.perfLabel}</dt><dd class="num">${a.perfBefore}${a.perfUnit} → ${a.perfNow}${a.perfUnit}</dd></dl>
+    <div><p class="lbl" style="margin-bottom:2px">What it may decide alone</p>${rows.map(r => { const l = S.autonomy[r.id]; return `<div class="lvl-row"><span>${r.decision}</span><span class="n">${D.levels[l - 1].name}<span class="steps" aria-label="Level ${l} of 4">${[1, 2, 3, 4].map(n => `<i class="${n <= l ? "on" : ""}"></i>`).join("")}</span></span></div>`; }).join("")}</div>
+    ${evs.length ? `<div><p class="lbl" style="margin-bottom:4px">Latest</p><ul class="feed" id="feed">${evs.map(e => feedRow(e, false, { who: false })).join("")}</ul></div>` : ""}`;
+}
+function renderOp(sheet) {
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Operation</h1><p class="sub num" id="opSub">${opSub()}</p></div></div>
+    <div class="ring-wrap"><div class="card ring" id="ring">${ringSVG()}</div><div class="card agent" id="pane" aria-live="polite">${agentPane()}</div></div>
+  </div>`;
+  const choose = el => { pick = el.dataset.pick; $("#ring").innerHTML = ringSVG(); $("#pane").innerHTML = agentPane(); $(`[data-pick="${pick}"]`).focus(); };
+  sheet.onclick = e => { const n = e.target.closest("[data-pick]"); if (n) choose(n); };
+  sheet.onkeydown = e => { const n = e.target.closest("[data-pick]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(n); } };
+}
+function opSub() { return `<b>${F.int(L.decided())} decisions alone</b> since 00:00 by five agents on one shared context · ${S.live.andon} calls to a person`; }
+function liveOp(e) {
+  $("#opSub").innerHTML = opSub();
+  if (e.agent) {
+    const c = $(`[data-cnt="${e.agent}"]`); if (c) c.textContent = F.int(S.live.decided[e.agent]) + " today";
+    const n = $(`[data-node="${e.agent}"]`), ed = $(`[data-edge="${e.agent}"]`);
+    if (n && !REDUCED) { n.classList.add("hit"); ed.classList.add("hit"); setTimeout(() => { n.classList.remove("hit"); ed.classList.remove("hit"); }, 1600); }
+  }
+  if (pick === "all") { $("#pAll").textContent = F.int(L.decided()); $("#pAndon").textContent = S.live.andon; feedPrepend($("#feed"), e, 5); }
+  else if (e.agent === pick) { const o = $("#pOne"); if (o) o.textContent = F.int(S.live.decided[pick]); if ($("#feed")) feedPrepend($("#feed"), e, 4, { who: false }); else $("#pane").innerHTML = agentPane(); }
+}
+
+Shell.start({
+  actions:   { title: "Actions",   render: s => renderActions(s, false), onLive: () => { const c = $("#calmLine"); if (c) c.textContent = calmLine(); } },
+  data:      { title: "Data",      render: renderData, onLive: liveData },
+  operation: { title: "Operation", render: renderOp,   onLive: liveOp },
+});
+</script>
+</body>
+</html>

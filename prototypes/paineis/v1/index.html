@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condutta network · Panels v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shell.css">
+<style>
+/* v1 "Inbox": Actions as an inbox (list + the selected item), Data led by one live figure and the
+   month trend, Operation as a table of agents beside the live feed.
+   Content column 1040px: inbox 360 + 680; data card 1fr 1fr with a 1px divider; operation 1fr 1fr, gap 24. */
+.inbox{display:grid;grid-template-columns:360px 1fr;min-height:320px}
+.inbox .list{border-right:1px solid var(--border);padding:8px;display:flex;flex-direction:column}
+.inbox .foot{margin-top:auto;padding:12px 14px 6px;border-top:1px solid var(--rule)}
+.item{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-control);padding:12px 14px}
+.item:hover{background:var(--raised)}
+.item[aria-current=true]{background:var(--active)}
+.item b{font-weight:500}
+.item span{font-size:13px;color:var(--muted)}
+.item .soon{color:var(--pill-warn-ink)}
+.detail{padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.detail h2{font-size:20px;letter-spacing:-.01em;line-height:1.3}
+.facts{display:grid;grid-template-columns:140px 1fr;gap:10px 16px;font-size:14px}
+.facts dt{color:var(--muted)}
+.detail .acts{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.done{list-style:none;padding:0}
+.done li{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.done li:first-child{border-top:0}
+.done li span:first-of-type{flex:1}
+.calm{padding:48px 40px;display:grid;gap:8px;justify-items:start}
+.calm .fig{font-size:28px}
+
+/* ---------- Data ----------
+   A centred column of at most 1280px inside the sheet (the sheet is 1204px at 1440, 1684px at 1920),
+   so the screen sits on the sheet's axis at every width. One gap of 24px between blocks.
+   Hero: 5fr | 7fr (figure | months), 1px divider. Sources: one ledger, 7 columns
+   (name 1fr · 104 · 96 · 112 · 128 · 136 · 16, gap 16, padding 20). KPIs: 4 equal columns.
+   Every gain is a button that opens the right-hand drawer with where it comes from. */
+.dv{max-width:1280px;margin:0 auto;container-type:inline-size;gap:32px}
+svg text{font-family:var(--font)}
+.hero{display:grid;grid-template-columns:5fr 7fr}
+.hero > div{padding:28px}
+.hero > div + div{border-left:1px solid var(--border)}
+.hero .lbl{font-size:15px;color:var(--text);font-weight:500}
+.big{font-size:44px;font-weight:500;letter-spacing:-.025em;line-height:1.05;color:var(--accent);margin-top:10px;display:flex;align-items:baseline;flex-wrap:wrap}
+.big .bump{font-size:15px;letter-spacing:0}
+.hero .today{font-size:14px;color:var(--muted);margin-top:8px}
+.hero .today b{color:var(--text);font-weight:500}
+.ctx{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+.ctx span{display:block;font-size:13px;color:var(--muted)}
+.ctx .v{font-size:20px;color:var(--text);letter-spacing:-.01em;line-height:1.3}
+.hero .btn{margin-top:28px}
+.chart-title{font-weight:500}
+.chart-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+.ledger{list-style:none;padding:0}
+.lrow,.lhead,.ltot{display:grid;grid-template-columns:minmax(180px,1fr) 104px 96px 112px 128px 136px 16px;gap:16px;align-items:center;padding:0 20px}
+.lhead{font-size:12px;color:var(--muted);height:40px;border-bottom:1px solid var(--border)}
+.lhead span:not(:first-child),.lrow .n,.ltot .n{text-align:right}
+.lrow{width:100%;min-height:64px;background:none;border:0;border-bottom:1px solid var(--rule);text-align:left;transition:background .15s}
+.lrow:hover{background:var(--raised)}
+.lrow:focus-visible{outline-offset:-2px}
+.lrow .nm b{display:block;font-weight:500}
+.lrow .nm span{font-size:13px;color:var(--muted)}
+.lrow .n{white-space:nowrap}
+.lrow .n.k{font-weight:500}
+.share{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:13px;color:var(--muted)}
+.share .track{width:72px;height:6px;border-radius:3px;background:var(--track);overflow:hidden;flex:none}
+.share > .num{min-width:34px;text-align:right}
+.share .fill{height:100%;background:var(--accent);transition:width .6s ease-out}
+.chev{width:16px;height:16px;color:var(--muted)}
+.lrow:hover .chev{color:var(--text)}
+.ltot{height:52px;font-weight:600}
+.ltot .n{font-weight:600}
+.l2{display:none}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr)}
+.kpi{display:grid;gap:4px;align-content:start;padding:18px 20px;background:none;border:0;border-right:1px solid var(--border);text-align:left;transition:background .15s}
+.kpi:last-child{border-right:0}
+.kpi:hover{background:var(--raised)}
+.kpi:focus-visible{outline-offset:-2px}
+.kpi .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi .chev{width:14px;height:14px}
+
+/* the drawer: what one gain is made of */
+dialog.drawer{margin:0 0 0 auto;width:min(600px,100vw);max-width:100vw;height:100vh;max-height:100vh;border:0;border-left:1px solid var(--border);border-radius:0;box-shadow:-16px 0 48px rgba(0,0,0,.12)}
+dialog.drawer[open]{animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.dr{display:flex;flex-direction:column;height:100%}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 28px 20px;border-bottom:1px solid var(--rule)}
+.dr-head h2{font-size:20px;letter-spacing:-.01em;line-height:1.3}
+.dr-head p{font-size:14px;color:var(--muted);margin-top:2px}
+.x{width:36px;height:36px;flex:none;border:1px solid var(--control);border-radius:var(--r-control);background:var(--surface);display:grid;place-items:center}
+.x:hover{background:var(--raised)}
+.x svg{width:14px;height:14px}
+.dr-body{overflow:auto;padding:24px 28px 40px;display:grid;gap:28px;align-content:start}
+.dr-body h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.dr-body p{max-width:62ch}
+.dfig{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dfig span{display:block;font-size:13px;color:var(--muted)}
+.dfig .v{font-size:22px;color:var(--text);letter-spacing:-.01em;line-height:1.3}
+.dfig .v.acc{color:var(--accent);font-weight:500}
+table.ct{width:100%;border-collapse:collapse;font-size:14px}
+.ct th{font-size:12px;font-weight:400;color:var(--muted);text-align:right;padding:0 0 8px 12px;border-bottom:1px solid var(--border)}
+.ct th:first-child{text-align:left;padding-left:0}
+.ct td{padding:9px 0 9px 12px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top;white-space:nowrap}
+.ct td:first-child{text-align:left;padding-left:0;white-space:normal}
+.ct td small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.ct tr.sum td{font-weight:600;border-top:1px solid var(--border);border-bottom:0}
+.ct tr.use td{color:var(--accent);font-weight:600;border-bottom:0}
+.ex{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ex .g{font-weight:500;text-align:right;white-space:nowrap}
+.ex small{display:block;font-size:13px;color:var(--muted)}
+
+@container (max-width:1000px){
+  .lrow,.lhead,.ltot{grid-template-columns:minmax(160px,1fr) 96px 112px 128px 16px}
+  .c-dec,.c-each{display:none}
+}
+@container (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero > div + div{border-left:0;border-top:1px solid var(--border)}
+  .lhead{display:none}
+  .lrow,.ltot{grid-template-columns:1fr auto 16px;gap:4px 12px;padding:12px 16px}
+  .lrow .c-today,.lrow .share,.ltot .c-today,.ltot .c-share{display:none}
+  .lrow .l2{display:block;grid-column:1/3;font-size:13px;color:var(--muted)}
+  .ltot{height:auto}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(2n){border-right:0}
+  .kpi:nth-child(-n+2){border-bottom:1px solid var(--border)}
+}
+@container (max-width:520px){
+  .hero > div{padding:20px 16px}
+  .big{font-size:38px}
+  .dv .sec-head{flex-direction:column;align-items:flex-start;gap:2px}
+}
+
+.op2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:start}
+.agent-cell b{font-weight:500;display:block}
+.agent-cell span{font-size:13px;color:var(--muted)}
+.perf{font-size:13px;color:var(--muted)}
+.perf b{color:var(--text);font-weight:500}
+.lvl-row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.lvl-row:first-child{border-top:0}
+.lvl-row .n{font-size:13px;color:var(--muted);white-space:nowrap;display:flex;gap:10px;align-items:center}
+.card.pad{padding:8px 20px}
+td.changed{color:var(--accent);font-weight:500}
+
+@media (max-width:1100px){.op2{grid-template-columns:1fr}}
+@media (max-width:1024px){.inbox{grid-template-columns:1fr}.inbox .list{border-right:0;border-bottom:1px solid var(--border)}.facts{grid-template-columns:120px 1fr}}
+@media (max-width:760px){
+  .inbox{grid-template-columns:1fr}
+  .inbox .list{border-right:0;border-bottom:1px solid var(--border)}
+  .detail{padding:20px 16px}
+  .facts{grid-template-columns:1fr;gap:2px}
+  .facts dd{margin-bottom:8px}
+  .detail .acts{flex-wrap:wrap}
+  .dr-head{padding:16px 16px 14px}
+  .dr-body{padding:20px 16px 32px}
+  .dfig{grid-template-columns:1fr 1fr}
+  .dfig > div:first-child{grid-column:1/-1}
+  .hide-s{display:none}
+  .calm{padding:32px 16px}
+}
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="data-gains.js"></script>
+<script src="../shell.js"></script>
+<script>
+let sel = D.actions[0].id;
+
+/* ---------- Actions: an inbox ---------- */
+function actLive() { return `${F.int(L.decided())} things today, worth ${F.brl(L.todayGain())}`; }
+function renderActions(sheet) {
+  const open = D.actions.filter(a => !S.acts[a.id]), done = D.actions.filter(a => S.acts[a.id] && !S.acts[a.id].hide);
+  if (open.length && !open.find(a => a.id === sel)) sel = open[0].id;
+  const urgent = open.find(a => a.due.startsWith("Today"));
+  const sub = open.length
+    ? `<b>${open.length} ${open.length === 1 ? "thing needs" : "things need"} you.</b> ${urgent ? `The cable purchase closes at 14:00.` : "None has a deadline."}`
+    : "Nothing needs you.";
+  const a = open.find(x => x.id === sel);
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Actions</h1><p class="sub">${sub}</p></div></div>
+    ${open.length ? `<div class="card inbox">
+      <div class="list"><div role="list">${open.map(x => `<div role="listitem"><button class="item" data-sel="${x.id}" aria-current="${x.id === sel}"><b>${x.title}</b><span class="${x.due.startsWith("Today") ? "soon" : ""}">${x.agent ? D.agentById[x.agent].name + " agent" : "Norte Compass"} · ${x.due}</span></button></div>`).join("")}</div>
+        <p class="delta num foot">Meanwhile the network decided <b style="color:var(--text)" id="actLive">${actLive()}</b> on its own. <a class="linkish" href="#operation" style="color:var(--muted)">Watch it</a></p></div>
+      <div class="detail" aria-live="polite">
+        <h2>${a.title}</h2>
+        <dl class="facts">${a.facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join("")}</dl>
+        <div class="acts"><button class="btn primary" data-ans="yes" data-id="${a.id}">${a.yes}</button><button class="btn" data-ans="no" data-id="${a.id}">${a.no}</button></div>
+      </div></div>`
+    : `<div class="card calm"><p class="fig">You're clear for today.</p>
+        <p class="muted">The network keeps working: <span class="num" id="calmLine">${F.int(L.decided())} decisions and ${F.brl(L.todayGain())} since 00:00.</span></p>
+        <a class="linkish" href="#operation">Watch the operation</a></div>`}
+    ${done.length ? `<section><div class="sec-head"><h2>Done today</h2></div><ul class="done">${done.map(x => `<li><span>${x.title}</span><span class="muted num">${S.acts[x.id].v === "yes" ? x.saidYes : x.saidNo} · ${S.acts[x.id].t}</span><button class="linkish" data-undo="${x.id}">Undo</button></li>`).join("")}</ul></section>` : ""}
+  </div>`;
+  sheet.onclick = e => {
+    const s = e.target.closest("[data-sel]"); if (s) { sel = s.dataset.sel; rerender(); $(`[data-sel="${sel}"]`).focus(); return; }
+    const b = e.target.closest("[data-ans]"); if (b) { answer(b.dataset.id, b.dataset.ans); rerender(); const f = $(".item") || $("#sheet h1"); if (f.tagName === "H1") f.tabIndex = -1; f.focus(); return; }
+    const u = e.target.closest("[data-undo]"); if (u) { undo(u.dataset.undo); sel = u.dataset.undo; rerender(); }
+  };
+  sheet.onkeydown = e => {
+    const s = e.target.closest("[data-sel]"); if (!s || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault(); const all = $$("[data-sel]"), i = all.indexOf(s) + (e.key === "ArrowDown" ? 1 : -1);
+    if (all[i]) all[i].focus();
+  };
+}
+
+/* ---------- Data: the additional profit as the hero, its four sources as a ledger, the carmaker's
+   metrics; every gain opens a drawer that says exactly where it comes from ---------- */
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
+const X_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+const SRC = D.profit.sources;
+/* live figures by source, all in reais */
+const G = {
+  today: k => S.live.bySrc[k],
+  decToday: s => S.live.decided[s.agent],
+  nov: k => Math.round(D.gains[k].novClosed.value * 1000) + S.live.bySrc[k],
+  novDec: s => D.gains[s.key].novClosed.decisions + S.live.decided[s.agent],
+  share: k => G.nov(k) / L.monthGain(),
+  decAll: () => SRC.reduce((t, s) => t + G.decToday(s), 0),
+};
+const pct = v => Math.round(v * 100) + "%";
+const brl2 = v => "R$ " + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const agentLine = a => `${a.name} agent · ${a.model}`;
+const levelOf = agentId => { const r = D.autonomy.find(x => x.agent === agentId); return r ? D.levels[S.autonomy[r.id] - 1].name.toLowerCase() : ""; };
+
+function monthBars() {
+  const box = $("#bars"), W = Math.max(300, Math.round(box && box.clientWidth || 640)), H = 236, pl = 44, pb = 26, pt = 22, max = 1000;
+  const nov = L.monthGain() / 1000;
+  const data = [...D.profit.history, { m: "Nov", v: nov, partial: true }];
+  const cw = (W - pl) / data.length, y = v => pt + (H - pt - pb) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Additional profit per month since installation: ${data.map(d => `${d.m}${d.partial ? " so far" : ""} R$ ${Math.round(d.v)}k`).join(", ")}">`;
+  [0, 250, 500, 750, 1000].forEach(t => s += `<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? "#efeeec" : "#d9d8d5"}" ${t ? 'stroke-dasharray="3 3"' : ""}/><text x="${pl - 8}" y="${y(t) + 4}" text-anchor="end" font-size="12" fill="#5d5f60">${t ? t + "k" : "0"}</text>`);
+  data.forEach((d, i) => {
+    const x = pl + i * cw + cw * .2, bw = cw * .6, last = i === data.length - 2;
+    s += `<rect x="${x}" y="${y(d.v)}" width="${bw}" height="${y(0) - y(d.v)}" rx="3" fill="${d.partial ? "var(--pale)" : last ? "var(--accent)" : "#a9c9d2"}"/>`;
+    s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#5d5f60">${d.m}</text>`;
+    if (last || d.partial) s += `<text x="${x + bw / 2}" y="${y(d.v) - 7}" text-anchor="middle" font-size="12" font-weight="600" fill="${d.partial ? "#0e3b47" : "#131416"}">${Math.round(d.v)}k</text>`;
+  });
+  return s + "</svg>";
+}
+
+function ledgerRow(s) {
+  const a = D.agentById[s.agent];
+  return `<li><button class="lrow" type="button" data-gain="${s.key}" aria-haspopup="dialog">
+    <span class="nm"><b>${s.label}</b><span>${a.name} agent · ${D.gains[s.key].what}</span></span>
+    <span class="n num c-dec" data-f="dec-${s.key}">${F.int(G.decToday(s))}</span>
+    <span class="n num c-each">${F.brl(s.perDecision)}</span>
+    <span class="n num c-today" data-f="today-${s.key}">${F.brl(G.today(s.key))}</span>
+    <span class="n num k" data-f="nov-${s.key}">${F.brl(G.nov(s.key))}</span>
+    <span class="share"><span class="track"><span class="fill" data-f="fill-${s.key}" style="display:block;width:${G.share(s.key) * 100}%"></span></span><span class="num" data-f="pct-${s.key}">${pct(G.share(s.key))}</span></span>
+    ${CHEV}
+    <span class="l2 num" data-f="l2-${s.key}">${l2(s)}</span>
+  </button></li>`;
+}
+function l2(s) { return `${F.int(G.decToday(s))} decisions today × ${F.brl(s.perDecision)} = ${F.brl(G.today(s.key))}`; }
+
+function renderData(sheet) {
+  const m = D.metrics, p = D.profit, up = Math.round((p.total / p.history[4].v - 1) * 100);
+  sheet.innerHTML = `<div class="content dv">
+    <div class="title-row"><div><h1>Data</h1><p class="sub">October closed at <b>${F.brlkInt(p.total)}</b> of additional profit, ${up}% above September.</p></div></div>
+    <div class="card hero">
+      <div>
+        <p class="lbl">Additional profit, November so far</p>
+        <p class="big num"><span id="monthFig">${F.brlk(L.monthGain() / 1000)}</span><span class="bump" id="bump"></span></p>
+        <p class="today num" id="todayLine">${todayLine()}</p>
+        <div class="ctx">
+          <div><span>October, closed</span><span class="v num">${F.brlkInt(p.total)}</span><span class="num">+${up}% on September</span></div>
+          <div><span>May to October</span><span class="v num">${F.brlm(p.sinceInstall)}</span><span>since installation</span></div>
+        </div>
+        <button class="btn" type="button" data-gain="month" aria-haspopup="dialog">How this figure adds up</button>
+      </div>
+      <div>
+        <p class="chart-title">Additional profit per month</p>
+        <p class="chart-sub">R$ thousand, after discounts · installed in April</p>
+        <div id="bars">${monthBars()}</div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Last closed month</span><span><i style="background:var(--pale)"></i>November so far</span></div>
+      </div>
+    </div>
+    <section>
+      <div class="sec-head"><h2>Where it comes from</h2><span class="meta">Each source is one kind of decision, counted after discounts</span></div>
+      <div class="card">
+        <div class="lhead" aria-hidden="true"><span>Source</span><span class="c-dec">Decisions today</span><span class="c-each">Worth each</span><span class="c-today">Today</span><span>November so far</span><span>Share</span><span></span></div>
+        <ul class="ledger">${SRC.map(ledgerRow).join("")}</ul>
+        <div class="ltot"><span>All sources</span><span class="n num c-dec" id="decAll">${F.int(G.decAll())}</span><span class="c-each"></span><span class="n num c-today" id="todayAll">${F.brl(L.todayGain())}</span><span class="n num" id="novAll">${F.brl(L.monthGain())}</span><span class="n num c-share">100%</span><span></span></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>What you report to the carmakers</h2><span class="meta">October, against the 8 weeks before installation</span></div>
+      <div class="card kpis">
+        <button class="kpi" type="button" data-gain="oee" aria-haspopup="dialog"><span class="lbl">OEE ${CHEV}</span><span class="val num">${m.oee.now}<small>%</small></span><span class="delta num"><b>+${(m.oee.now - m.oee.base).toFixed(1)} pts</b> on ${m.oee.base.toFixed(1)}%</span></button>
+        <button class="kpi" type="button" data-gain="ppm" aria-haspopup="dialog"><span class="lbl">Defects at the carmaker ${CHEV}</span><span class="val num">${m.ppm.now}<small>PPM</small></span><span class="delta num"><b>−${m.ppm.base - m.ppm.now}</b> on ${m.ppm.base} PPM</span></button>
+        <button class="kpi" type="button" data-gain="otif" aria-haspopup="dialog"><span class="lbl">On time, in full ${CHEV}</span><span class="val num">${m.otif.now}<small>%</small></span><span class="delta num"><b>+${m.otif.now - m.otif.base} pts</b> on ${m.otif.base}%</span></button>
+        <button class="kpi" type="button" data-gain="alone" aria-haspopup="dialog"><span class="lbl">Decided alone ${CHEV}</span><span class="val num">${F.int(D.decidedOct)}</span><span class="delta num">${D.undoneOct} undone by a person</span></button>
+      </div>
+    </section>
+    <dialog class="drawer" id="gainDlg" aria-labelledby="gTitle"><div class="dr">
+      <div class="dr-head"><div><h2 id="gTitle"></h2><p id="gSub"></p></div><button class="x" type="button" id="gClose" aria-label="Close the detail">${X_ICON}</button></div>
+      <div class="dr-body" id="gBody"></div>
+    </div></dialog>
+  </div>`;
+  $("#bars").innerHTML = monthBars();   // redraw at the column's real width, so the text stays 12px
+  const dlg = $("#gainDlg");
+  sheet.onclick = e => {
+    const b = e.target.closest("[data-gain]"); if (b) { openGain(b.dataset.gain, b); return; }
+    if (e.target.closest("#gClose") || e.target === dlg) dlg.close();
+  };
+  dlg.addEventListener("close", () => { const o = dlg._opener; dlg._key = null; if (o && o.isConnected) o.focus(); });
+}
+function todayLine() { return `<b>${F.brl(L.todayGain())}</b> of it today, from ${F.int(G.decAll())} decisions since 00:00`; }
+
+/* ---------- the drawer ---------- */
+function openGain(key, opener) {
+  const dlg = $("#gainDlg");
+  dlg._key = key; dlg._opener = opener;
+  paintGain();
+  if (!dlg.open) dlg.showModal();
+  $("#gBody").scrollTop = 0;
+  $("#gClose").focus();
+}
+function paintGain() {
+  const dlg = $("#gainDlg"); if (!dlg || !dlg._key) return;
+  const k = dlg._key, body = $("#gBody"), top = body.scrollTop;
+  const d = SRC.find(s => s.key === k) ? sourceDetail(SRC.find(s => s.key === k)) : DETAIL[k]();
+  $("#gTitle").textContent = d.title; $("#gSub").textContent = d.sub;
+  body.innerHTML = d.html; body.scrollTop = top;
+}
+const sec = (h, inner) => `<section><h3>${h}</h3>${inner}</section>`;
+const baselineP = extra => `<p>${D.baseline.rule} For Condutta: ${D.baseline.from} to ${D.baseline.to}, before the network went in.${extra ? " " + extra : ""}</p>`;
+
+function sourceDetail(s) {
+  const g = D.gains[s.key], a = D.agentById[s.agent], n = g.octDecisions;
+  const exact = g.grossExact(n), perNet = s.value * 1000 / n;
+  const last = S.live.events.find(e => e.src === s.key);
+  const disc = [
+    g.volume ? `<tr><td>Minus higher order volume<small>${g.volumeWhy}</small></td><td class="num">−${F.brlkInt(g.volume)}</td></tr>` : "",
+    g.metal ? `<tr><td>Minus copper and aluminium price<small>${g.metalWhy}</small></td><td class="num">−${F.brlkInt(g.metal)}</td></tr>` : "",
+  ].join("");
+  return {
+    title: s.label,
+    sub: `${agentLine(a)} · ${levelOf(s.agent)}`,
+    html: `
+      <div class="dfig">
+        <div><span>November so far</span><span class="v acc num">${F.brl(G.nov(s.key))}</span></div>
+        <div><span>Today</span><span class="v num">${F.brl(G.today(s.key))}</span></div>
+        <div><span>Decisions today</span><span class="v num">${F.int(G.decToday(s))}</span></div>
+      </div>
+      ${sec("What the agent decides", `<p>${g.decision}</p>`)}
+      ${sec(`Why one decision is worth ${F.brl(s.perDecision)}`, `<table class="ct"><tbody>
+        ${g.measure.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join("")}
+        <tr><td>October, against the baseline<small>${g.grossWords(n)}</small></td><td class="num">${F.brl(exact)}</td></tr>
+        <tr><td>Rounded to the thousand</td><td class="num">${F.brlkInt(g.gross)}</td></tr>
+        ${disc}
+        <tr class="sum"><td>Additional profit, October</td><td class="num">${F.brlkInt(s.value)}</td></tr>
+        <tr><td>Divided by ${F.int(n)} decisions in October</td><td class="num">${brl2(perNet)}</td></tr>
+        <tr class="use"><td>Each decision today counts as</td><td class="num">${F.brl(s.perDecision)}</td></tr>
+      </tbody></table>`)}
+      ${sec("The baseline", baselineP(`${a.perfLabel}: ${a.perfBefore}${a.perfUnit} then, ${a.perfNow}${a.perfUnit} in October.`))}
+      ${sec("This month", `<table class="ct"><thead><tr><th>November</th><th>Decisions</th><th>Additional profit</th></tr></thead><tbody>
+        <tr><td>1 to 5 Nov, closed<small>Measured each night against the baseline</small></td><td class="num">${F.int(g.novClosed.decisions)}</td><td class="num">${F.brl(g.novClosed.value * 1000)}</td></tr>
+        <tr><td>Today, until ${F.time(S.live.clock)}<small>${F.int(G.decToday(s))} × ${F.brl(s.perDecision)}, measured tonight</small></td><td class="num">${F.int(G.decToday(s))}</td><td class="num">${F.brl(G.today(s.key))}</td></tr>
+        <tr class="sum"><td>November so far</td><td class="num">${F.int(G.novDec(s))}</td><td class="num">${F.brl(G.nov(s.key))}</td></tr>
+      </tbody></table>`)}
+      ${last ? sec("The latest decision", `<div class="ex"><span class="num muted">${F.time(last.t)}</span><span>${last.text}<small>${last.n} ${last.n === 1 ? "decision" : "decisions"} × ${F.brl(s.perDecision)}</small></span><span class="g num">+${F.brl(last.gain)}</span></div>`) : ""}`,
+  };
+}
+
+const DETAIL = {
+  month() {
+    const p = D.profit, rows = SRC.map(s => ({ s, g: D.gains[s.key] }));
+    return {
+      title: "Additional profit, November so far",
+      sub: "Closed days plus today, after discounts",
+      html: `
+      <div class="dfig">
+        <div><span>November so far</span><span class="v acc num">${F.brl(L.monthGain())}</span></div>
+        <div><span>Closed days</span><span class="v num">${F.brl(D.nov.closed * 1000)}</span></div>
+        <div><span>Today</span><span class="v num">${F.brl(L.todayGain())}</span></div>
+      </div>
+      ${sec("How November adds up", `<p class="muted" style="margin-bottom:8px">Closed days are measured each night against the baseline. Today counts each decision at October's net value for its kind until tonight.</p><table class="ct"><tbody>
+        ${D.nov.days.map(d => `<tr><td>${d.d} Nov, closed</td><td class="num">${F.brl(d.v * 1000)}</td></tr>`).join("")}
+        ${SRC.map(s => `<tr><td>Today: ${s.label.toLowerCase()}<small>${F.int(G.decToday(s))} decisions × ${F.brl(s.perDecision)}</small></td><td class="num">${F.brl(G.today(s.key))}</td></tr>`).join("")}
+        <tr class="sum"><td>November so far</td><td class="num">${F.brl(L.monthGain())}</td></tr>
+      </tbody></table>`)}
+      ${sec("October, from gross gain to additional profit", `<table class="ct"><thead><tr><th>R$ thousand</th><th>Gross</th><th>Volume</th><th>Metal</th><th>Net</th></tr></thead><tbody>
+        ${rows.map(({ s, g }) => `<tr><td>${s.label}</td><td class="num">${g.gross}</td><td class="num">${g.volume ? "−" + g.volume : "—"}</td><td class="num">${g.metal ? "−" + g.metal : "—"}</td><td class="num">${s.value}</td></tr>`).join("")}
+        <tr class="sum"><td>Total</td><td class="num">${F.int(p.gross)}</td><td class="num">−${p.discounts[0].value}</td><td class="num">−${p.discounts[1].value}</td><td class="num">${p.total}</td></tr>
+      </tbody></table>`)}
+      ${sec("The baseline and the discounts", baselineP("") + `<p style="margin-top:8px">Two things the network does not cause are taken out: October's orders ran 14% above the baseline weeks, and copper and aluminium cost 6% more. Today's decisions count at October's net value for their kind; tonight each day is measured again, and the month is closed on 30 Nov.</p>`)}`,
+    };
+  },
+  oee() {
+    const m = D.metrics.oee, P = D.metricParts.oee.parts;
+    return {
+      title: "OEE", sub: "Of the planned time, how much became good harnesses",
+      html: `
+      <div class="dfig"><div><span>October</span><span class="v acc num">${m.now}%</span></div><div><span>Before the network</span><span class="v num">${m.base.toFixed(1)}%</span></div><div><span>Change</span><span class="v num">+${(m.now - m.base).toFixed(1)} pts</span></div></div>
+      ${sec("Availability × performance × quality", `<table class="ct"><thead><tr><th>Part</th><th>Before</th><th>October</th></tr></thead><tbody>
+        ${P.map(x => `<tr><td>${x.label}<small>${D.agentById[x.agent].name} agent: ${x.why}</small></td><td class="num">${(x.before * 100).toFixed(1)}%</td><td class="num">${(x.now * 100).toFixed(1)}%</td></tr>`).join("")}
+        <tr class="sum"><td>OEE, the three multiplied</td><td class="num">${m.base.toFixed(1)}%</td><td class="num">${m.now}%</td></tr>
+      </tbody></table>`)}
+      ${sec("Where its money is", `<p>OEE is not added to the profit on its own. Availability shows up as unplanned stops avoided, performance as fewer changeovers and quality as scrap and rework avoided, each counted once in its source. 85% is the most quoted world-class mark.</p>`)}
+      ${sec("The baseline", baselineP(""))}`,
+    };
+  },
+  ppm() {
+    const m = D.metrics.ppm, q = D.metricParts.ppm;
+    return {
+      title: "Defects at the carmaker", sub: `Defective harnesses per million delivered · ${agentLine(D.agentById[q.agent])}`,
+      html: `
+      <div class="dfig"><div><span>October</span><span class="v acc num">${m.now} PPM</span></div><div><span>Before the network</span><span class="v num">${m.base} PPM</span></div><div><span>Change</span><span class="v num">−${m.base - m.now}</span></div></div>
+      ${sec("How it is counted", `<table class="ct"><tbody>
+        <tr><td>Harnesses delivered to Aurora Motors and Vento EV</td><td class="num">${F.int(m.shipped)}</td></tr>
+        <tr><td>Rejected by the carmakers</td><td class="num">${m.defects}</td></tr>
+        <tr class="sum"><td>${m.defects} ÷ ${F.int(m.shipped)} × 1,000,000</td><td class="num">${m.now} PPM</td></tr>
+      </tbody></table>`)}
+      ${sec("What moves it", `<p>The Quality agent reads the HV test on 6 benches and the cameras at 9 stations, and sends a doubtful harness to rework before it ships. It now catches ${q.caughtNow}% of defects before shipping, against ${q.caughtBefore}% before. Its money is counted in scrap and rework avoided.</p>`)}
+      ${sec("The baseline", baselineP(""))}`,
+    };
+  },
+  otif() {
+    const m = D.metrics.otif, a = D.agentById.delivery;
+    return {
+      title: "On time, in full", sub: `Deliveries that arrived on the date and complete · ${agentLine(a)}`,
+      html: `
+      <div class="dfig"><div><span>October</span><span class="v acc num">${m.now}%</span></div><div><span>Before the network</span><span class="v num">${m.base}%</span></div><div><span>Change</span><span class="v num">+${m.now - m.base} pts</span></div></div>
+      ${sec("How it is counted", `<table class="ct"><tbody>
+        <tr><td>Deliveries due in October</td><td class="num">${m.total}</td></tr>
+        <tr><td>On the date and complete</td><td class="num">${m.onTime}</td></tr>
+        <tr class="sum"><td>${m.onTime} ÷ ${m.total}</td><td class="num">${m.now}%</td></tr>
+      </tbody></table>`)}
+      ${sec("What moves it", `<p>The Delivery agent does not decide alone yet: it ${levelOf("delivery")}. In October it proposed ${a.proposals.month} changes to dates promised to the carmakers, and the planners accepted ${a.proposals.accepted}. It earns no profit of its own on this screen; it keeps the contracts safe.</p>`)}
+      ${sec("The baseline", baselineP(""))}`,
+    };
+  },
+  alone() {
+    const ag = D.agents.filter(a => a.month);
+    return {
+      title: "Decided alone", sub: "Decisions the network took without asking anyone, October",
+      html: `
+      <div class="dfig"><div><span>Decided alone</span><span class="v acc num">${F.int(D.decidedOct)}</span></div><div><span>Undone by a person</span><span class="v num">${D.undoneOct}</span></div><div><span>Kept</span><span class="v num">${(100 * (1 - D.undoneOct / D.decidedOct)).toFixed(1)}%</span></div></div>
+      ${sec("By agent", `<table class="ct"><thead><tr><th>Agent</th><th>Decisions</th><th>Undone</th><th>Kept</th></tr></thead><tbody>
+        ${ag.map(a => `<tr><td>${a.name}<small>${a.model} · ${levelOf(a.id)}</small></td><td class="num">${F.int(a.month)}</td><td class="num">${a.monthUndone}</td><td class="num">${(100 * (1 - a.monthUndone / a.month)).toFixed(1)}%</td></tr>`).join("")}
+        <tr><td>Delivery<small>Proposes and waits: ${D.agentById.delivery.proposals.month} proposals, not counted here</small></td><td class="num">0</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr class="sum"><td>All agents</td><td class="num">${F.int(D.decidedOct)}</td><td class="num">${D.undoneOct}</td><td class="num">${(100 * (1 - D.undoneOct / D.decidedOct)).toFixed(1)}%</td></tr>
+      </tbody></table>`)}
+      ${sec("Why it matters", `<p>Every decision the network keeps is one a supervisor did not have to make. The share undone is what decides whether an agent may move up a level; you approve each step in Actions.</p>`)}`,
+    };
+  },
+};
+
+function liveData(e) {
+  $("#monthFig").textContent = F.brlk(L.monthGain() / 1000);
+  $("#todayLine").innerHTML = todayLine();
+  if (e.gain) bump($("#bump"), "+" + F.brl(e.gain));
+  SRC.forEach(s => {
+    const set = (f, v) => { const el = $(`[data-f="${f}-${s.key}"]`); if (el) el.textContent = v; };
+    set("dec", F.int(G.decToday(s))); set("today", F.brl(G.today(s.key))); set("nov", F.brl(G.nov(s.key)));
+    set("pct", pct(G.share(s.key))); set("l2", l2(s));
+    $(`[data-f="fill-${s.key}"]`).style.width = G.share(s.key) * 100 + "%";
+  });
+  $("#decAll").textContent = F.int(G.decAll()); $("#todayAll").textContent = F.brl(L.todayGain()); $("#novAll").textContent = F.brl(L.monthGain());
+  console.assert(SRC.reduce((t, s) => t + G.nov(s.key), 0) - L.monthGain() < 0.5 && L.monthGain() - SRC.reduce((t, s) => t + G.nov(s.key), 0) < 0.5, "sources = month");
+  $("#bars").innerHTML = monthBars();
+  paintGain();
+}
+
+/* ---------- Operation: agents, the live feed, autonomy ---------- */
+function opSub() { return `<b>${F.int(L.decided())} decisions alone</b> since 00:00 · ${S.live.andon} calls to a person · ${S.live.undone} undone`; }
+function perf(a) { return `<span class="perf">${a.perfLabel} <b class="num">${a.perfBefore}${a.perfUnit} → ${a.perfNow}${a.perfUnit}</b></span>`; }
+function kept(a) { return a.month ? (100 * (1 - a.monthUndone / a.month)).toFixed(1) + "%" : `${a.proposals.accepted} of ${a.proposals.month} proposals`; }
+function renderOp(sheet) {
+  sheet.innerHTML = `<div class="content">
+    <div class="title-row"><div><h1>Operation</h1><p class="sub num" id="opSub">${opSub()}</p></div></div>
+    <section>
+      <div class="sec-head"><h2>Agents and their models</h2><span class="meta">Running on site · performance over 30 days</span></div>
+      <table class="t"><thead><tr><th>Agent</th><th class="hide-s">What it watches</th><th class="r">Today</th><th class="r hide-s">Kept, 30 days</th><th class="hide-s">How it performs</th></tr></thead><tbody>
+      ${D.agents.map(a => `<tr><td class="agent-cell"><b>${a.name}</b><span>${a.model}</span></td><td class="hide-s muted">${a.watches}</td><td class="r num" data-today="${a.id}">${a.month ? F.int(S.live.decided[a.id]) : '<span class="muted">—</span>'}</td><td class="r num hide-s">${kept(a)}</td><td class="hide-s">${perf(a)}</td></tr>`).join("")}
+      </tbody></table>
+    </section>
+    <div class="op2">
+      <section><div class="sec-head"><h2>Solved without anyone</h2><span class="meta">As it happens</span></div>
+        <ul class="feed card pad" id="feed">${S.live.events.slice(0, 6).map(e => feedRow(e)).join("")}</ul></section>
+      <section><div class="sec-head"><h2>How far it decides alone</h2><span class="meta">Level 1 informs · 4 acts within limits</span></div>
+        <div class="card pad">${D.autonomy.map(r => { const l = S.autonomy[r.id]; return `<div class="lvl-row"><span>${r.decision}</span><span class="n">${D.levels[l - 1].name}<span class="steps" aria-label="Level ${l} of 4">${[1, 2, 3, 4].map(n => `<i class="${n <= l ? "on" : ""}"></i>`).join("")}</span></span></div>`; }).join("")}</div></section>
+    </div>
+  </div>`;
+}
+function liveOp(e) {
+  $("#opSub").innerHTML = opSub();
+  if (e.agent && D.agentById[e.agent].month) $(`[data-today="${e.agent}"]`).textContent = F.int(S.live.decided[e.agent]);
+  feedPrepend($("#feed"), e, 6);
+}
+
+addEventListener("resize", () => { if (S.view === "data" && $("#bars")) $("#bars").innerHTML = monthBars(); });
+Shell.start({
+  actions:   { title: "Actions",   render: renderActions, onLive: () => { const el = $("#actLive"); if (el) el.textContent = actLive(); const c = $("#calmLine"); if (c) c.textContent = `${F.int(L.decided())} decisions and ${F.brl(L.todayGain())} since 00:00.`; } },
+  data:      { title: "Data",      render: renderData, onLive: liveData },
+  operation: { title: "Operation", render: renderOp,   onLive: liveOp },
+});
+</script>
+</body>
+</html>

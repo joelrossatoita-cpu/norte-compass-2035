@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A software factory for 2035 — Prototype A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Prototype A — "Framed sheet": a tinted L-frame, the work on a white sheet.
+   Face: the frame tinted copper-grey from the harness's own material; the brand hue (teal of HV insulation) on the main data.
+   Grid: sheet content 1fr with 24px padding; two-column rows use 2fr 1fr or 1fr 1fr with one 24px gap. */
+:root{
+  --ground:#f2f3f3; --surface:#fff; --raised:#f4f6f8; --active:#e9e6e1; --border:#e8e6e3; --rule:#f0efed; --control:#cdced1;
+  --text:#131416; --muted:#5d5f60; --accent:#1b6c80; --positive:#1e7b4f; --negative:#c4242a; --warning:#92400e;
+  --chart-1:#1b6c80; --chart-2:#2f70bb; --chart-3:#a86f0c; --pale-1:#d9e9ed;
+  --pill-pos-bg:#dcfae5; --pill-pos-ink:#04250e; --pill-neg-bg:#ffedea; --pill-neg-ink:#831c1e;
+  --pill-warn-bg:#fffbeb; --pill-warn-ink:#92400e; --pill-neu-bg:#ebedee; --pill-neu-ink:#353736;
+  --radius-card:8px; --radius-control:6px; --radius-sheet:16px; --gap:24px; --pad:24px; --sidebar:228px;
+  --font:"IBM Plex Sans",Inter,system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:14px/1.5 var(--font);color:var(--text);background:var(--ground);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* ---------- Opening ---------- */
+.story{height:100vh;height:100dvh;display:grid;grid-template-rows:48px minmax(0,1fr);}
+.story-bar{display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.mark{width:22px;height:22px;flex:none}
+.story-sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sheet);margin:0 8px 8px 8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;min-height:0}
+.tabbar{padding:0 40px;border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:16px 0 14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+#slide{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+/* a slide: the headline across the top, then a reading column (2–5 short paragraphs, ~66 characters a line)
+   and the supporting material (diagram, signals, tables) beside it; below it under 1000px. The slide scrolls inside. */
+.slide{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);column-gap:80px;row-gap:32px;padding:44px 40px 56px;align-items:start;max-width:1400px}
+.slide-head{grid-column:1/-1}
+.slide h1,.slide h2{font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.022em;font-weight:600;max-width:24ch;text-wrap:balance}
+.prose{font-size:18px;line-height:1.6;max-width:31em}
+.prose p + p{margin-top:16px}
+.support{min-width:0}
+.path{list-style:none;padding:0;border-top:1px solid var(--border)}
+.path li{padding:14px 0;border-bottom:1px solid var(--border);display:grid;gap:3px}
+.path b{font-size:16px;font-weight:600}
+.path span{font-size:14px}
+.path i{font-style:normal;font-size:13px;color:var(--muted)}
+.options{list-style:none;padding:0;border-top:1px solid var(--border);margin-top:8px}
+.options li{padding:14px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:3px 16px;align-items:baseline}
+.options b{font-size:15px;font-weight:600}
+.options span{grid-column:1/2;font-size:14px;color:var(--muted)}
+.options .pill{grid-column:2;grid-row:1}
+.slide .side-note a,.signals a,.sig a,.needs a{color:inherit;text-underline-offset:2px}
+/* diagrams (HTML boxes, so the text stays readable at every width) */
+.dgm{display:grid;gap:14px;margin-bottom:28px}
+.dgm-cap{font-size:13px;color:var(--muted);margin-bottom:10px}
+.ctx{grid-template-columns:1fr 1fr;gap:20px}
+.ctx-panel{border:1px solid var(--border);border-radius:var(--radius-card);padding:16px}
+.scatter{display:flex;flex-wrap:wrap;gap:10px 12px;min-height:132px;align-content:flex-start}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);font-size:13px;white-space:nowrap}
+.scatter .chip{border-style:dashed;color:var(--muted)}
+.scatter .chip:nth-child(2){margin-top:22px} .scatter .chip:nth-child(3){margin-left:18px} .scatter .chip:nth-child(5){margin-top:14px;margin-left:30px}
+.flat{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+.flat .chip{justify-content:center;position:relative;border-color:var(--control)}
+.flat .bar{grid-column:1/-1;height:40px;border-radius:var(--radius-control);background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;margin-top:8px;position:relative}
+.flat .bar::before{content:"";position:absolute;left:25%;right:25%;top:-12px;height:12px;border-left:1.5px solid var(--accent);border-right:1.5px solid var(--accent)}
+.base-box{border:1px solid var(--border);background:var(--raised);border-radius:var(--radius-card);padding:14px 16px}
+.base-box .chips{display:flex;flex-wrap:wrap;gap:8px}
+.base-box p.plain{font-size:15px}
+.arrow-down{display:flex;justify-content:center;color:var(--accent)}
+.arrow-down svg{width:18px;height:22px}
+.walls{border:1.5px solid var(--accent);border-radius:var(--radius-card);padding:14px 16px}
+.walls .dgm-cap{color:var(--accent);font-weight:500}
+.stages{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.stages.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stages li{position:relative;display:grid;gap:2px;align-content:start;font-size:13px;line-height:1.35}
+.stages li b{font-size:15px;font-weight:600}
+.stages li i{font-style:normal;color:var(--muted);font-size:12px;margin-top:4px}
+.stages li + li::before{content:"";position:absolute;left:-15px;top:6px;width:7px;height:7px;border-top:1.5px solid var(--accent);border-right:1.5px solid var(--accent);transform:rotate(45deg)}
+.obstacles{list-style:none;padding:0;border-top:1px solid var(--border)}
+.obstacles li{padding:16px 0;border-bottom:1px solid var(--border);display:grid;gap:4px}
+.obstacles h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.obstacles p{font-size:15px}
+.sig{font-size:13px;color:var(--muted)}
+.sig .f{color:var(--text)}
+.needs{display:grid;border-top:1px solid var(--border)}
+.needs .hd,.needs .row{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.needs .hd{font-size:13px;color:var(--muted);padding:10px 0 8px;border-bottom:1px solid var(--border)}
+.needs .row{padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.4}
+.needs .row b{grid-column:1/-1;font-size:15px;font-weight:600}
+.needs .row .src{color:var(--muted);font-size:12px;display:block}
+.needs .row .then{color:var(--accent)}
+.slide .compare + .signals,.dgm + .side-note{margin-top:0}
+.after-compare{margin-top:24px}
+.slide .harness{max-width:400px;margin-top:20px}
+.slide .compare td{padding:12px 0}
+.signals{list-style:none;padding:0;display:grid;gap:0;border-top:1px solid var(--border)}
+.signals li{padding:18px 0;border-bottom:1px solid var(--border);display:grid;gap:4px}
+.signals .fact{font-size:17px;line-height:1.4}
+.signals .src{color:var(--muted);font-size:13px}
+.side-note{color:var(--muted);font-size:13px;margin-bottom:10px}
+.compare{width:100%;border-collapse:collapse;font-size:16px}
+.compare th{font-weight:400;color:var(--muted);text-align:right;font-size:13px;padding:0 0 10px}
+.compare th:first-child{text-align:left}
+.compare td{padding:16px 0;border-top:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums}
+.compare td:first-child{text-align:left;color:var(--muted)}
+.compare td.y35{font-size:28px;font-weight:500;color:var(--accent)}
+.points{list-style:none;padding:0;display:grid;gap:18px;font-size:17px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;background:var(--accent);border-radius:2px}
+.enter{display:grid;gap:12px}
+.door{text-align:left;background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-card);padding:20px 22px;display:grid;gap:6px}
+.door:hover{border-color:var(--control);background:#eef1f4}
+.door strong{font-size:18px;font-weight:600}
+.door span{color:var(--muted)}
+.story-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;border-top:1px solid var(--rule)}
+.btn{height:36px;padding:0 16px;border-radius:var(--radius-control);border:1px solid var(--control);background:var(--surface)}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn.primary:hover{background:#2a2c2f}
+.btn:disabled{opacity:.4;cursor:default}
+.linkish{background:none;border:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;padding:0}
+/* the harness drawing */
+.harness{width:100%;height:auto;margin-top:40px;display:block}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;grid-template-rows:48px 1fr;height:100vh}
+.side{grid-row:1/3;padding:12px 12px 16px;display:flex;flex-direction:column;gap:2px}
+.side .brand{padding:6px 10px 18px}
+.ws{font-size:12px;color:var(--muted);padding:0 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--radius-control);color:var(--muted);background:none;border:0;text-align:left;width:100%}
+.nav svg{width:16px;height:16px;flex:none}
+.nav:hover{color:var(--text)}
+.nav[aria-current=page]{background:var(--active);color:var(--text);font-weight:500}
+.side .spacer{flex:1}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 24px;color:var(--muted)}
+.viewing{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--positive);display:inline-block}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sheet);margin:0 8px 8px 0;overflow:auto}
+.content{padding:var(--pad);display:grid;gap:40px;max-width:1240px}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.title-row h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.finding{font-size:15px;margin-top:4px;max-width:70ch}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:16px}
+.sec-head h2{font-size:16px;font-weight:500}
+.sec-head .fresh{font-size:13px;color:var(--muted)}
+.card{border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap)}
+.row11{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.pos{background:var(--pill-pos-bg);color:var(--pill-pos-ink)} .pill.neg{background:var(--pill-neg-bg);color:var(--pill-neg-ink)}
+.pill.warn{background:var(--pill-warn-bg);color:var(--pill-warn-ink)} .pill.neu{background:var(--pill-neu-bg);color:var(--pill-neu-ink)}
+
+/* decision card */
+.decision{display:grid;grid-template-columns:1.3fr 1fr;gap:0}
+.decision > div{padding:20px 22px}
+.decision > div + div{border-left:1px solid var(--border);background:var(--raised);border-radius:0 var(--radius-card) var(--radius-card) 0}
+.decision h3{font-size:18px;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+.split{display:flex;height:28px;border-radius:4px;overflow:hidden;margin:16px 0 8px}
+.split span{display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:500}
+.split .a{background:var(--chart-1);color:#fff} .split .b{background:var(--pale-1);color:#0e3b47}
+.decision .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+
+/* KPI strip */
+.tray{background:#f7f8f8;border-radius:10px;padding:6px;display:grid;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr)}
+.kpi{background:var(--surface);border:0;text-align:left;padding:16px 18px;border-right:1px solid var(--border);display:grid;gap:4px;position:relative}
+.kpi:first-child{border-radius:var(--radius-card) 0 0 var(--radius-card)} .kpi:last-child{border-right:0;border-radius:0 var(--radius-card) var(--radius-card) 0}
+.kpi[aria-pressed=true]::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--accent)}
+.kpi:hover{background:#fcfcfb}
+.kpi .l{font-size:14px;font-weight:500}
+.kpi .v{font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .v small{font-size:14px;color:var(--muted);margin-left:2px}
+.kpi .c{font-size:12px;color:var(--muted)}
+.kpi .c b{font-weight:500;color:var(--positive)}
+.chartcard{display:grid;grid-template-columns:2fr 1fr}
+.chartcard > div{padding:18px 20px}
+.chartcard > div + div{border-left:1px solid var(--border)}
+.chart-title{font-size:15px;font-weight:500}
+.chart-sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+svg text{font-family:var(--font)}
+.howcalc{margin-top:12px}
+.howcalc summary{cursor:pointer;font-weight:500;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.howcalc summary::-webkit-details-marker{display:none}
+.howcalc summary::before{content:"+";width:14px;color:var(--muted)}
+.howcalc[open] summary::before{content:"−"}
+.calc{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.calc td{padding:7px 0;border-top:1px solid var(--rule)}
+.calc td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.calc tr.total td{font-weight:600;border-top:1px solid var(--border)}
+
+/* bar list */
+.barlist{display:grid;gap:12px}
+.barlist .r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}
+.barlist .track{grid-column:1/3;height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.barlist .fill{height:100%;background:var(--chart-1)}
+
+/* table */
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:12px;font-weight:400;color:var(--muted);text-align:left;padding:10px 16px;border-bottom:1px solid var(--border)}
+.t td{padding:0 16px;height:52px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t .r{text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:var(--radius-control);overflow:hidden}
+.seg button{border:0;background:var(--surface);width:30px;height:28px;border-right:1px solid var(--border);font-variant-numeric:tabular-nums}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--text);color:#fff}
+.seg button:hover:not([aria-pressed=true]){background:var(--raised)}
+.changed td{background:#f6fafb}
+.effect{font-size:13px;color:var(--muted)}
+.effect b{color:var(--text);font-weight:500}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.levels div{padding:14px 16px;font-size:13px;border-right:1px solid var(--rule)}
+.levels div:last-child{border-right:0}
+.levels b{display:block;font-weight:500;font-size:14px;margin-bottom:2px}
+
+/* ---------- Operation ---------- */
+.op{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--gap)}
+.board{padding:12px;position:relative}
+.board svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus-visible circle.ring{stroke:var(--text);stroke-width:2}
+.node .bg{fill:#fff;stroke:var(--border);stroke-width:1.5;transition:fill .25s,stroke .25s}
+.node.on .bg{fill:var(--pale-1);stroke:var(--accent);stroke-width:2}
+.node.sel .bg{stroke:var(--text);stroke-width:2}
+.edge{stroke:var(--border);stroke-width:1.5;transition:stroke .25s}
+.edge.on{stroke:var(--accent);stroke-width:2.5}
+.peer{fill:var(--muted);font-size:12px}
+.peer.on{fill:var(--text);font-weight:600}
+.pdot{fill:#d9d6d1;transition:fill .25s}
+.pdot.on{fill:var(--chart-3)}
+.cyclebar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border)}
+.cyclebar div{padding:12px 14px;font-size:13px;color:var(--muted);border-right:1px solid var(--rule);position:relative}
+.cyclebar div:last-child{border-right:0}
+.cyclebar div.on{color:var(--text);font-weight:500}
+.cyclebar div.on::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;background:var(--accent)}
+.replay{padding:20px 22px;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;min-height:100%}
+.replay .when{font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.replay h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.replay p{font-size:15px;line-height:1.55}
+.ticks{display:flex;gap:4px}
+.ticks button{flex:1;height:30px;border:0;background:var(--raised);border-radius:4px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks button[aria-current=step]{background:var(--text);color:#fff}
+.ticks button:hover:not([aria-current=step]){background:var(--active)}
+.ctrl{display:flex;gap:8px;align-items:center}
+.inline-decision{border-top:1px solid var(--border);padding-top:12px;display:grid;gap:10px}
+.agent-detail{padding:20px 22px}
+.agent-detail h3{font-size:18px;font-weight:600;margin-bottom:2px}
+.agent-detail .kv{margin-top:16px}
+.cyclelist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.cyclelist li{padding:16px 18px;border-right:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.cyclelist li:last-child{border-right:0}
+.cyclelist b{display:block;color:var(--text);font-size:15px;font-weight:500;margin-bottom:4px}
+.notyet td:first-child{font-weight:500}
+
+dialog{border:0;border-radius:12px;padding:0;max-width:760px;width:calc(100% - 32px);box-shadow:0 24px 64px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(20,20,22,.35)}
+.dlg{padding:28px 32px}
+.dlg h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.dlg .lead{font-size:16px;margin:8px 0 18px;max-width:60ch}
+.dlg-foot{display:flex;justify-content:flex-end;padding:0 32px 24px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)} .kpi:nth-child(3){border-right:0} .kpi{border-bottom:1px solid var(--border)} .op{grid-template-columns:1fr}}
+@media (max-width:1000px){.slide{grid-template-columns:minmax(0,1fr);row-gap:32px}}
+@media (max-width:900px){.tabs{flex-wrap:wrap;gap:0 22px}}
+@media (max-width:760px){
+  .slide{row-gap:28px;padding:28px 20px 40px}
+  .prose{font-size:17px}
+  .tabs{gap:0 18px}
+  .tab{padding:11px 0 9px}
+  .ctx,.stages,.stages.s3{grid-template-columns:1fr}
+  .stages{gap:20px}
+  .stages li + li::before{left:2px;top:-11px;transform:rotate(135deg)}
+  .needs .hd{display:none}
+  .needs .row{grid-template-columns:1fr}
+  .needs .row .then::before{content:"2035: ";color:var(--muted)}
+  .needs .row .now::before{content:"2026: ";color:var(--muted)}
+  .tabbar,.story-foot{padding-left:20px;padding-right:20px}
+
+  .app{grid-template-columns:1fr;grid-template-rows:48px auto 1fr;height:auto;min-height:100vh}
+  .side{grid-row:auto;flex-direction:row;overflow-x:auto;padding:4px 8px;gap:4px}
+  .side .brand,.side .ws,.side .spacer{display:none}
+  .nav{width:auto;white-space:nowrap}
+  .sheet{margin:0;border-radius:0;border-left:0;border-right:0}
+  .content{padding:16px;gap:32px}
+  .title-row{flex-direction:column;align-items:flex-start}
+  .row2,.row11,.decision,.chartcard{grid-template-columns:1fr}
+  .decision > div + div,.chartcard > div + div{border-left:0;border-top:1px solid var(--border);border-radius:0 0 var(--radius-card) var(--radius-card)}
+  .kpis{grid-template-columns:1fr 1fr} .kpi{border-right:1px solid var(--border)!important} .kpi:nth-child(2n){border-right:0!important}
+  .levels,.cyclelist,.cyclebar{grid-template-columns:1fr 1fr}
+  .t .hide-s{display:none}
+  .top .when-s{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= OPENING ================= -->
+<div class="story" id="story">
+  <div class="story-bar">
+    <div class="brand">A software factory for 2035</div>
+    <button class="linkish" data-open-ai>How we built this with AI</button>
+  </div>
+  <div class="story-sheet">
+    <div class="tabbar"><div class="tabs" role="tablist" id="storyTabs"></div></div>
+    <div id="slide"></div>
+    <div class="story-foot">
+      <button class="btn" id="prev">Back</button>
+      <button class="btn primary" id="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1b6c80"/><path d="M6 15h4l2-6 2 6h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Condutta</div>
+    <div class="ws">Camaçari plant · on-site network</div>
+    <button class="nav" data-view="owner" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 13h12M4 11V7M8 11V3M12 11V6"/></svg>Owner panel</button>
+    <button class="nav" data-view="op"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="2.5" r="1.3"/><circle cx="13" cy="10.5" r="1.3"/><circle cx="3" cy="10.5" r="1.3"/><path d="M8 3.8v2M11.9 9.8l-2-1M4.1 9.8l2-1"/></svg>Operation</button>
+    <div class="spacer"></div>
+    <button class="nav" data-open-ai><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 7.5V11M8 5h.01"/></svg>How we built this with AI</button>
+    <button class="nav" id="backStory"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3L5 8l5 5"/></svg>Back to the story</button>
+  </aside>
+  <div class="top">
+    <span id="crumb">Owner panel</span>
+    <span class="viewing"><span class="when-s num">Tue 6 Nov 2035 · 08:00 ·</span> <span class="dot"></span> <span id="viewingAs">Viewing as the owner</span></span>
+  </div>
+  <main class="sheet" id="sheet"></main>
+</div>
+
+<dialog id="aiDlg" aria-labelledby="aiTitle"><div class="dlg" id="aiBody"></div><div class="dlg-foot"><button class="btn" data-close>Close</button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/data.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const state = { slide: 0, view: "owner", decision: null, autonomy: Object.fromEntries(D.autonomy.map(r => [r.id, r.level])), step: 0, agent: "quality", kpi: "profit" };
+
+/* ---------- AI dialog ---------- */
+$("#aiBody").innerHTML = `<h2 id="aiTitle">How we built this with AI</h2><p class="lead">${D.builtWithAI.lead}</p>
+<table class="t"><thead><tr><th>What</th><th class="hide-s">With</th><th>What changed because of it</th></tr></thead><tbody>
+${D.builtWithAI.rows.map(r => `<tr><td style="font-weight:500;height:auto;padding:12px 16px">${r.what}</td><td class="hide-s muted" style="height:auto;padding:12px 16px">${r.tool}</td><td style="height:auto;padding:12px 16px">${r.outcome}</td></tr>`).join("")}
+</tbody></table>`;
+document.querySelectorAll("[data-open-ai]").forEach(b => b.addEventListener("click", () => $("#aiDlg").showModal()));
+$("#aiDlg [data-close]").addEventListener("click", () => $("#aiDlg").close());
+
+/* ---------- Opening ---------- */
+const harnessSVG = `<svg class="harness" viewBox="0 0 520 120" aria-hidden="true">
+  <path d="M20 60 C 120 60, 140 30, 240 30 S 380 60, 500 60" stroke="#f08a24" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M20 72 C 120 72, 150 96, 250 96 S 380 72, 500 72" stroke="#f08a24" stroke-width="10" fill="none" stroke-linecap="round" opacity=".75"/>
+  <rect x="4" y="46" width="34" height="40" rx="5" fill="#131416"/><rect x="482" y="46" width="34" height="40" rx="5" fill="#131416"/>
+  <rect x="232" y="20" width="18" height="20" rx="3" fill="#1b6c80"/><rect x="244" y="86" width="18" height="20" rx="3" fill="#1b6c80"/>
+</svg>`;
+/* The story A tells: D.storyA (linear, the vision first and Condutta last). D.story is kept for B and C. */
+const STORY = D.storyA;
+const link = (src, url) => url ? `<a href="${url}" target="_blank" rel="noopener">${src}</a>` : src;
+const arrowDown = `<div class="arrow-down" aria-hidden="true"><svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v17M3 13l6 6 6-6"/></svg></div>`;
+const DIAGRAMS = {
+  // the vision: from context in pieces to one shared context everyone works on
+  context: () => `<div class="dgm ctx" role="img" aria-label="Before: the company's context in separate pieces. 2035: people, AI agents, robots and systems all on one shared context.">
+    <div class="ctx-panel"><p class="dgm-cap">Today: the context in pieces</p>
+      <div class="scatter"><span class="chip">Owner's head</span><span class="chip">Sales email</span><span class="chip">Shop floor</span><span class="chip">Spreadsheets</span><span class="chip">ERP</span><span class="chip">Purchasing</span></div></div>
+    <div class="ctx-panel"><p class="dgm-cap">2035: one shared context</p>
+      <div class="flat"><span class="chip">People</span><span class="chip">AI agents</span><span class="chip">Robots</span><span class="chip">Systems</span><span class="bar">One shared context</span></div></div>
+  </div>`,
+  // the company: base of area models → production line inside each client (SPEC §4, §5 stages 1–5)
+  line: () => `<div class="dgm" role="img" aria-label="Our base of small area models feeds a production line that runs inside each client: read the context, match it to the base, assemble the client's models, people review the rules, and the product runs.">
+    <div class="base-box"><p class="dgm-cap">Our base: many small models, one per area</p>
+      <div class="chips">${["Production", "Stock", "Maintenance", "Purchasing", "Sales", "Finance"].map(a => `<span class="chip">${a}</span>`).join("")}</div></div>
+    ${arrowDown}
+    <div class="walls"><p class="dgm-cap">Inside each client, on equipment we install</p>
+      <ol class="stages">
+        <li><b>Read</b>the company's context<i>Machine, with the client's permission</i></li>
+        <li><b>Match</b>what it shares with the base<i>Machine</i></li>
+        <li><b>Assemble</b>its own tuned models<i>Machine</i></li>
+        <li><b>Review</b>rules and limits<i>The client's people</i></li>
+        <li><b>Run</b>on one context<i>Machine and people</i></li>
+      </ol></div>
+  </div>`,
+  // stage 6: improvement inside, a data-free report, Revy, the base (SPEC §5)
+  loop: () => `<div class="dgm" role="img" aria-label="Inside each client the product improves with the client's own data, writes a report with no data, and Revy checks it. Only that report reaches our base, which improves for the next client.">
+    <div class="walls"><p class="dgm-cap">Inside each client: the data never leaves</p>
+      <ol class="stages s3">
+        <li><b>Improve</b>with the client's own data</li>
+        <li><b>Report</b>what worked and what did not, with no data</li>
+        <li><b>Revy checks</b>and releases it only if it holds no data; the client can read every release</li>
+      </ol></div>
+    ${arrowDown}
+    <div class="base-box"><p class="plain"><b>Our base improves</b>, so every next client starts from a better product.</p></div>
+  </div>`,
+};
+const signalsList = (list, note = "Signals already visible in 2026") => `<p class="side-note">${note}</p><ul class="signals">${list.map(x => `<li><span class="fact">${x.fact}</span><span class="src">${link(x.src, x.url)}</span></li>`).join("")}</ul>`;
+function renderStory() {
+  $("#storyTabs").innerHTML = STORY.map((s, i) => `<button class="tab" role="tab" aria-selected="${i === state.slide}" data-i="${i}">${s.tab}</button>`).join("");
+  const s = STORY[state.slide];
+  let right = "";
+  if (s.path) right += `<p class="side-note">${s.pathNote}</p><ol class="path">${s.path.map(p => `<li><b>${p.idea}</b><span>${p.why}</span><i>Kept: ${p.kept}</i></li>`).join("")}</ol>`;
+  if (s.diagram) right += DIAGRAMS[s.diagram]();
+  if (s.options) right += `<p class="side-note">What we compared</p><ul class="options">${s.options.map(o => `<li><b>${o.name}</b>${o.chosen ? '<span class="pill neu">Chosen</span>' : ""}<span>${o.why}</span></li>`).join("")}</ul>`;
+  if (s.figures) right += `<table class="compare"><thead><tr><th></th><th>2026</th><th>2035, scenario</th></tr></thead><tbody>${s.figures.map(f => `<tr><td>${f.label}</td><td>${f.a}</td><td class="y35">${f.b}</td></tr>`).join("")}</tbody></table>${harnessSVG}<p class="side-note" style="margin-top:8px">A high-voltage harness: orange cables, the connectors at each end.</p>`;
+  if (s.obstacles) right += `<ol class="obstacles">${s.obstacles.map(o => `<li><h3>${o.head}</h3><p>${o.text}</p><p class="sig"><span class="f">${o.signal.fact}.</span> ${link(o.signal.src, o.signal.url)}${o.signal.src2 ? " · " + link(o.signal.src2, o.signal.url2) : ""}, 2026 signal</p></li>`).join("")}</ol>${(s.notes || []).map(n => `<p class="sig" style="margin-top:14px"><span class="f">${n.fact}.</span> ${link(n.src, n.url)}</p>`).join("")}`;
+  if (s.needs) right += `<div class="needs"><div class="hd"><span>Signal in 2026</span><span>2035, the vision</span></div>${s.needs.map(n => `<div class="row"><b>${n.need}</b><span class="now">${n.now}<span class="src">${link(n.src, n.url)}</span></span><span class="then">${n.then}</span></div>`).join("")}</div>`;
+  if (s.points) right += `<ul class="points">${s.points.map(p => `<li>${p}</li>`).join("")}</ul>`;
+  if (s.signals) right += `<div${s.figures ? ' class="after-compare"' : ""}>${signalsList(s.signals, s.signalsNote)}</div>`;
+  if (s.key === "enter") right = `<div class="enter">
+    <button class="door" data-go="owner"><strong>Open the owner panel</strong><span>You will see what Marina, the owner, sees each morning: the profit the network adds, the one decision waiting for her and how far the network may decide alone.</span></button>
+    <button class="door" data-go="op"><strong>Open the operation</strong><span>You will see how agents, robots and people share one context, and replay the morning the insulation failed, step by step.</span></button>
+    <p class="muted" style="font-size:13px">Both views sit in one place in this prototype. In the product they are separate accesses.</p></div>`;
+  const H = state.slide === 0 ? "h1" : "h2";
+  $("#slide").innerHTML = `<div class="slide"><div class="slide-head"><${H}>${s.title}</${H}></div>
+    <div class="prose">${s.body.map(p => `<p>${p}</p>`).join("")}</div><div class="support">${right}</div></div>`;
+  $("#slide").scrollTop = 0;
+  $("#storyTabs .tab[aria-selected=true]").scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("#prev").disabled = state.slide === 0;
+  $("#next").hidden = state.slide === STORY.length - 1;
+}
+$("#storyTabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { state.slide = +b.dataset.i; renderStory(); } });
+$("#prev").onclick = () => { state.slide = Math.max(0, state.slide - 1); renderStory(); };
+$("#next").onclick = () => { state.slide = Math.min(STORY.length - 1, state.slide + 1); renderStory(); };
+$("#slide").addEventListener("click", e => { const d = e.target.closest("[data-go]"); if (d) openApp(d.dataset.go); });
+document.addEventListener("keydown", e => {
+  if ($("#story").hidden || e.target.closest("input,button,dialog")) return;
+  if (e.key === "ArrowRight") $("#next").click(); if (e.key === "ArrowLeft") $("#prev").click();
+});
+
+function openApp(view) { $("#story").hidden = true; $("#app").hidden = false; setView(view); }
+$("#backStory").onclick = () => { $("#app").hidden = true; $("#story").hidden = false; };
+document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+function setView(v) {
+  state.view = v;
+  document.querySelectorAll(".nav[data-view]").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $("#crumb").textContent = v === "owner" ? "Owner panel" : "Operation";
+  $("#viewingAs").textContent = v === "owner" ? "Viewing as the owner" : "Viewing the operation (everyone with access)";
+  v === "owner" ? renderOwner() : renderOp();
+  $("#sheet").scrollTop = 0;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ---------- Charts ---------- */
+function barsChart(data, w = 560, h = 200) {
+  const max = 1000, pl = 40, pb = 24, pt = 10, cw = (w - pl) / data.length;
+  const y = v => pt + (h - pt - pb) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Additional profit per month, R$ thousand">`;
+  [0, 250, 500, 750, 1000].forEach(t => s += `<line x1="${pl}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="#eeedeb" ${t ? 'stroke-dasharray="3 3"' : ''}/><text x="${pl - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5d5f60">${t ? t + "k" : "0"}</text>`);
+  data.forEach((d, i) => {
+    const x = pl + i * cw + cw * .22, bw = cw * .56, last = i === data.length - 1;
+    s += `<rect x="${x}" y="${y(d.v)}" width="${bw}" height="${y(0) - y(d.v)}" rx="3" fill="${last ? 'var(--chart-1)' : '#c9d6da'}"/>`;
+    s += `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="#5d5f60">${d.m}</text>`;
+    if (last) s += `<text x="${x + bw / 2}" y="${y(d.v) - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#131416">${d.v}k</text>`;
+  });
+  return s + "</svg>";
+}
+function lineChart(series, idx, w = 560, h = 190) {
+  const max = 20, pl = 32, pb = 24, pt = 12, n = series.length;
+  const x = i => pl + (w - pl - 8) * i / (n - 1), y = v => pt + (h - pt - pb) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Changeovers per cell per day, last 14 working days">`;
+  [0, 10, 20].forEach(t => s += `<line x1="${pl}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="#eeedeb" ${t ? 'stroke-dasharray="3 3"' : ''}/><text x="${pl - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5d5f60">${t}</text>`);
+  s += `<rect x="${x(0)}" y="${pt}" width="${x(idx) - x(0)}" height="${h - pt - pb}" fill="#f4f6f8"/>`;
+  s += `<text x="${x(0) + 6}" y="${h - pb - 8}" font-size="11" fill="#5d5f60">Before installation</text>`;
+  s += `<polyline points="${series.slice(0, idx + 1).map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="#8a8c8e" stroke-width="2"/>`;
+  s += `<polyline points="${series.slice(idx).map((v, i) => x(i + idx) + "," + y(v)).join(" ")}" fill="none" stroke="var(--chart-1)" stroke-width="2.5"/>`;
+  s += `<circle cx="${x(n - 1)}" cy="${y(series[n - 1])}" r="4" fill="var(--chart-1)"/><text x="${x(n - 1) - 8}" y="${y(series[n - 1]) - 10}" text-anchor="end" font-size="12" font-weight="600">${series[n - 1]} today</text>`;
+  s += `<text x="${pl}" y="${h - 6}" font-size="11" fill="#5d5f60">14 working days ago</text><text x="${w}" y="${h - 6}" text-anchor="end" font-size="11" fill="#5d5f60">Today</text>`;
+  return s + "</svg>";
+}
+
+/* ---------- Owner panel ---------- */
+function decisionHTML(compact) {
+  const p = D.rupture.proposal;
+  if (state.decision) return `<div class="${compact ? 'inline-decision' : ''}"><span class="pill ${state.decision === 'approved' ? 'pos' : 'neu'}">${state.decision === 'approved' ? 'Approved by Marina at 08:04' : 'Refused by Marina at 08:04'}</span>
+    <p style="margin-top:8px">${state.decision === 'approved' ? `Delivery agent split the order: ${p.onTime} harnesses at ${p.onTimeAt}, ${p.later} at ${p.laterAt}. Aurora Motors has been notified.` : `The full order of ${p.total} ships at ${p.laterAt}, 4 hours late. Aurora Motors has been notified.`}</p>
+    <button class="linkish" data-undo style="margin-top:6px">Undo</button></div>`;
+  return null;
+}
+function renderOwner() {
+  const m = D.metrics, p = D.profit;
+  const pend = !state.decision;
+  $("#sheet").innerHTML = `<div class="content">
+  <div class="title-row"><div><h1>Owner panel</h1>
+    <p class="finding">The network made <b>${D.decisionsToday} decisions alone</b> since midnight. ${pend ? "One needs you: a partial delivery to Aurora Motors after this morning's insulation failure." : "Nothing is waiting for you."}</p></div>
+    ${pend ? `<button class="btn primary" onclick="document.getElementById('decision').scrollIntoView({behavior:'smooth'})">Review the partial delivery</button>` : ""}</div>
+
+  <section id="decision" aria-labelledby="dh">
+    <div class="sec-head"><h2 id="dh">Waiting for you</h2><span class="fresh">Proposed by the delivery agent at 07:00 · level 2, proposes and waits</span></div>
+    <div class="card decision">
+      <div>${state.decision ? decisionHTML() : `<span class="pill warn">Decision needed by 10:00</span>
+        <h3>Ship ${D.rupture.proposal.onTime} of ${D.rupture.proposal.total} harnesses on time, the rest 4 hours later</h3>
+        <p>${D.rupture.proposal.order}. Crimping robot C-4 drifted out of spec from 04:00; 41 parts went to rework, so the full order cannot ship at 10:00.</p>
+        <div class="split" aria-hidden="true"><span class="a" style="flex:${D.rupture.proposal.onTime}">${D.rupture.proposal.onTime} at 10:00</span><span class="b" style="flex:${D.rupture.proposal.later}">${D.rupture.proposal.later} at 14:00</span></div>
+        <div class="actions"><button class="btn primary" data-decide="approved">Approve partial delivery</button><button class="btn" data-decide="refused">Refuse, ship everything at 14:00</button><button class="linkish" data-goop>See what happened, step by step</button></div>`}
+      </div>
+      <div><p class="chart-title" style="margin-bottom:10px">Without the network, this morning would have cost</p>
+        <dl class="kv">${D.rupture.withoutNetwork.map(x => `<dt>${x.label}</dt><dd>${x.value}</dd>`).join("")}</dl>
+        <p class="muted" style="font-size:12px;margin-top:12px">Estimate: the drift found at the end of the shift, at R$ 1,200 a harness.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rh">
+    <div class="sec-head"><h2 id="rh">What the network earns</h2><span class="fresh">${p.month} closed · against the 8 weeks before installation</span></div>
+    <div class="tray">
+      <div class="kpis">
+        <button class="kpi" aria-pressed="true"><span class="l">Additional profit</span><span class="v">${F.brlk(p.total)}</span><span class="c">${p.month} · about ${F.usdk(p.total)}</span></button>
+        <div class="kpi"><span class="l">OEE</span><span class="v">${m.oee.now}<small>%</small></span><span class="c"><b>+${(m.oee.now - m.oee.base).toFixed(1)} pts</b> on the ${m.oee.base}% baseline</span></div>
+        <div class="kpi"><span class="l">Defects at the carmaker</span><span class="v">${m.ppm.now}<small>PPM</small></span><span class="c">${m.ppm.defects} in ${F.int(m.ppm.shipped)} · ${m.ppm.base} PPM before</span></div>
+        <div class="kpi"><span class="l">On time, in full</span><span class="v">${m.otif.now}<small>%</small></span><span class="c">${m.otif.onTime} of ${m.otif.total} deliveries · ${m.otif.base}% before</span></div>
+        <div class="kpi"><span class="l">Decided alone today</span><span class="v">${D.decisionsToday}</span><span class="c">${D.undoneToday} undone by a person · ${D.andonToday} sent to people</span></div>
+      </div>
+      <div class="card chartcard">
+        <div><p class="chart-title">Additional profit per month</p><p class="chart-sub">R$ thousand, after discounts. Installation finished in April.</p>${barsChart(p.history)}
+          <details class="howcalc"><summary>How we calculate</summary>
+            <table class="calc"><tbody>
+              <tr><td>Gross gain against the 8-week baseline, same type of order</td><td>${F.brlk(p.gross)}</td></tr>
+              ${p.discounts.map(d => `<tr><td>Minus: ${d.label.toLowerCase()}</td><td>−${F.brlk(d.value)}</td></tr>`).join("")}
+              <tr class="total"><td>Additional profit attributed to the network</td><td>${F.brlk(p.total)}</td></tr>
+            </tbody></table></details></div>
+        <div><p class="chart-title">Where it came from</p><p class="chart-sub">${p.month}, R$ thousand</p>
+          <div class="barlist">${p.sources.map(s => `<div class="r"><span>${s.label}</span><span class="num">${s.value}k</span><div class="track"><div class="fill" style="width:${s.value / p.sources[0].value * 100}%"></div></div></div>`).join("")}</div>
+          <p class="muted" style="font-size:12px;margin-top:16px">The network's running costs on site (energy and equipment upkeep) are deducted before these figures.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row2" aria-label="Work saved">
+    <div><div class="sec-head"><h2>${D.commonCase.title}</h2><span class="fresh">Level 4 · acts within limits</span></div>
+      <div class="card" style="padding:18px 20px"><p style="max-width:62ch">${D.commonCase.text}</p>
+        <p style="margin:14px 0 4px"><span style="font-size:28px;font-variant-numeric:tabular-nums">${D.commonCase.before} → ${D.commonCase.after}</span> <span class="muted">${D.commonCase.unit}, ${D.commonCase.gain}</span></p>
+        ${lineChart(D.commonCase.series, D.commonCase.installIndex)}</div></div>
+    <div><div class="sec-head"><h2>Solved today without anyone</h2><span class="fresh">since 00:00</span></div>
+      <div class="card"><table class="t"><tbody>
+        ${D.solvedToday.map(s => `<tr><td>${s.label}</td><td class="r">${s.n}</td></tr>`).join("")}
+        <tr><td style="font-weight:600">Decided alone</td><td class="r" style="font-weight:600">${D.decisionsToday}</td></tr>
+        <tr><td class="muted">Andon calls to a person</td><td class="r">${D.andonToday}</td></tr>
+        <tr><td class="muted">Undone by a person</td><td class="r">${D.undoneToday}</td></tr>
+      </tbody></table></div></div>
+  </section>
+
+  <section aria-labelledby="ah">
+    <div class="sec-head"><h2 id="ah">How far the network decides alone</h2><span class="fresh" id="autoNote">Change a level to see what it means</span></div>
+    <div class="card"><table class="t"><thead><tr><th>Decision</th><th>Level</th><th class="hide-s">What it means last month</th><th class="hide-s">Who can change it</th></tr></thead><tbody id="autoRows"></tbody></table>
+      <div class="levels">${D.levels.map(l => `<div><b>${l.n} · ${l.name}</b>${l.text}</div>`).join("")}</div></div>
+  </section>
+
+  <section aria-labelledby="nh">
+    <div class="sec-head"><h2 id="nh">Where the network could go next</h2><span class="fresh">Processes it does not run yet</span></div>
+    <div class="card"><table class="t notyet"><thead><tr><th>Area</th><th>Process</th><th class="hide-s">Status</th><th></th></tr></thead><tbody>
+      ${D.notYet.map(n => `<tr><td>${n.area}</td><td>${n.process}</td><td class="hide-s muted">${n.note}</td><td class="r"><button class="btn" data-expand="${n.process}">Request</button></td></tr>`).join("")}
+    </tbody></table></div>
+  </section>
+  </div>`;
+  renderAutonomy();
+  $("#sheet").onclick = e => {
+    const d = e.target.closest("[data-decide]"); if (d) { state.decision = d.dataset.decide; renderOwner(); toast(state.decision === "approved" ? "Partial delivery approved. Aurora Motors notified." : "Refused. Full order ships at 14:00."); return; }
+    if (e.target.closest("[data-undo]")) { state.decision = null; renderOwner(); return; }
+    if (e.target.closest("[data-goop]")) { state.step = 5; setView("op"); return; }
+    const x = e.target.closest("[data-expand]"); if (x) { x.disabled = true; x.textContent = "Requested"; toast(`Request sent: ${x.dataset.expand}. Our team replies with a plan in 2 days.`); }
+    const s = e.target.closest("[data-lvl]"); if (s) { state.autonomy[s.dataset.row] = +s.dataset.lvl; renderAutonomy(s.dataset.row); }
+  };
+}
+function hours(perMonth, lvl) { return Math.round(perMonth * D.minutesPerDecision[lvl] / 60); }
+function renderAutonomy(changed) {
+  $("#autoRows").innerHTML = D.autonomy.map(r => {
+    const lvl = state.autonomy[r.id], ch = lvl !== r.level;
+    if (r.level === 0) return `<tr><td>${r.decision}</td><td><span class="pill neu">Always local</span></td><td class="hide-s effect">Outside the network, on the machine itself</td><td class="hide-s muted">${r.who}</td></tr>`;
+    const seg = `<div class="seg" role="group" aria-label="Autonomy level for: ${r.decision}">${[1, 2, 3, 4].map(n => `<button aria-pressed="${n === lvl}" data-row="${r.id}" data-lvl="${n}" title="${D.levels[n - 1].name}">${n}</button>`).join("")}</div>`;
+    const h = hours(r.perMonth, lvl), h0 = hours(r.perMonth, r.level);
+    const eff = `${F.int(r.perMonth)} decisions · <b>${h ? h + " h" : "no"}</b> of people's time${ch ? ` (was ${h0 ? h0 + " h" : "none"})` : ""}`;
+    return `<tr class="${ch ? 'changed' : ''}"><td>${r.decision}</td><td>${seg}</td><td class="hide-s effect">${eff}</td><td class="hide-s muted">${r.who}</td></tr>`;
+  }).join("");
+  if (changed) {
+    const r = D.autonomy.find(x => x.id === changed), lvl = state.autonomy[changed];
+    $("#autoNote").textContent = lvl === r.level ? "Back to the agreed level" : `${r.decision}: ${D.levels[lvl - 1].name.toLowerCase()} from now on. The change is logged with your name.`;
+  }
+}
+
+/* ---------- Operation ---------- */
+const AG = D.agents;
+const pos = (i, n, r, cx, cy, off = -90) => { const a = (off + i * 360 / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+function boardSVG(step) {
+  const W = 780, H = 520, cx = 390, cy = 260;
+  const s = D.rupture.steps[step];
+  const lit = new Set([s.agent, ...(s.links || [])].filter(Boolean));
+  const peers = [
+    { k: "operator", label: "Joana · cell operator" }, { k: "technician", label: "Rafael · technician" },
+    { k: "supervisor", label: "Diego · supervisor" }, { k: "planner", label: "Lúcia · PCP" }, { k: "owner", label: "Marina · owner" },
+    { k: "c4", label: "Crimping robot C-4" }, { k: "c2", label: "Crimping cell C-2" }, { k: "test", label: "HV test cell" },
+    { k: "agv", label: "Autonomous carts" }, { k: "erp", label: "Orders and purchasing" },
+  ];
+  const peerLit = new Set(s.people);
+  if (step === 0) peerLit.add("test"); if (step === 1) peerLit.add("c4"); if (step === 2) { peerLit.add("c2"); peerLit.add("erp"); }
+  if (step === 4) peerLit.add("c4"); if (step === 5) peerLit.add("erp");
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Five agents around one shared factory context, with people and machines on the outer ring">`;
+  g += `<circle cx="${cx}" cy="${cy}" r="226" fill="none" stroke="#efece8" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  peers.forEach((p, i) => {
+    const [x, y] = pos(i, peers.length, 226, cx, cy, -72), on = peerLit.has(p.k);
+    const right = x >= cx;
+    g += `<circle class="pdot ${on ? 'on' : ''}" cx="${x}" cy="${y}" r="${on ? 7 : 5}"/>`;
+    g += `<text class="peer ${on ? 'on' : ''}" x="${x + (right ? 12 : -12)}" y="${y + 4}" text-anchor="${right ? 'start' : 'end'}">${p.label}</text>`;
+  });
+  AG.forEach((a, i) => { const [x, y] = pos(i, AG.length, 140, cx, cy); g += `<line class="edge ${lit.has(a.id) ? 'on' : ''}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; });
+  g += `<circle cx="${cx}" cy="${cy}" r="70" fill="var(--text)"/><text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">One factory</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">context</text><text x="${cx}" y="${cy + 34}" text-anchor="middle" fill="#b9bcbf" font-size="11">read and written by all</text>`;
+  AG.forEach((a, i) => {
+    const [x, y] = pos(i, AG.length, 140, cx, cy);
+    g += `<g class="node ${lit.has(a.id) ? 'on' : ''} ${state.agent === a.id ? 'sel' : ''}" tabindex="0" role="button" aria-label="${a.name} agent" data-agent="${a.id}">
+      <circle class="bg ring" cx="${x}" cy="${y}" r="44"/><text x="${x}" y="${y - 2}" text-anchor="middle" font-size="13" font-weight="600">${a.name}</text><text x="${x}" y="${y + 15}" text-anchor="middle" font-size="11" fill="#5d5f60">${a.model.split(" (")[0]}</text></g>`;
+  });
+  return g + "</svg>";
+}
+function renderOp() {
+  $("#sheet").innerHTML = `<div class="content">
+  <div class="title-row"><div><h1>Operation</h1>
+    <p class="finding">Five agents, one per area, read and write one shared factory context. No agent is in charge of another; when something leaves the rules, a person is called.</p></div>
+    <button class="btn primary" id="play">Replay Tuesday 06:10</button></div>
+
+  <section aria-labelledby="bh">
+    <div class="sec-head"><h2 id="bh">${D.rupture.title}</h2><span class="fresh">Select an agent to see its model and how it performs</span></div>
+    <div class="op">
+      <div class="card"><div class="board" id="board"></div><div class="cyclebar" id="cyclebar"></div></div>
+      <div class="card" id="replay"></div>
+    </div>
+  </section>
+
+  <section class="row2" aria-labelledby="agh">
+    <div><div class="sec-head"><h2 id="agh">Agent, model and performance</h2><span class="fresh">Small models from the base, tuned for Condutta, running on site</span></div>
+      <div class="card agent-detail" id="agentDetail"></div></div>
+    <div><div class="sec-head"><h2>All agents today</h2></div>
+      <div class="card"><table class="t"><thead><tr><th>Agent</th><th class="r">Decided alone</th><th class="r">Undone</th></tr></thead><tbody>
+      ${AG.map(a => `<tr><td><button class="linkish" data-agent="${a.id}">${a.name}</button></td><td class="r">${a.today || (a.proposals ? "1 proposal" : "0")}</td><td class="r">${a.undone}</td></tr>`).join("")}
+      </tbody></table></div></div>
+  </section>
+
+  <section aria-labelledby="ch">
+    <div class="sec-head"><h2 id="ch">The cycle every event goes through</h2></div>
+    <div class="card"><ol class="cyclelist">${D.cycle.map(c => `<li><b>${c.name}</b>${c.text}</li>`).join("")}</ol></div>
+  </section>
+  </div>`;
+  drawStep(); drawAgent();
+  $("#play").onclick = playAll;
+  $("#sheet").onclick = e => {
+    const n = e.target.closest("[data-agent]"); if (n) { state.agent = n.dataset.agent; drawStep(); drawAgent(); return; }
+    const t = e.target.closest("[data-step]"); if (t) { stopPlay(); state.step = +t.dataset.step; drawStep(); return; }
+    if (e.target.closest("#prevStep")) { stopPlay(); state.step = Math.max(0, state.step - 1); drawStep(); }
+    if (e.target.closest("#nextStep")) { stopPlay(); state.step = Math.min(D.rupture.steps.length - 1, state.step + 1); drawStep(); }
+    const d = e.target.closest("[data-decide]"); if (d) { state.decision = d.dataset.decide; drawStep(); toast("Decision recorded. The owner panel is updated."); }
+  };
+  $("#sheet").onkeydown = e => { const n = e.target.closest(".node"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.agent = n.dataset.agent; drawStep(); drawAgent(); } };
+}
+let timer = null;
+function stopPlay() { clearInterval(timer); timer = null; const p = $("#play"); if (p) p.textContent = "Replay Tuesday 06:10"; }
+function playAll() {
+  if (timer) return stopPlay();
+  state.step = 0; drawStep(); $("#play").textContent = "Pause";
+  timer = setInterval(() => { if (state.step >= D.rupture.steps.length - 1) return stopPlay(); state.step++; drawStep(); }, 2600);
+}
+function drawStep() {
+  const s = D.rupture.steps[state.step], last = D.rupture.steps.length - 1;
+  $("#board").innerHTML = boardSVG(state.step);
+  $("#cyclebar").innerHTML = D.cycle.map((c, i) => `<div class="${i === s.cycle ? 'on' : ''}">${c.name}</div>`).join("");
+  let extra = "";
+  if (s.decision) extra = state.decision ? decisionHTML(true) : `<div class="inline-decision"><span class="pill warn">Waiting for the owner</span><div class="ctrl"><button class="btn primary" data-decide="approved">Approve partial delivery</button><button class="btn" data-decide="refused">Refuse</button></div></div>`;
+  $("#replay").innerHTML = `<div class="replay">
+    <div class="ticks" role="group" aria-label="Moments of the morning">${D.rupture.steps.map((x, i) => `<button data-step="${i}" ${i === state.step ? 'aria-current="step"' : ''}>${x.t}</button>`).join("")}</div>
+    <div><p class="when">${s.t}</p><p class="muted">${s.who}</p></div>
+    <div><h3>${s.head}</h3><p style="margin-top:8px">${s.body}</p>${extra}</div>
+    <div class="ctrl"><button class="btn" id="prevStep" ${state.step === 0 ? "disabled" : ""}>Previous</button><button class="btn" id="nextStep" ${state.step === last ? "disabled" : ""}>Next</button><span class="muted" style="margin-left:auto;font-size:13px">Times and counts are illustrative</span></div>
+  </div>`;
+}
+function drawAgent() {
+  const a = AG.find(x => x.id === state.agent);
+  $("#agentDetail").innerHTML = `<h3>${a.name} agent</h3><p class="muted">${a.owns}</p>
+    <dl class="kv"><dt>Model</dt><dd>${a.model}</dd><dt>From the base</dt><dd>${a.base}</dd><dt>Tuned for</dt><dd>${a.tuned}</dd>
+    <dt>Decided alone today</dt><dd>${a.today}${a.proposals ? ` · ${a.proposals} proposal waiting` : ""}</dd><dt>Undone by a person</dt><dd>${a.undone}</dd>
+    <dt>${a.metricLabel}</dt><dd>${a.metric}</dd><dt>Running cost per decision</dt><dd>R$ ${a.cost.toFixed(3)}</dd></dl>`;
+}
+
+renderStory();
+</script>
+</body>
+</html>

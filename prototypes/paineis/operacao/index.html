@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation · Condutta network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shell.css">
+<style>
+/* Operation: a map of the Camaçari plant seen from above, with the context ring at its heart.
+   The map answers "who looks after what"; the example path drawn on it answers "what happens, in
+   which order, and when". Grid: map 1fr + steps column 316px, gap 24; below, the agent card (and,
+   later, the agent log beside it). Teal is the one data hue: the example path and the agent in play. */
+#sheet .content{max-width:none;grid-template-columns:minmax(0,1fr)}
+.op-main{display:grid;grid-template-columns:minmax(0,1120px) minmax(316px,1fr);gap:var(--gap);align-items:start}
+.swipe{display:none}
+
+/* example picker: one row of choices above the map */
+.picker{display:flex;gap:8px;overflow-x:auto;padding:2px;margin:-2px -2px 14px;scrollbar-width:thin}
+.picker button{flex:1 1 0;min-width:176px;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-card);padding:10px 12px;display:grid;gap:2px;transition:background .15s,border-color .15s}
+.picker button:hover{background:var(--raised)}
+.picker button[aria-pressed=true]{border-color:var(--text);background:var(--raised)}
+.picker .t1{font-weight:500;line-height:1.3}
+.picker .t2{font-size:12px;color:var(--muted)}
+
+/* the map */
+.map{overflow:hidden}
+.map-frame{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:780px;height:auto}
+svg text{font-family:var(--font)}
+.zone{fill:var(--raised);stroke:var(--border);stroke-width:1.5}
+.wall{fill:none;stroke:#8a8c8e;stroke-width:2.5}
+.door{stroke:#fff;stroke-width:4}
+.room{stroke:var(--border);stroke-width:1.5}
+.zt{font-size:16px;font-weight:600;fill:var(--text)}
+.zs{font-size:14px;fill:var(--muted)}
+.ml{font-size:14px;fill:var(--muted)}
+.aisle{fill:none;stroke:var(--track);stroke-width:9;stroke-linejoin:round}
+.mach{fill:#fff;stroke:#9a9c9f;stroke-width:1.5}
+.mach-in{fill:#9a9c9f}
+.arm{stroke:#9a9c9f;stroke-width:2;stroke-linecap:round}
+.cart{fill:var(--muted)}
+.truck{fill:#fff;stroke:#8a8c8e;stroke-width:1.5}
+.bin{fill:#fff;stroke:#8a8c8e;stroke-width:1.5}
+.watch{stroke:#cdced1;stroke-width:1.5;fill:none;transition:stroke .3s,opacity .3s}
+.watch-end{fill:#cdced1;transition:fill .3s}
+.w-sel .watch{stroke:#77797c} .w-sel .watch-end{fill:#77797c}
+.w-dim{opacity:.6}
+.spoke{stroke:#a9c9d2;stroke-width:1.5}
+.ringline{fill:none;stroke:var(--track);stroke-width:2}
+.core-c{fill:var(--text)}
+.core-t{fill:#fff;font-size:15px;font-weight:600}
+.base-r{fill:var(--text)}
+.base-t{fill:#fff;font-size:15px;font-weight:600}
+.revy-r{fill:#fff;stroke:var(--text);stroke-width:1.5}
+.ag{cursor:pointer}
+.ag:focus{outline:none}
+.ag rect{fill:#fff;stroke:var(--control);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.ag text{font-size:15px;font-weight:600;fill:var(--text);pointer-events:none}
+.ag:hover rect{stroke:#8a8c8e}
+.ag.act rect{fill:var(--pale);stroke:var(--accent)}
+.ag.sel rect{stroke:var(--text);stroke-width:2.5}
+.ag:focus-visible rect{stroke:var(--accent);stroke-width:3}
+.person .body{fill:var(--text)}
+.person text{font-size:14px;font-weight:500;fill:var(--text)}
+.person .halo{fill:none;stroke:none;stroke-width:2.5}
+.person.called .halo{stroke:var(--accent);fill:var(--pale)}
+.seg{fill:none;stroke:#a9c9d2;stroke-width:2.5;stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
+.seg.done{stroke:var(--accent)}
+.seg.cur{stroke:var(--accent);stroke-width:4}
+.mk{cursor:pointer}
+.mk circle{fill:#fff;stroke:#a9c9d2;stroke-width:2;transition:fill .3s,stroke .3s}
+.mk text{font-size:14px;font-weight:600;fill:var(--muted);pointer-events:none}
+.mk.done circle,.mk.cur circle{fill:var(--accent);stroke:var(--accent)}
+.mk.done text,.mk.cur text{fill:#fff}
+.mk.cur circle{stroke:var(--text);stroke-width:2.5}
+.dot{fill:var(--accent);stroke:#fff;stroke-width:3}
+.co rect{fill:#fff;stroke:var(--text);stroke-width:1.2}
+.co text{font-size:14px;font-weight:500;fill:var(--text)}
+.co.in{animation:coin .35s ease-out}
+@keyframes coin{from{opacity:0}to{opacity:1}}
+.ag.act.think rect{animation:think 1.2s ease-in-out infinite}
+@keyframes think{50%{fill:#fff}}
+
+.map-key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:var(--muted);padding:12px 16px 14px;border-top:1px solid var(--rule);align-items:center}
+.map-key span{display:inline-flex;align-items:center;gap:8px}
+.map-key svg{width:28px;height:12px;flex:none;min-width:0}
+.map-key .people{flex-basis:100%}
+
+/* the five steps of the example in play */
+.flow{padding:20px 20px 16px;display:grid;gap:14px}
+.flow h2{font-size:17px;line-height:1.3}
+.flow .who{font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.stepper{list-style:none;padding:0;display:grid;gap:2px}
+.stepper button{width:100%;text-align:left;background:none;border:0;border-radius:var(--r-control);padding:9px 10px;display:grid;grid-template-columns:26px 1fr;gap:0 10px;align-items:start;transition:background .15s}
+.stepper button:hover{background:var(--raised)}
+.stepper .n{width:24px;height:24px;border-radius:50%;border:2px solid #a9c9d2;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.stepper .nm{font-weight:600}
+.stepper .wh{grid-column:2;font-size:13px;color:var(--muted)}
+.stepper .tx{grid-column:2;margin-top:4px;display:none}
+.stepper li.done .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepper li.cur button{background:var(--pale)}
+.stepper li.cur .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepper li.cur .wh{color:var(--pale-ink)}
+.stepper li.cur .tx{display:block}
+.stepper .wh b{font-weight:500}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px}
+.ctrl .btn{height:34px;padding:0 12px}
+.ctrl .pos{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* the agent picked on the map; the agent log will sit beside it */
+.below{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.below:has(> #agentLog:not([hidden])){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.agent{padding:20px 24px 24px;display:grid;gap:18px}
+.ag-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px;margin:-2px}
+.ag-tabs button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;font-size:13px}
+.ag-tabs button:hover{background:var(--raised)}
+.ag-tabs button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#fff}
+.ag-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px}
+.ag-body h2{font-size:18px}
+.ag-body h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.owns{margin-top:2px}
+.facts{display:grid;gap:10px;margin-top:14px}
+.facts dt{font-size:13px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.kv dt{color:var(--muted)} .kv dd{text-align:right;font-weight:500}
+.lvl-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);font-size:13px}
+.lvl-row .n{color:var(--muted);display:flex;gap:10px;align-items:center;white-space:nowrap}
+.agent .feed li{grid-template-columns:44px 1fr auto;font-size:13px;padding:8px 0}
+.mini{margin-top:18px}
+/* with the log beside it the agent card is narrower: its columns follow the card's own width */
+.agent{align-content:start;container-type:inline-size}
+@container (max-width:860px){.ag-body{grid-template-columns:1fr 1fr}.ag-body > :last-child{grid-column:1/-1}}
+@container (max-width:520px){.ag-body{grid-template-columns:1fr}}
+
+/* agent log: always running, newest on top, a fixed number of rows. Each row starts with who acted,
+   drawn with the same mark as on the map (agent pill, person, Revy box, context dot). */
+.log{padding:20px 20px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.log-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.log-state{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.log-state i{width:8px;height:8px;border-radius:50%;background:var(--positive)}
+.log-state.paused i{background:var(--control)}
+.lgl{list-style:none;padding:0}
+.lgl li{border-top:1px solid var(--rule)}
+.lgl li:first-child{border-top:0}
+.lgl li.enter{animation:lgin .4s ease-out}
+@keyframes lgin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.lg{text-align:left;background:none;border:0;border-radius:var(--r-control);padding:9px 8px;margin:0 -8px;width:calc(100% + 16px);display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;transition:background .15s}
+.lg:hover,.lg:focus-visible{background:var(--raised)}
+.lg .lt{font-size:13px;color:var(--muted)}
+.lg .lb{min-width:0}
+.lg .lh{line-height:1.45}
+.lg .lm{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.lg .le{text-align:right;font-weight:500;white-space:nowrap;font-size:13px}
+.lg .le.plus{color:var(--text)}
+.lw{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin-right:6px;white-space:nowrap;vertical-align:baseline}
+.lw-ag{height:22px;padding:0 9px;border-radius:11px;border:1.5px solid var(--control);background:#fff;font-size:13px;transition:background .15s,border-color .15s}
+.lg:hover .lw-ag,.lg:focus-visible .lw-ag{background:var(--pale);border-color:var(--accent)}
+.lw-revy{height:22px;padding:0 8px;border-radius:5px;border:1.5px solid var(--text);font-size:13px}
+.lw-ctx::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--text)}
+.lw svg{width:12px;height:14px;flex:none}
+/* the map answers back when a log row is hovered or focused */
+.ag.hl rect{fill:var(--pale);stroke:var(--accent);stroke-width:3}
+.person.hl .halo{stroke:var(--accent);fill:var(--pale)}
+.revy-r.hl{stroke:var(--accent);stroke-width:3}
+.core-c.hl{stroke:var(--accent);stroke-width:4}
+
+@media (max-width:1300px){.op-main{grid-template-columns:minmax(0,1fr)}.flow .stepper{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+@media (max-width:1100px){.ag-body{grid-template-columns:1fr 1fr}.ag-body > :last-child{grid-column:1/-1}.below:has(> #agentLog:not([hidden])){grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .picker button{min-width:200px}
+  .flow{padding:16px}
+  .flow .stepper{grid-template-columns:1fr}
+  .stepper button{min-height:44px}
+  .ctrl .btn{height:44px}
+  .agent{padding:16px}
+  .ag-tabs button{height:40px}
+  .ag-body{grid-template-columns:1fr}
+  .map-key{padding:12px}
+  .log{padding:16px 16px 8px}
+  .lg{grid-template-columns:minmax(0,1fr) auto;min-height:44px}
+  .lg .lt{grid-column:1/-1}
+  .swipe{display:block;font-size:13px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--rule)}
+}
+@media (prefers-reduced-motion:reduce){.ag.act.think rect{animation:none}}
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shell.js"></script>
+<script>
+/* ---------- Operation screen. Everything below is local to this page. ---------- */
+const OP = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const STEP_NAMES = ["Perceive", "Understand", "Decide", "Act", "Learn"];
+  const OWNS = {
+    production: "the sequence and the state of the cells",
+    quality: "tests, defects and rework",
+    maintenance: "the health of robots and machines",
+    supply: "stock and purchase orders",
+    delivery: "the carmakers' orders and dates",
+  };
+  const LEVEL_TEXT = { 1: "informs", 2: "proposes and waits", 3: "acts and tells", 4: "acts within limits" };
+
+  /* ---------- geometry of the plant (SVG units; viewBox 1040 x 700) ---------- */
+  const CORE = { x: 463, y: 350, r: 46 };
+  const RING = ["production", "quality", "delivery", "supply", "maintenance"]; // clockwise from the top, each facing its part of the plant
+  const PT = { core: CORE };
+  RING.forEach((id, i) => { const a = (-90 + i * 72) * Math.PI / 180; PT[id] = { x: Math.round(CORE.x + 116 * Math.cos(a)), y: Math.round(CORE.y + 116 * Math.sin(a)), hw: 55, hh: 18 }; });
+  const CRIMP = [0, 1, 2, 3].map(i => ({ x: 96 + i * 50, y: 104 }));          // 40 x 40
+  const CELLS = []; for (let r = 0; r < 2; r++) for (let j = 0; j < 6; j++) CELLS.push({ x: 326 + j * 47, y: 88 + r * 44 }); // 39 x 36
+  const BENCH = []; for (let r = 0; r < 2; r++) for (let j = 0; j < 3; j++) BENCH.push({ x: 638 + j * 58, y: 88 + r * 36 }); // 48 x 26
+  const CAMS = [660, 710, 760, 810];
+  const PEOPLE = {
+    rafael: { x: 128, y: 446, name: "Rafael" },
+    joana:  { x: 346, y: 190, name: "Joana" },
+    diego:  { x: 548, y: 190, name: "Diego" },
+    lucia:  { x: 540, y: 590, name: "Lúcia" },
+    marina: { x: 716, y: 586, name: "Marina" },
+  };
+  Object.entries(PEOPLE).forEach(([k, p]) => { PT[k] = { x: p.x, y: p.y, r: 15 }; });
+  Object.assign(PT, {
+    c4: { x: 266, y: 124, hw: 22, hh: 22 },
+    crimpers: { x: 216, y: 124, hw: 22, hh: 22 },
+    cells: { x: 463, y: 150, hw: 22, hh: 20 },
+    cam2: { x: 710, y: 170, r: 9 },
+    rework: { x: 858, y: 119, hw: 33, hh: 32 },
+    bin: { x: 135, y: 319, hw: 16, hh: 9 },
+    planning: { x: 470, y: 560, hw: 30, hh: 12 },
+    purchasing: { x: 260, y: 560, hw: 40, hh: 12 },
+    vento: { x: 974, y: 400, hw: 40, hh: 22 },
+    supplier: { x: 76, y: 665, hw: 38, hh: 18 },
+    revy: { x: 110, y: 573, hw: 72, hh: 26 },
+    base: { x: 842, y: 666, hw: 100, hh: 21 },
+  });
+
+  /* ---------- the examples: an ordinary day, one per agent ----------
+     Each step: segs = the arrows drawn on the map ([from, to] point names), when = what calls the step,
+     text = what happens. Step 5 always closes the loop: the result back to the context, then the
+     night report through Revy to the base. */
+  const EX = [
+    { id: "reseq", agent: "production", level: 4, title: "Orders resequenced overnight", trigger: "Nightly plan",
+      steps: [
+        { segs: [["planning", "core", 0]], co: ["planning", "22:00 · nightly plan", -30, -30],
+          when: "At 22:00, when tomorrow's plan closes", text: "Lúcia's plan for tomorrow goes into the shared context: 46 orders." },
+        { segs: [["core", "production"]], when: "At once: orders and sequence are Production's", text: "Production reads each order's terminal, its due date, and the applicator on each crimping robot." },
+        { segs: [], when: "Within a minute", text: "Level 4, acts within limits. It groups orders that use the same terminal and keeps every due date. No one is called." },
+        { segs: [["production", "crimpers"], ["production", "cells"]],
+          when: "Before the night shift starts", text: "The new sequence goes to the 4 crimping robots and the 41 cells." },
+        { segs: [["crimpers", "core"], ["core", "revy"], ["revy", "base"]], co: [null, "23:00 · report without Condutta data", 300, 646],
+          when: "Through the day; the report at 23:00", text: "7 applicator changes instead of 18 go back to the context. At 23:00 the lesson, without Condutta's data, passes Revy and reaches the base." },
+      ] },
+    { id: "rework", agent: "quality", level: 3, title: "Harness sent to rework", trigger: "Camera reading",
+      steps: [
+        { segs: [["cam2", "core"]], co: ["cam2", "09:15 · camera reading", -110, 16],
+          when: "At 09:15, a camera reading", text: "The camera at station 2 sees a sleeve 6 mm out of place on harness H-48251." },
+        { segs: [["core", "quality"]], when: "At once: defects are Quality's", text: "Quality reads the harness's record: it passed the high-voltage test, came from cell 19 and ships Thursday." },
+        { segs: [], when: "In seconds", text: "Level 3, acts and tells. A sleeve is fixed by hand in minutes, so it sends the harness to rework itself." },
+        { segs: [["quality", "rework"], ["quality", "joana"]], person: "joana", co: ["joana", "Told · can undo", 62, -14],
+          when: "Right after", text: "A cart takes H-48251 to the rework bench. Joana, who runs cell 19, is told and can undo it." },
+        { segs: [["rework", "core"], ["core", "revy"], ["revy", "base"]], co: [null, "23:00 · report without Condutta data", 300, 646],
+          when: "After the re-check; the report at 23:00", text: "It passes the camera again. The context counts sleeve faults by cell; the lesson reaches the base through Revy." },
+      ] },
+    { id: "swap", agent: "maintenance", level: 3, title: "Applicator swap booked", trigger: "Sensor reading",
+      steps: [
+        { segs: [["c4", "core"]], co: ["c4", "09:40 · sensor reading", -20, 64],
+          when: "At 09:40, a sensor reading", text: "The force sensor on crimping robot C-4 shows its applicator at 92% of its life." },
+        { segs: [["core", "maintenance"]], when: "At once: machine health is Maintenance's", text: "Maintenance reads C-4's plan: the 12:00 lunch window has no urgent order, and a spare applicator is in stock." },
+        { segs: [], when: "In seconds", text: "Level 3, acts and tells. It books the swap for 12:00 instead of waiting for C-4 to stop." },
+        { segs: [["maintenance", "rafael"]], person: "rafael", co: ["rafael", "Job at 12:00 · can undo", 22, -52],
+          when: "Right after", text: "Rafael gets the job with C-4's history. Production ends C-4's batch at 11:55." },
+        { segs: [["rafael", "core"], ["core", "revy"], ["revy", "base"]], co: [null, "23:00 · report without Condutta data", 300, 646],
+          when: "When Rafael closes the job; the report at 23:00", text: "Swap done in 14 minutes. The wear reading goes back to the context to time the next swap; the lesson reaches the base through Revy." },
+      ] },
+    { id: "stock", agent: "supply", level: 3, title: "Terminals reordered", trigger: "Stock threshold",
+      steps: [
+        { segs: [["bin", "core"]], co: ["bin", "10:20 · below 3 days", -20, -48],
+          when: "At 10:20, stock crosses its threshold", text: "HV terminals in the warehouse fall below 3 days of stock." },
+        { segs: [["core", "supply"]], when: "At once: stock is Supply's", text: "Supply reads tomorrow's sequence, which uses more of this terminal, and the supplier's 2-day lead time." },
+        { segs: [], when: "In seconds", text: "Level 3, acts and tells. 2,000 terminals cost R$ 5.6k, under the R$ 20k limit, so it orders them itself." },
+        { segs: [["supply", "purchasing"], ["purchasing", "supplier"], ["supply", "lucia"]], person: "lucia", co: ["lucia", "Told · can undo", -146, -16],
+          when: "Right after", text: "The purchase order goes to the supplier. Lúcia, who talks to suppliers, is told and can cancel it." },
+        { segs: [["supplier", "core"], ["core", "revy"], ["revy", "base"]], co: [null, "23:00 · report without Condutta data", 300, 646],
+          when: "When the supplier confirms; the report at 23:00", text: "Delivery confirmed for Thursday and the stock forecast moves. The lesson reaches the base through Revy, without Condutta's data." },
+      ] },
+    { id: "date", agent: "delivery", level: 2, title: "Delivery date change", trigger: "New order",
+      steps: [
+        { segs: [["vento", "core"]], co: ["vento", "11:05 · order change", -150, -48],
+          when: "At 11:05, a carmaker changes an order", text: "Vento EV asks to bring 800 harnesses forward from Friday to Thursday." },
+        { segs: [["core", "delivery"]], when: "At once: orders and dates are Delivery's", text: "Delivery reads the plan, the stock and the cells' free hours: 640 can ship Thursday, 160 on Friday at 08:00." },
+        { segs: [["delivery", "marina"], ["marina", "delivery"]], person: "marina", co: ["marina", "Andon call · approve?", 24, -50],
+          when: "Right away, then it waits for a person", text: "Level 2, proposes and waits. A date promised to a carmaker needs a person, so it calls Marina. She approves on her panel." },
+        { segs: [["delivery", "vento"], ["delivery", "lucia"]], person: "lucia", co: ["lucia", "Told · can undo", -146, -16],
+          when: "As soon as Marina says yes", text: "The answer goes to Vento EV and Lúcia is told. Production picks up the new dates from the context." },
+        { segs: [["vento", "core", -1], ["core", "revy"], ["revy", "base"]], co: [null, "23:00 · report without Condutta data", 300, 646],
+          when: "When Vento EV confirms; the report at 23:00", text: "The new dates and Marina's reason go back to the context, so the next proposal starts from them. The lesson reaches the base through Revy." },
+      ] },
+  ];
+  console.assert(EX.every(e => e.steps.length === 5), "every example has five steps");
+  console.assert(EX.every(e => D.autonomy.some(r => r.agent === e.agent && r.level === e.level)), "example levels match the autonomy table");
+
+  /* the same examples as log lines: per step, [who, what it did, how (null = the agent's level), effect].
+     who = an agent id, a person on the map, "revy" or "ctx" (the shared context). */
+  const REVY = ["revy", "checked the 23:00 report and released it to our base, without Condutta's data", "Checks reports", ""];
+  const EXLOG = {
+    reseq: [
+      [["lucia", "closed tomorrow's plan: 46 orders into the shared context", "Person", ""]],
+      [["production", "read each order's terminal, due date and the applicator on each robot", null, ""]],
+      [["production", "grouped orders that share a terminal, every due date kept; no one called", null, ""]],
+      [["production", "sent the new sequence to the 4 crimping robots and the 41 cells", null, ""]],
+      [["production", "logged 7 applicator changes instead of 18 back to the context", null, "11 changeovers saved"], REVY],
+    ],
+    rework: [
+      [["ctx", "took in camera 2: sleeve 6 mm out of place on harness H-48251", "Event in", ""]],
+      [["quality", "read H-48251's record: passed HV test, from cell 19, ships Thursday", null, ""]],
+      [["quality", "decided to send H-48251 to rework: a sleeve is fixed by hand in minutes", null, ""]],
+      [["quality", "sent H-48251 to the rework bench and told Joana", null, ""], ["joana", "confirmed the rework of H-48251", "Person, could undo", ""]],
+      [["quality", "saw H-48251 pass the camera again; sleeve faults counted by cell", null, "1 harness saved"], REVY],
+    ],
+    swap: [
+      [["ctx", "took in C-4's force sensor: applicator at 92% of its life", "Event in", ""]],
+      [["maintenance", "read C-4's plan: 12:00 window free, spare applicator in stock", null, ""]],
+      [["maintenance", "booked the applicator swap on C-4 for 12:00, before it stops", null, ""]],
+      [["maintenance", "sent Rafael the job with C-4's history", null, ""], ["rafael", "accepted the 12:00 job on C-4", "Person, could undo", ""]],
+      [["rafael", "closed the swap on C-4; wear reading back to the context", "Person", "14 min, no stop"], REVY],
+    ],
+    stock: [
+      [["ctx", "took in the warehouse count: HV terminals below 3 days of stock", "Event in", ""]],
+      [["supply", "read tomorrow's sequence and the supplier's 2-day lead time", null, ""]],
+      [["supply", "decided to order 2,000 HV terminals, under the R$ 20k limit", null, ""]],
+      [["supply", "sent the purchase order to the supplier and told Lúcia", null, "R$ 5.6k order"], ["lucia", "kept the order for 2,000 HV terminals", "Person, could cancel", ""]],
+      [["supply", "logged the supplier's Thursday delivery; stock forecast moved", null, ""], REVY],
+    ],
+    date: [
+      [["ctx", "took in Vento EV's change: 800 harnesses from Friday to Thursday", "Event in", ""]],
+      [["delivery", "found 640 can ship Thursday and 160 on Friday at 08:00", null, ""]],
+      [["delivery", "proposed the split and called Marina", "Called a person", ""], ["marina", "approved the split on her panel", "Person, decided", ""]],
+      [["delivery", "sent the new dates to Vento EV and told Lúcia", null, "640 Thu, 160 Fri"]],
+      [["delivery", "stored the new dates and Marina's reason in the context", null, ""], REVY],
+    ],
+  };
+  console.assert(EX.every(e => EXLOG[e.id] && EXLOG[e.id].length === 5), "every example has five log steps");
+
+  /* what each agent looks after: lines from the agent to those parts of the plant */
+  const WATCH = {
+    production: [[463, 172], [216, 148], [300, 212]],
+    quality: [[667, 148], [760, 172], [858, 152]],
+    maintenance: [[166, 148], [372, 172], [202, 300]],
+    supply: [[184, 340], [260, 566]],
+    delivery: [[730, 360], [470, 548]],
+  };
+
+  /* ---------- state ---------- */
+  const st = { ex: 0, step: 0, playing: !REDUCED && !params.has("still"), sel: EX[0].agent, picked: false };
+  let raf = 0;
+
+  /* ---------- SVG helpers ---------- */
+  const trim = (p, ux, uy) => { // distance from a point's centre to its edge along (ux, uy)
+    if (p.r) return p.r;
+    const a = Math.abs(ux) < 1e-6 ? Infinity : p.hw / Math.abs(ux), b = Math.abs(uy) < 1e-6 ? Infinity : p.hh / Math.abs(uy);
+    return Math.min(a, b);
+  };
+  function curve(a, b, k = 1) {
+    const A = PT[a], B = PT[b], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const s = trim(A, ux, uy) + 2, e = trim(B, -ux, -uy) + 6;
+    const sx = A.x + ux * s, sy = A.y + uy * s, ex = B.x - ux * e, ey = B.y - uy * e;
+    const bend = k * Math.min(0.16 * L, 60), mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+    const r = v => Math.round(v * 10) / 10;
+    return { d: `M${r(sx)} ${r(sy)} Q${r(mx)} ${r(my)} ${r(ex)} ${r(ey)}`, q: [sx, sy, mx, my, ex, ey] };
+  }
+  const along = (c, t) => { const [sx, sy, mx, my, ex, ey] = c.q, u = 1 - t; return { x: u * u * sx + 2 * u * t * mx + t * t * ex, y: u * u * sy + 2 * u * t * my + t * t * ey }; };
+  const person = (k, p) => `<g class="person" data-person="${k}"><circle class="halo" cx="${p.x}" cy="${p.y}" r="17"/><circle class="body" cx="${p.x}" cy="${p.y - 6}" r="5"/><path class="body" d="M${p.x - 8} ${p.y + 10}a8 8 0 0 1 16 0z"/><text x="${p.x + 15}" y="${p.y + 6}">${p.name}</text></g>`;
+  const truck = (x, y) => `<rect class="truck" x="${x}" y="${y}" width="58" height="34" rx="3"/><rect class="truck" x="${x + 58}" y="${y + 10}" width="20" height="24" rx="3"/>`;
+
+  function plantSVG() {
+    let g = `<svg viewBox="0 0 1040 700" role="img" aria-labelledby="mapTitle mapDesc" id="plant">
+      <title id="mapTitle">Map of the Condutta plant in Camaçari</title>
+      <desc id="mapDesc">From above: warehouse, cutting and crimping, robotic assembly cells, high-voltage test and inspection, and shipping, in production order around the shared context and its five agents; the office below.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b6c80"/></marker>
+        <marker id="ahp" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a9c9d2"/></marker>
+      </defs>
+      <rect class="wall" x="8" y="8" width="910" height="624" rx="4"/>
+      <line class="door" x1="8" y1="404" x2="8" y2="448"/><line class="door" x1="918" y1="286" x2="918" y2="330"/><line class="door" x1="918" y1="378" x2="918" y2="422"/>
+      <path class="aisle" d="M202 212H724V476H202Z"/>`;
+    // cutting and crimping
+    g += `<rect class="zone" x="22" y="22" width="278" height="184" rx="6"/><text class="zt" x="36" y="48">Cutting &amp; crimping</text><text class="zs" x="36" y="70">4 crimping robots</text>
+      <circle class="mach" cx="52" cy="114" r="16"/><circle class="mach-in" cx="52" cy="114" r="5"/><circle class="mach" cx="52" cy="160" r="16"/><circle class="mach-in" cx="52" cy="160" r="5"/>`;
+    CRIMP.forEach((c, i) => { g += `<rect class="mach" x="${c.x}" y="${c.y}" width="40" height="40" rx="4"/><circle class="mach-in" cx="${c.x + 20}" cy="${c.y + 20}" r="6"/><line class="arm" x1="${c.x + 20}" y1="${c.y + 20}" x2="${c.x + 32}" y2="${c.y + 9}"/><text class="ml" x="${c.x + 20}" y="${c.y + 60}" text-anchor="middle">C-${i + 1}</text>`; });
+    // robotic assembly cells
+    g += `<rect class="zone" x="312" y="22" width="300" height="184" rx="6"/><text class="zt" x="326" y="48">Robotic assembly cells</text><text class="zs" x="326" y="70">41 cells with cobots</text>`;
+    CELLS.forEach(c => { g += `<rect class="mach" x="${c.x}" y="${c.y}" width="39" height="36" rx="3"/><circle class="mach-in" cx="${c.x + 19.5}" cy="${c.y + 18}" r="5"/><line class="arm" x1="${c.x + 19.5}" y1="${c.y + 18}" x2="${c.x + 29}" y2="${c.y + 9}"/>`; });
+    // high-voltage test and inspection
+    g += `<rect class="zone" x="624" y="22" width="280" height="184" rx="6"/><text class="zt" x="638" y="48">HV test &amp; inspection</text><text class="zs" x="638" y="70">6 test benches, 9 cameras</text>`;
+    BENCH.forEach(b => { g += `<rect class="mach" x="${b.x}" y="${b.y}" width="48" height="26" rx="3"/><line class="arm" x1="${b.x + 10}" y1="${b.y + 13}" x2="${b.x + 38}" y2="${b.y + 13}"/>`; });
+    g += `<rect class="mach" x="826" y="88" width="64" height="62" rx="4"/><text class="ml" x="858" y="115" text-anchor="middle">Rework</text><text class="ml" x="858" y="133" text-anchor="middle">bench</text>
+      <line class="arm" x1="638" y1="170" x2="890" y2="170"/>${CAMS.map(x => `<circle cx="${x}" cy="170" r="5" fill="#131416"/>`).join("")}<text class="ml" x="890" y="196" text-anchor="end">Camera stations</text>`;
+    // warehouse
+    g += `<rect class="zone" x="22" y="218" width="174" height="252" rx="6"/><text class="zt" x="36" y="244">Warehouse</text><text class="zs" x="36" y="266">1,240 part numbers</text>`;
+    [284, 312, 340, 368].forEach(y => { g += `<rect class="mach" x="36" y="${y}" width="146" height="14" rx="2"/>`; });
+    g += `<rect class="bin" x="119" y="312" width="32" height="14" rx="2" fill="#fff"/><text class="ml" x="36" y="408">Receiving</text>`;
+    // shipping and the two carmakers
+    g += `<rect class="zone" x="730" y="218" width="174" height="252" rx="6"/><text class="zt" x="744" y="244">Shipping</text><text class="zs" x="744" y="266">to 2 carmakers</text>`;
+    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) g += `<rect class="mach" x="${748 + j * 44}" y="${290 + r * 34}" width="34" height="24" rx="2"/>`;
+    g += `${truck(936, 270)}<text class="ml" x="934" y="324">Aurora Motors</text>${truck(936, 384)}<text class="ml" x="934" y="438">Vento EV</text>`;
+    // office
+    g += `<rect class="zone" x="22" y="482" width="882" height="136" rx="6"/>
+      <line class="room" x1="196" y1="490" x2="196" y2="610"/><line class="room" x1="392" y1="490" x2="392" y2="610"/><line class="room" x1="652" y1="490" x2="652" y2="610"/>
+      <text class="zt" x="36" y="508">Office</text><text class="zs" x="36" y="530">Server room</text>
+      <text class="zs" x="210" y="508">Purchasing</text><rect class="mach" x="220" y="548" width="80" height="24" rx="3"/>
+      <text class="zs" x="640" y="508" text-anchor="end">Planning &amp; sales</text><rect class="mach" x="440" y="548" width="60" height="24" rx="3"/>
+      <text class="zs" x="666" y="508">Owner</text>
+      <rect class="revy-r" x="40" y="547" width="140" height="52" rx="6"/><text x="110" y="569" text-anchor="middle" font-size="15" font-weight="600">Revy</text><text class="ml" x="110" y="588" text-anchor="middle">checks reports</text>`;
+    // outside the plant
+    g += `${truck(38, 648)}<text class="ml" x="126" y="670">Suppliers</text>
+      <rect class="base-r" x="742" y="645" width="200" height="42" rx="6"/><text class="base-t" x="842" y="671" text-anchor="middle">Our base</text>`;
+    // carts on the aisle
+    [[300, 212, 0], [640, 212, 0], [724, 400, 1], [202, 300, 1]].forEach(([x, y, v]) => { g += v ? `<rect class="cart" x="${x - 6}" y="${y - 11}" width="12" height="22" rx="3"/>` : `<rect class="cart" x="${x - 11}" y="${y - 6}" width="22" height="12" rx="3"/>`; });
+    // what each agent looks after
+    g += `<g id="watch">${RING.map(id => `<g data-w="${id}">${WATCH[id].map(([x, y]) => `<line class="watch" x1="${PT[id].x}" y1="${PT[id].y}" x2="${x}" y2="${y}"/><circle class="watch-end" cx="${x}" cy="${y}" r="3.5"/>`).join("")}</g>`).join("")}</g>`;
+    // the ring: context at the centre, agents around it
+    g += `<circle class="ringline" cx="${CORE.x}" cy="${CORE.y}" r="116"/>${RING.map(id => `<line class="spoke" x1="${CORE.x}" y1="${CORE.y}" x2="${PT[id].x}" y2="${PT[id].y}"/>`).join("")}`;
+    g += `<g id="path"></g>`;
+    g += `<circle class="core-c" cx="${CORE.x}" cy="${CORE.y}" r="${CORE.r}"/><text class="core-t" x="${CORE.x}" y="${CORE.y - 3}" text-anchor="middle">Shared</text><text class="core-t" x="${CORE.x}" y="${CORE.y + 15}" text-anchor="middle">context</text>`;
+    g += RING.map(id => `<g class="ag" data-agent="${id}" tabindex="0" role="button" aria-label="${D.agentById[id].name} agent: show what it looks after"><rect x="${PT[id].x - 55}" y="${PT[id].y - 18}" width="110" height="36" rx="18"/><text x="${PT[id].x}" y="${PT[id].y + 5}" text-anchor="middle">${D.agentById[id].name}</text></g>`).join("");
+    g += Object.entries(PEOPLE).map(([k, p]) => person(k, p)).join("");
+    g += `<g id="marks"></g><g id="callout"></g><circle class="dot" id="dot" r="8" cx="-40" cy="-40"/></svg>`;
+    return g;
+  }
+
+  /* ---------- the example's path ---------- */
+  function buildPath() {
+    const ex = EX[st.ex], path = $("#path"), marks = $("#marks");
+    let segs = "", mk = "";
+    ex.steps.forEach((s, i) => {
+      s.segs.forEach(sg => { const c = curve(...sg); segs += `<path class="seg" data-step="${i}" d="${c.d}"/>`; });
+      const A = PT[ex.agent], m = s.segs.length ? along(curve(...s.segs[0]), i === 1 || i === 2 ? .5 : .35) : { x: A.x + (A.x < CORE.x ? -74 : 74), y: A.y };
+      mk += `<g class="mk" data-mk="${i}" role="presentation"><circle cx="${m.x}" cy="${m.y}" r="13"/><text x="${m.x}" y="${m.y + 5}" text-anchor="middle">${i + 1}</text></g>`;
+    });
+    path.innerHTML = segs; marks.innerHTML = mk;
+  }
+
+  function paintStep() {
+    const ex = EX[st.ex], s = ex.steps[st.step];
+    $$("#path .seg").forEach(p => {
+      const k = +p.dataset.step;
+      p.classList.toggle("done", k < st.step); p.classList.toggle("cur", k === st.step);
+      p.setAttribute("marker-end", k <= st.step ? "url(#ah)" : "url(#ahp)");
+    });
+    $$("#marks .mk").forEach(m => { const k = +m.dataset.mk; m.classList.toggle("done", k < st.step); m.classList.toggle("cur", k === st.step); });
+    $$(".ag").forEach(a => {
+      const on = a.dataset.agent === ex.agent && st.step >= 1 && st.step <= 3;
+      a.classList.toggle("act", on); a.classList.toggle("think", on && st.step === 2 && st.playing);
+      a.classList.toggle("sel", a.dataset.agent === st.sel);
+      a.setAttribute("aria-pressed", a.dataset.agent === st.sel);
+    });
+    $$(".person").forEach(p => p.classList.toggle("called", p.dataset.person === s.person));
+    // callout for this step: the trigger, the person called, the night report
+    const co = $("#callout"); co.innerHTML = "";
+    if (s.co) {
+      const [at, text, dx, dy] = s.co, p = at ? PT[at] : { x: 0, y: 0 };
+      co.innerHTML = `<g class="co ${st.playing ? "in" : ""}"><rect rx="5" height="28"/><text>${text}</text></g>`;
+      const t = $("text", co), r = $("rect", co), w = t.getComputedTextLength() + 20;
+      const x = Math.max(4, Math.min(1036 - w, p.x + dx)), y = Math.max(4, Math.min(692 - 28, p.y + dy));
+      r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w);
+      t.setAttribute("x", x + 10); t.setAttribute("y", y + 19);
+    }
+    // the steps column
+    $("#exTitle").textContent = ex.title;
+    $("#exWho").innerHTML = whoLine(ex);
+    $$("#stepper li").forEach((li, k) => {
+      li.className = k < st.step ? "done" : k === st.step ? "cur" : "";
+      const b = $("button", li); if (k === st.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      $(".wh", li).innerHTML = ex.steps[k].when; $(".tx", li).textContent = ex.steps[k].text;
+    });
+    $("#pos").textContent = `Step ${st.step + 1} of 5`;
+    $("#play").textContent = st.playing ? "Pause" : "Play";
+    $("#play").setAttribute("aria-pressed", st.playing);
+    $("#stepper").setAttribute("aria-live", st.playing ? "off" : "polite");
+    $$(".picker button").forEach((b, k) => b.setAttribute("aria-pressed", k === st.ex));
+    paintWatch();
+  }
+  const whoLine = ex => `<span>${D.agentById[ex.agent].name} agent</span><span>Level ${ex.level}, ${LEVEL_TEXT[ex.level]}</span>${levelBars(ex.level)}`;
+  const levelBars = l => `<span class="steps" aria-label="Level ${l} of 4">${[1, 2, 3, 4].map(n => `<i class="${n <= l ? "on" : ""}"></i>`).join("")}</span>`;
+
+  function paintWatch() {
+    $$("#watch > g").forEach(g => { g.classList.toggle("w-sel", g.dataset.w === st.sel); g.classList.toggle("w-dim", g.dataset.w !== st.sel); });
+  }
+
+  /* ---------- the agent log ----------
+     Fed by two sources: the live engine in shell.js (every decision it plays, through onLive) and the
+     example on the map (each step as it is reached). It runs while Live runs; Live's pause stops it.
+     Times carry seconds; rows are kept in order, newest on top, at most LOG_CAP of them. */
+  const LOG_CAP = 8;
+  const SRC_LEVEL = { changeovers: "reseq", scrap: "rework", stock: "po", downtime: "maint" };
+  const LOG = [];            // newest first: { s, who, agent, text, how, eff, step }
+  const seen = new WeakSet(); // engine events already in the log
+  let lastSec = 0, lastKey = null, ptr = null;
+  const hms = s => F.time(Math.floor(s / 60) % 1440) + ":" + String(s % 60).padStart(2, "0");
+  const lvlHow = id => { const l = S.autonomy[id]; return `Level ${l}, ${LEVEL_TEXT[l]}`; };
+  const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
+
+  function fromEngine(e) {
+    seen.add(e);
+    const s = Math.max(lastSec + 1, e.t * 60 + (e.t * 37 + e.text.length * 7) % 50);
+    // a call with no agent is the cell's Andon; cells are Production's, so Production made the call
+    const agent = e.agent || "production";
+    const how = e.person ? `Called a person (${e.person})` : lvlHow(SRC_LEVEL[e.src]);
+    return { s, who: agent, agent, text: lc(e.text), how, eff: e.gain ? "+" + F.brl(e.gain) : "", plus: !!e.gain };
+  }
+  function push(entries, fresh) {
+    entries.forEach(en => { lastSec = Math.max(lastSec, en.s); LOG.unshift(en); });
+    LOG.length = Math.min(LOG.length, LOG_CAP);
+    paintLog(fresh ? entries.length : 0);
+  }
+  function seedLog() {
+    if (!LOG.length) {
+      const evs = S.live.events.slice(0, LOG_CAP).reverse();
+      evs.forEach(e => { const en = fromEngine(e); lastSec = en.s; LOG.unshift(en); });
+      LOG.length = Math.min(LOG.length, LOG_CAP);
+    } else { // decisions played while another screen was open
+      const miss = S.live.events.slice(0, LOG_CAP).filter(e => !seen.has(e)).reverse();
+      miss.forEach(e => { const en = fromEngine(e); lastSec = en.s; LOG.unshift(en); });
+      LOG.length = Math.min(LOG.length, LOG_CAP);
+    }
+  }
+  function logStep() {
+    const ex = EX[st.ex], key = ex.id + ":" + st.step;
+    if (key === lastKey || !S.live.playing) return;
+    lastKey = key;
+    const base = Math.max(lastSec, S.live.clock * 60);
+    push(EXLOG[ex.id][st.step].map(([who, text, how, eff], k) => ({
+      s: base + 4 + k * 6 + (st.step * 3) % 5, who, agent: ex.agent, text, eff,
+      how: how || `Level ${ex.level}, ${LEVEL_TEXT[ex.level]}`, step: `step ${st.step + 1} on the map`,
+    })), true);
+  }
+  const PERSON_SVG = '<svg viewBox="0 0 12 14" aria-hidden="true"><circle cx="6" cy="3.5" r="3" fill="#131416"/><path d="M0 14a6 6 0 0 1 12 0z" fill="#131416"/></svg>';
+  function whoMark(w) {
+    if (D.agentById[w]) return `<span class="lw lw-ag">${D.agentById[w].name}</span>`;
+    if (PEOPLE[w]) return `<span class="lw">${PERSON_SVG}${PEOPLE[w].name}</span>`;
+    if (w === "revy") return `<span class="lw lw-revy">Revy</span>`;
+    return `<span class="lw lw-ctx">Shared context</span>`;
+  }
+  const whoName = w => D.agentById[w] ? D.agentById[w].name + " agent" : PEOPLE[w] ? PEOPLE[w].name : w === "revy" ? "Revy" : "Shared context";
+  function logRow(en, fresh) {
+    const meta = en.how + (en.step ? ` · ${en.step}` : "");
+    return `<li class="${fresh ? "enter" : ""}"><button type="button" class="lg" data-agent="${en.agent}" data-who="${en.who}"
+        aria-label="${hms(en.s)}, ${whoName(en.who)} ${en.text}. ${meta}${en.eff ? ". " + en.eff : ""}. Show the ${D.agentById[en.agent].name} agent">
+      <span class="lt num">${hms(en.s)}</span>
+      <span class="lb"><span class="lh">${whoMark(en.who)}${en.text}</span><span class="lm">${meta}</span></span>
+      <span class="le num">${en.eff}</span></button></li>`;
+  }
+  function paintLog(fresh = 0) {
+    const ul = $("#logList"); if (!ul) return;
+    const fi = document.activeElement && ul.contains(document.activeElement) ? [...ul.querySelectorAll(".lg")].indexOf(document.activeElement) : -1;
+    ul.innerHTML = LOG.map((en, k) => logRow(en, k < fresh)).join("");
+    if (fi >= 0) { const b = ul.querySelectorAll(".lg")[Math.min(LOG.length - 1, fi + fresh)]; if (b) b.focus({ preventScroll: true }); }
+    // keep the map pointing at whatever row is now under the pointer or focused
+    const under = fi >= 0 ? document.activeElement : ptr && document.elementFromPoint(ptr.x, ptr.y);
+    const row = under && under.closest && under.closest("#logList .lg");
+    if (row || $(".hl", $("#plant") || document)) highlight(row ? row.dataset.who : null);
+    paintLogState();
+  }
+  function paintLogState() {
+    const el = $("#logState"); if (!el) return;
+    el.classList.toggle("paused", !S.live.playing);
+    el.lastChild.textContent = S.live.playing ? "Running · newest on top" : "Paused with Live";
+  }
+  // a log row points at its actor on the map
+  function highlight(w) {
+    $$(".hl", $("#plant") || document).forEach(n => n.classList.remove("hl"));
+    if (!w) return;
+    const n = D.agentById[w] ? $(`.ag[data-agent="${w}"]`) : PEOPLE[w] ? $(`.person[data-person="${w}"]`) : w === "revy" ? $(".revy-r") : $(".core-c");
+    if (n) n.classList.add("hl");
+  }
+
+  /* ---------- playing ---------- */
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  function dotAt(x, y, show = true) { const d = $("#dot"); d.setAttribute("cx", x); d.setAttribute("cy", y); d.style.opacity = show ? 1 : 0; }
+  function dotEnd(paths) {
+    if (!paths.length) { const a = PT[EX[st.ex].agent]; dotAt(a.x, a.y, false); return; }
+    const p = paths[paths.length - 1], q = p.getPointAtLength(p.getTotalLength()); dotAt(q.x, q.y, !REDUCED);
+  }
+  function run() {
+    cancelAnimationFrame(raf);
+    paintStep();
+    logStep();
+    const paths = $$(`#path .seg[data-step="${st.step}"]`);
+    keepInView();
+    if (!st.playing) { dotEnd(paths); return; }
+    const SEG = 1100, HOLD = 4400, total = paths.length * SEG + HOLD + (paths.length ? 0 : 600);
+    let t0 = null;
+    const frame = now => {
+      if (t0 === null) t0 = now;
+      const t = now - t0;
+      if (REDUCED) dotEnd(paths); // reduced motion: the steps still advance, nothing travels
+      else if (paths.length) {
+        const k = Math.min(paths.length - 1, Math.floor(t / SEG)), f = ease(Math.min(1, (t - k * SEG) / SEG)), p = paths[k];
+        const q = p.getPointAtLength(f * p.getTotalLength()); dotAt(q.x, q.y);
+      } else { const a = PT[EX[st.ex].agent]; dotAt(a.x, a.y, false); }
+      if (t >= total) { advance(); return; }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+  function advance() {
+    if (st.step < 4) st.step++;
+    else { st.ex = (st.ex + 1) % EX.length; st.step = 0; if (!st.picked) st.sel = EX[st.ex].agent; buildPath(); paintAgent(); }
+    run();
+  }
+  function choose(k, opts = {}) {
+    st.ex = k; st.step = 0; st.sel = EX[k].agent; st.picked = false;
+    buildPath(); paintAgent(); run();
+    if (opts.focus) $$(".picker button")[k].focus();
+  }
+  function go(k) { st.playing = false; st.step = Math.max(0, Math.min(4, k)); run(); }
+  // on a phone the map scrolls inside its frame: keep the step in play in view
+  function keepInView() {
+    const fr = $(".map-frame"), m = $(`#marks .mk[data-mk="${st.step}"] circle`);
+    if (!fr || !m || fr.scrollWidth <= fr.clientWidth + 4) return;
+    const fx = fr.getBoundingClientRect().left, mx = m.getBoundingClientRect().left;
+    fr.scrollTo({ left: fr.scrollLeft + mx - fx - fr.clientWidth / 2, behavior: REDUCED ? "auto" : "smooth" });
+  }
+
+  /* ---------- the agent card ---------- */
+  function agentCard() {
+    const a = D.agentById[st.sel], rows = D.autonomy.filter(r => r.agent === st.sel);
+    const evs = S.live.events.filter(e => e.agent === st.sel).slice(0, 3), ex = EX.find(e => e.agent === st.sel);
+    return `<div class="ag-tabs" role="group" aria-label="Agents">${D.agents.map(x => `<button type="button" data-tab="${x.id}" aria-pressed="${x.id === st.sel}">${x.name}</button>`).join("")}</div>
+      <div class="ag-body">
+        <div><h2>${a.name} agent</h2><p class="owns">Owns ${OWNS[a.id]}.</p>
+          <dl class="facts"><div><dt>Watches</dt><dd>${a.watches}</dd></div><div><dt>Model</dt><dd>${a.model}, running on site</dd></div><div><dt>Tuned from</dt><dd>${a.tuned}</dd></div></dl></div>
+        <div><h3>Today and performance</h3>
+          <dl class="kv"><dt>Decided alone today</dt><dd class="num" id="agToday">${a.month ? F.int(S.live.decided[a.id]) : "—"}</dd>
+            <dt>${a.month ? "Kept, last 30 days" : "Proposals accepted, 30 days"}</dt><dd class="num">${a.month ? (100 * (1 - a.monthUndone / a.month)).toFixed(1) + "%" : a.proposals.accepted + " of " + a.proposals.month}</dd>
+            <dt>${a.perfLabel}</dt><dd class="num">${a.perfBefore}${a.perfUnit} → ${a.perfNow}${a.perfUnit}</dd></dl>
+          <p class="delta" style="margin-top:8px">Before the network → now</p>
+          ${ex ? `<p class="mini"><button type="button" class="linkish" data-show="${EX.indexOf(ex)}">Watch its example: ${ex.title.toLowerCase()}</button></p>` : ""}</div>
+        <div><h3>What it may decide alone</h3>${rows.map(r => { const l = S.autonomy[r.id]; return `<div class="lvl-row"><span>${r.decision}</span><span class="n">${D.levels[l - 1].name}${levelBars(l)}</span></div>`; }).join("")}
+          <h3 class="mini">Latest today</h3>${evs.length ? `<ul class="feed" id="agFeed">${evs.map(e => feedRow(e, false, { who: false })).join("")}</ul>` : `<p class="muted" id="agFeed">It proposes; a person decides. Nothing proposed yet today.</p>`}</div>
+      </div>`;
+  }
+  function paintAgent() { const c = $("#agentCard"); if (c) c.innerHTML = agentCard(); }
+  function selectAgent(id, focusSel) {
+    st.sel = id; st.picked = true; paintAgent(); paintStep();
+    if (focusSel) { const el = $(focusSel); if (el) el.focus(); }
+  }
+
+  /* ---------- the screen ---------- */
+  const opSub = () => `<b>${F.int(L.decided())} decisions alone</b> since 00:00 by five agents on one shared context · ${S.live.andon} calls to a person`;
+  function render(sheet) {
+    cancelAnimationFrame(raf);
+    sheet.innerHTML = `<div class="content">
+      <div class="title-row"><div><h1>Operation</h1><p class="sub num" id="opSub">${opSub()}</p></div></div>
+      <section aria-labelledby="flowH">
+        <div class="sec-head"><h2 id="flowH">How an event moves through the plant</h2><span class="meta">Every event takes the same five steps. Pick an example.</span></div>
+        <div class="picker" role="group" aria-label="Examples">${EX.map((e, k) => `<button type="button" data-ex="${k}" aria-pressed="${k === st.ex}"><span class="t1">${e.title}</span><span class="t2">${e.trigger} · ${D.agentById[e.agent].name}, level ${e.level}</span></button>`).join("")}</div>
+        <div class="op-main">
+          <div class="card map"><p class="swipe">Drag the map sideways to see the whole plant.</p><div class="map-frame">${plantSVG()}</div>
+            <div class="map-key">
+              <span><svg viewBox="0 0 28 12" aria-hidden="true"><line x1="2" y1="6" x2="22" y2="6" stroke="#5d5f60" stroke-width="1.5"/><circle cx="23" cy="6" r="3" fill="#5d5f60"/></svg>What the selected agent looks after</span>
+              <span><svg viewBox="0 0 28 12" aria-hidden="true"><line x1="2" y1="6" x2="20" y2="6" stroke="#1b6c80" stroke-width="3"/><path d="M19 1l8 5-8 5z" fill="#1b6c80"/></svg>The example's path, numbered by step</span>
+              <span><svg viewBox="0 0 28 12" aria-hidden="true"><rect x="0" y="3" width="28" height="6" fill="#e7eef0"/><rect x="8" y="1" width="12" height="10" rx="2" fill="#5d5f60"/></svg>Aisle where the autonomous carts run</span>
+              <span>Safety stops stay inside each machine, off the network</span>
+              <span class="people">Joana runs the robotic cells · Rafael, mechatronics · Diego, production supervisor · Lúcia, planning and sales · Marina, owner</span>
+            </div></div>
+          <div class="card flow">
+            <div><h2 id="exTitle"></h2><p class="who" id="exWho"></p></div>
+            <ol class="stepper" id="stepper">${STEP_NAMES.map((n, k) => `<li><button type="button" data-step="${k}"><span class="n">${k + 1}</span><span class="nm">${n}</span><span class="wh"></span><span class="tx"></span></button></li>`).join("")}</ol>
+            <div class="ctrl"><button class="btn" id="play" type="button">Pause</button><button class="btn" id="prev" type="button" aria-label="Previous step">Back</button><button class="btn" id="next" type="button" aria-label="Next step">Next</button><span class="pos num" id="pos"></span></div>
+          </div>
+        </div>
+      </section>
+      <div class="below">
+        <section class="card agent" id="agentCard" aria-label="Selected agent"></section>
+        <section class="card log" id="agentLog" aria-labelledby="logH">
+          <div class="log-head"><h2 id="logH">Agent log</h2><span class="log-state" id="logState"><i aria-hidden="true"></i><span></span></span></div>
+          <ul class="lgl" id="logList" aria-live="off"></ul>
+        </section>
+      </div>
+    </div>`;
+    seedLog(); paintLog(); buildPath(); paintAgent(); run();
+
+    sheet.onclick = e => {
+      const lg = e.target.closest("#logList .lg"); if (lg) { selectAgent(lg.dataset.agent); highlight(lg.dataset.who); $("#agentCard").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" }); return; }
+      const x = e.target.closest("[data-ex]"); if (x) { choose(+x.dataset.ex); return; }
+      const s = e.target.closest("#stepper [data-step]"); if (s) { go(+s.dataset.step); return; }
+      const m = e.target.closest(".mk"); if (m) { go(+m.dataset.mk); return; }
+      const a = e.target.closest(".ag"); if (a) { selectAgent(a.dataset.agent); return; }
+      const t = e.target.closest("[data-tab]"); if (t) { selectAgent(t.dataset.tab, `[data-tab="${t.dataset.tab}"]`); return; }
+      const w = e.target.closest("[data-show]"); if (w) { choose(+w.dataset.show); $(".map").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" }); return; }
+      if (e.target.closest("#play")) { st.playing = !st.playing; run(); return; }
+      if (e.target.closest("#prev")) { go(st.step - 1); return; }
+      if (e.target.closest("#next")) { go(st.step + 1); return; }
+    };
+    const hover = e => { const r = e.target.closest && e.target.closest("#logList .lg"); highlight(r ? r.dataset.who : null); };
+    sheet.onpointerover = e => { ptr = { x: e.clientX, y: e.clientY }; hover(e); };
+    sheet.onpointermove = e => { ptr = { x: e.clientX, y: e.clientY }; };
+    sheet.onpointerleave = () => { ptr = null; highlight(null); };
+    sheet.onfocusin = hover;
+    sheet.onfocusout = e => { if (!e.relatedTarget || !e.relatedTarget.closest("#logList")) highlight(null); };
+    sheet.onkeydown = e => {
+      const a = e.target.closest(".ag");
+      if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectAgent(a.dataset.agent, `.ag[data-agent="${a.dataset.agent}"]`); return; }
+      const x = e.target.closest("[data-ex]");
+      if (x && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const k = (+x.dataset.ex + (e.key === "ArrowRight" ? 1 : -1) + EX.length) % EX.length; choose(k, { focus: true }); }
+    };
+  }
+  function onLive(e) {
+    const s = $("#opSub"); if (s) s.innerHTML = opSub();
+    push([fromEngine(e)], true);
+    if (e.agent && e.agent === st.sel) {
+      const n = $("#agToday"); if (n) n.textContent = F.int(S.live.decided[st.sel]);
+      const f = $("#agFeed"); if (f && f.tagName === "UL") { feedPrepend(f, e, 3, { who: false }); } else paintAgent();
+    }
+  }
+  // Live's pause button lives in the shell's top bar: repaint the log's state when it is pressed
+  document.addEventListener("click", e => { if (e.target.closest("#livePause")) setTimeout(paintLogState); });
+  return { render, onLive, stop: () => cancelAnimationFrame(raf) };
+})();
+
+/* This page shows Operation only; Actions and Data stay in the panel variants. */
+const elsewhere = name => sheet => {
+  OP.stop();
+  sheet.innerHTML = `<div class="content"><div class="title-row"><div><h1>${name}</h1><p class="sub">${name} is shown in the panel variants: <a href="../v1/#${name.toLowerCase()}">v1</a>, <a href="../v2/#${name.toLowerCase()}">v2</a> or <a href="../v3/#${name.toLowerCase()}">v3</a>. <a href="#operation">Back to Operation</a>.</p></div></div></div>`;
+};
+if (!location.hash) history.replaceState(null, "", "#operation");
+Shell.start({
+  actions:   { title: "Actions",   render: elsewhere("Actions") },
+  data:      { title: "Data",      render: elsewhere("Data") },
+  operation: { title: "Operation", render: OP.render, onLive: OP.onLive },
+});
+</script>
+</body>
+</html>
