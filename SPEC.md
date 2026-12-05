@@ -14,9 +14,9 @@ Legenda: 🟢 fonte primária · 🟡 secundária confiável · 🔴 fraca ou a 
 - **Aposta econômica (D):** a IA de fronteira fica cada vez mais cara e a IA simples, cada vez mais barata.
 - **Como a empresa transforma o mercado (D):** em vez de prender as empresas a modelos prontos, com seus riscos de segurança e outros, ela implementa **modelos específicos para cada caso**, adaptados ao padrão de cada cliente e seguindo a ideia-chave.
 
-**Pesquisas em andamento (sessões paralelas, 05/12):**
-- Mercado e viabilidade → `research/ia-empresas-mercado.md`
-- IA nas empresas em 2035 → `research/ia-empresas-2035.md`
+**Pesquisas (sessões paralelas, 05/12):**
+- Mercado e viabilidade → [research/ia-empresas-mercado.md](research/ia-empresas-mercado.md) (pronto)
+- IA nas empresas em 2035 → [research/ia-empresas-2035.md](research/ia-empresas-2035.md) (pronto)
 
 ## 1. Problema
 _A definir._ Qual problema importa em 2035, para quem, e por que ele não existe (ou não é resolvível) hoje.
