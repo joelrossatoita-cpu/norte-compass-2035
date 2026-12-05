@@ -36,3 +36,4 @@ Um dos três critérios do case é "como você usou IA". Este arquivo guarda o p
 | 05/12 | Claude Code | registrar setor de entrada | indústria escolhida pelo usuário; IA trouxe as opções (indústria x varejo) e o sinal do caso McCarthy |
 | 05/12 | Claude Code | registrar persona | o dono da média indústria escolhido pelo usuário; IA trouxe as opções (dono x diretor de operações) |
 | 05/12 | Claude Code | registrar recorte dos contextos | modelos por área na base, com produto personalizado para cada cliente; IA trouxe as opções (área x tipo de indústria) |
+| 05/12 | Claude Code | registrar revisor externo | o revisor é o Harness, IA independente da própria empresa; IA apontou a questão de confiança e a transparência do relatório |

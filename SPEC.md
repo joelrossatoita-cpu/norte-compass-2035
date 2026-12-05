@@ -95,16 +95,20 @@ _Rascunho de 05/12 (H)._
 | 3. Montagem | Gera o produto da empresa: modelos específicos ajustados, o contexto compartilhado e os fluxos de trabalho | Máquina |
 | 4. Revisão | Pessoas da empresa confirmam o que importa: regras, limites, o que a IA pode decidir | Pouco auxílio humano |
 | 5. Operação | O produto roda; todos os funcionários trabalham sobre o mesmo contexto | Máquina + funcionários |
-| 6. Volta para a base | O que a fábrica aprende com cada empresa melhora a base única para as próximas, sem expor dados de um cliente para outro (ver abaixo) | Máquina + revisor externo |
+| 6. Volta para a base | O que a fábrica aprende com cada empresa melhora a base única para as próximas, sem expor dados de um cliente para outro (ver abaixo) | Máquina + Harness (revisor) |
 
 **Como a etapa 6 funciona (D, 05/12), nas palavras do usuário:**
 - **O aprendizado sempre volta para a base, mas sem os dados da empresa.**
 - **Melhoria dentro do cliente:** a fábrica instalada em cada empresa tem um sistema de melhoria embutido, que usa os dados da própria empresa. O produto melhora ali dentro, e os dados não saem.
 - **Relatório para a base:** volta para nós só um relatório final, sem os dados, com o feedback do que funcionou e do que não funcionou.
 - **Revisor externo:** esse feedback passa por outro revisor, externo, antes de entrar na base.
-- **Por que isso importa (H):** resolve o conflito entre "tudo in-house" e "a base melhora a cada cliente". A base aprende com padrões e resultados, não com dados. O revisor externo dá ao cliente uma garantia de que nada da empresa vazou.
+- **Por que isso importa (H):** resolve o conflito entre "tudo in-house" e "a base melhora a cada cliente". A base aprende com padrões e resultados, não com dados. O revisor (o Harness) dá ao cliente uma garantia de que nada da empresa vazou.
 - **Sinal de que o caminho existe (só sinal):** o aprendizado federado treina modelos em muitos aparelhos sem juntar os dados num lugar só. O Google usa a técnica desde 2017 🟢 [Google Research](https://research.google/blog/federated-learning-collaborative-machine-learning-without-centralized-training-data/).
-- **A definir:** quem é o revisor externo (uma auditoria independente, outra IA ou um órgão certificador) e o que exatamente vai no relatório.
+- **Quem é o revisor (D, 05/12), nas palavras do usuário:** "Uma IA independente de responsabilidade da nossa empresa. O nosso Harness."
+  - O revisor é uma IA separada dos modelos da fábrica, construída e mantida pela própria empresa: **o Harness**. Ele roda dentro do cliente, lê o relatório e só o libera para a base se não houver dados da empresa.
+  - "Externo" quer dizer fora da fábrica que gerou o relatório, não fora da empresa.
+  - **Ponto de atenção (H):** como o Harness é da própria empresa, o dono do cliente precisa confiar nele. Uma forma de dar essa garantia é o cliente poder ver tudo o que o Harness liberou (o relatório sai legível, sem dados).
+- **A definir:** o que exatamente vai no relatório.
 
 **Por que a etapa 6 importa (H):** ela transforma cada cliente novo em melhoria da fábrica. É o "ativo que acumula" que os dois relatórios apontaram como o que separa produto de consultoria ([mercado §5](research/ia-empresas-mercado.md), [2035 §5.3](research/ia-empresas-2035.md)).
 
@@ -154,7 +158,7 @@ _Rascunho de 05/12 (H). As opções abaixo precisam da decisão do usuário._
 - **Ponto de atenção (H):** a instalação fica mais cara e a empresa gasta mais antes de receber a parte do lucro, o que aumenta a necessidade de capital no início (ver "Caixa da empresa").
 
 **Por que tende a ter margem de software, e não de consultoria:**
-- A produção segue uma base única, e cada cliente custa pouco trabalho humano: só a revisão (etapa 4) e o revisor externo (etapa 6).
+- A produção segue uma base única, e cada cliente custa pouco trabalho humano: só a revisão (etapa 4); o revisor da etapa 6 é uma IA, o Harness.
 - Cada cliente melhora a base para os próximos, sem expor dados. Quanto mais clientes, melhor e mais barata a fábrica fica.
 - Contraste: a Glean, que vende produto, faz questão de separar a assinatura dos serviços 🟢 [Glean](https://glean.com/press/glean-surpasses-300m-arr-unrivaled-enterprise-context-fuels-ai-adoption); Mistral e Palantir ainda dependem de pessoas no cliente ([mercado §1](research/ia-empresas-mercado.md)).
 
@@ -174,7 +178,7 @@ _Rascunho de 05/12 (H)._
 | **A Palantir desce para a média empresa** | É a concorrente mais próxima da ideia | O modelo dela depende de bootcamp e engenheiros, o que não escala para milhares de médias empresas |
 | **"Pouco auxílio humano" não se confirma** | A empresa vira consultoria, com margem baixa | Medir o tempo humano por cliente e colocar uma meta de queda a cada geração da base |
 | **Contexto único é alvo único** | Rodar in-house protege dos de fora, mas concentra tudo num lugar só dentro da empresa | Permissões por pessoa e por área, e registro de quem viu o quê |
-| **O revisor externo falha ou vaza** | É o ponto de confiança de todo o modelo | Revisor independente e auditável; o relatório nunca leva dados |
+| **O Harness falha ou vaza** | É o ponto de confiança de todo o modelo, e é da própria empresa | Harness separado dos modelos da fábrica; o relatório nunca leva dados e o cliente vê tudo o que foi liberado |
 | **Regulação:** a empresa pode ser tratada como "fornecedora" de IA (AI Act, PL 2338) | Obrigações de documentação e avaliação de risco ([2035 §3.3](research/ia-empresas-2035.md)) | A base única facilita: documenta uma vez e vale para todos os clientes |
 | **Hardware e manutenção** em empresas sem equipe de TI | Se o equipamento parar, a empresa para | Manutenção incluída enquanto a empresa recebe a parte do lucro (incentivo para manter tudo rodando) _(H)_ |
 
@@ -211,7 +215,8 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [x] Onde os modelos rodam: **tudo in-house, dentro da empresa cliente** (§4)
 - [x] Modelos de fronteira: **não usar**; só modelos que façam o trabalho inteiro com baixo custo (§4)
 - [x] Etapa 6: melhoria embutida em cada cliente com os próprios dados; para a base volta só um relatório sem dados, com feedback validado por um revisor externo (§5)
-- [ ] Quem é o revisor externo e o que vai no relatório
+- [x] Revisor externo: **o Harness**, IA independente de responsabilidade da empresa (§5)
+- [ ] O que vai no relatório que volta para a base
 - [ ] Revisar os rascunhos das seções 1, 2, 6 e 7 (05/12)
 - [x] Cobrança: **instalação pelo tamanho da operação + ~20% do lucro adicional gerado**, sem aluguel nem assinatura (§6)
 - [x] Quem mede o resultado: **a própria empresa, entregue ao cliente em relatório** (§6)
