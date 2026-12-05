@@ -62,7 +62,16 @@ _A definir._ A mudança que destrava a empresa. Os sinais de 2026 entram só com
 | 3. Montagem | Gera o produto da empresa: modelos específicos ajustados, o contexto compartilhado e os fluxos de trabalho | Máquina |
 | 4. Revisão | Pessoas da empresa confirmam o que importa: regras, limites, o que a IA pode decidir | Pouco auxílio humano |
 | 5. Operação | O produto roda; todos os funcionários trabalham sobre o mesmo contexto | Máquina + funcionários |
-| 6. Volta para a base | O que a fábrica aprende com cada empresa melhora a base única para as próximas, sem expor dados de um cliente para outro | Máquina |
+| 6. Volta para a base | O que a fábrica aprende com cada empresa melhora a base única para as próximas, sem expor dados de um cliente para outro (ver abaixo) | Máquina + revisor externo |
+
+**Como a etapa 6 funciona (D, 05/12), nas palavras do usuário:**
+- **O aprendizado sempre volta para a base, mas sem os dados da empresa.**
+- **Melhoria dentro do cliente:** a fábrica instalada em cada empresa tem um sistema de melhoria embutido, que usa os dados da própria empresa. O produto melhora ali dentro, e os dados não saem.
+- **Relatório para a base:** volta para nós só um relatório final, sem os dados, com o feedback do que funcionou e do que não funcionou.
+- **Revisor externo:** esse feedback passa por outro revisor, externo, antes de entrar na base.
+- **Por que isso importa (H):** resolve o conflito entre "tudo in-house" e "a base melhora a cada cliente". A base aprende com padrões e resultados, não com dados. O revisor externo dá ao cliente uma garantia de que nada da empresa vazou.
+- **Sinal de que o caminho existe (só sinal):** o aprendizado federado treina modelos em muitos aparelhos sem juntar os dados num lugar só. O Google usa a técnica desde 2017 🟢 [Google Research](https://research.google/blog/federated-learning-collaborative-machine-learning-without-centralized-training-data/).
+- **A definir:** quem é o revisor externo (uma auditoria independente, outra IA ou um órgão certificador) e o que exatamente vai no relatório.
 
 **Por que a etapa 6 importa (H):** ela transforma cada cliente novo em melhoria da fábrica. É o "ativo que acumula" que os dois relatórios apontaram como o que separa produto de consultoria ([mercado §5](research/ia-empresas-mercado.md), [2035 §5.3](research/ia-empresas-2035.md)).
 
@@ -105,5 +114,6 @@ Registro contínuo em [docs/registro-ia.md](docs/registro-ia.md).
 - [ ] Recorte dos contextos: por área, por setor ou os dois
 - [x] Onde os modelos rodam: **tudo in-house, dentro da empresa cliente** (§4)
 - [x] Modelos de fronteira: **não usar**; só modelos que façam o trabalho inteiro com baixo custo (§4)
-- [ ] Como a etapa 6 (volta para a base) funciona se os dados nunca saem do cliente
+- [x] Etapa 6: melhoria embutida em cada cliente com os próprios dados; para a base volta só um relatório sem dados, com feedback validado por um revisor externo (§5)
+- [ ] Quem é o revisor externo e o que vai no relatório
 - [ ] Formato, idioma e tom da entrega
