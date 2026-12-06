@@ -76,6 +76,7 @@ _Rascunho de 05/12 (H)._
 - **Tudo dentro da empresa (D, 05/12):** todos os modelos rodam **in-house**, dentro da empresa cliente. Nas palavras do usuário:
   - Dados são um tema sensível e vão ficar ainda mais. O que é da empresa deve ficar com ela.
   - Esse é um dos pontos contra usar modelos de fronteira.
+- **Engenheiros com menos horas a cada instalação (D, 05/12, respostas aprovadas no Codex).** Substitui "pouco auxílio humano" e "sem engenheiros no local". A empresa ainda tem engenheiros, mas o software reaproveita modelos da biblioteca entre fábricas, e a equipe só trata o equipamento ou as regras que o software ainda não viu. Resposta à objeção "uma consultoria já faz isso": o problema é o segundo cliente; se outra equipe refaz quase tudo, o custo acompanha as horas de engenharia. **Métrica do negócio:** horas de engenharia por instalação, caindo de cliente em cliente. Na página, a "base única" aparece como "shared model library".
 - **Implementação completa (D, 05/12), nas palavras do usuário:** "A nossa empresa fará tudo o que for necessário. [...] O diferencial da nossa empresa é justamente a implementação completa."
   - A empresa entrega do equipamento onde os modelos rodam até os modelos em operação. O cliente não compra nem configura nada.
 - **Sem modelos de fronteira (D, 05/12):** a empresa não usa modelos de fronteira. Usa modelos que façam o trabalho **inteiro e com baixo custo**.
@@ -119,7 +120,7 @@ _Rascunho de 05/12 (H)._
 - A NVIDIA propõe um método para converter agentes de modelos grandes para modelos pequenos 🟢 [arXiv](https://arxiv.org/abs/2506.02153).
 - A Mistral criou o Forge para empresas montarem modelos próprios a partir do seu conhecimento 🟢 [Mistral](https://mistral.ai/news/forge).
 - Nos bootcamps da Palantir, o cliente vai "do zero ao caso de uso" em 1 a 5 dias, ao lado de engenheiros da Palantir 🟢 [folheto da Palantir](research/fontes/palantir-aip-bootcamp.pdf). No Sovereignty Bootcamp de 21/10/2026, a construtora McCarthy mostrou um modelo aberto de 4 bilhões de parâmetros, ajustado com os próprios dados, que superou modelos maiores na sua tarefa a um custo bem menor 🟡 [CryptoBriefing](https://cryptobriefing.com/palantir-nvidia-4b-model-outperforms-larger/). Detalhes em [research/palantir-bootcamp.md](research/palantir-bootcamp.md). _(Corrigido em 05/12: a versão anterior falava em "48 h", número que nenhuma fonte confirma.)_
-- O que falta em 2026 é fazer isso **sem** equipe de engenheiros em cada cliente. Essa é a parte de 2035.
+- O que falta em 2026 é repetir isso no cliente seguinte com muito menos horas de engenharia. Essa é a parte de 2035. _(Atualizado em 05/12: antes dizia "sem equipe de engenheiros"; ver §4.)_
 
 ## 6. Modelo de negócio
 _Em aberto (05/12). Nas palavras do usuário: "Vamos retirar o modelo de cobrança do spec atual. Ainda irei repensar como fazer." A versão anterior, com as fontes e os pontos de atenção, está em [research/arquivo/modelo-de-cobranca-v1.md](research/arquivo/modelo-de-cobranca-v1.md)._

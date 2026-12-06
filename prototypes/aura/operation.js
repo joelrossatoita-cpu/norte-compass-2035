@@ -7,31 +7,75 @@
     shipping: { name: "Shipping", detail: "Finished harnesses leave for Vento EV and Aurora Motors.", agents: ["delivery","production"], bounds: [730,218,174,252] },
     office: { name: "Planning & purchasing", detail: "The office keeps the order book, supplier terms and production plan in the shared context.", agents: ["production","supply","delivery"], bounds: [22,482,882,136] }
   };
-  const work = {
-    crimp: [["production","Sequence the presses","Read terminals and due dates, group matching orders and send the sequence to the presses."],["maintenance","Schedule the tool change","Read C-4’s force sensor, the spare inventory and the free lunch window. Send Rafael the job before the applicator wears out."]],
-    cells: [["production","Release the next batch","Read the due dates and available cells. Assign the next harness batch while protecting the shipping date."],["maintenance","Keep robots available","Read machine wear and the cell plan. Book a free window for a gripper or grease check."],["quality","Trace the part","Read the harness ID and its originating cell when an inspection flags rework."]],
-    inspect: [["quality","Inspect the harness","Read the station camera and high-voltage test against the harness record."],["quality","Route and recheck","Send a repairable harness to Joana’s rework bench. Record the new camera result before release."]],
-    warehouse: [["supply","Check coverage","Read stock on hand, tomorrow’s terminal demand and the supplier lead time."],["supply","Place or propose an order","Order within the R$ 20,000 limit. Send higher amounts to Marina and update the stock forecast after approval."]],
-    shipping: [["delivery","Check the promise","Read the carmaker’s order, finished stock and free production hours."],["production","Check available capacity","Supply the cell schedule used to calculate how many harnesses can ship on each day."],["delivery","Release the dates","Propose the feasible split. Marina decides before Delivery releases the dates to planning and sales."]],
-    office: [["production","Publish the sequence","Read Lúcia’s order book and post the revised sequence for crimping and assembly."],["supply","Check supplier terms","Compare December demand with current stock, price and delivery terms."],["delivery","Update the order book","Keep the agreed dates with the carmaker’s order so planning sees the same commitment."]]
+  // Each lane pairs an operating signal with the function it triggers and the resulting handoff.
+  const workflows = {
+    cells: [
+      ["Batch ready", "production", "Release the next batch", "Cell assignment", "Order due dates, terminal types and available cells.", "Choose a batch that fits the cell schedule and protects the promised shipping date."],
+      ["Wear detected", "maintenance", "Schedule a service window", "Maintenance job", "Machine condition, spare availability and planned gaps between batches.", "Find an available slot for a gripper swap or grease check and notify Rafael."],
+      ["Inspection flags rework", "quality", "Trace the harness", "Operator notified", "Harness ID, inspection result and originating cell.", "Trace the part to the cell that assembled it so Joana can review the rework decision."]
+    ],
+    crimp: [
+      ["Production plan ready", "production", "Sequence the press", "Batch sequence", "Order deadlines, terminal types and the installed applicator.", "Group orders that use the same applicator while keeping each order on time."],
+      ["Applicator wear rises", "maintenance", "Plan the tool change", "Service window", "Force sensor reading, spare applicators and the press schedule.", "Find a free window and send the tool-change job to Rafael."]
+    ],
+    inspect: [
+      ["Harness at inspection", "quality", "Check the harness", "Inspection result", "Harness record, camera reading and high-voltage test.", "Compare the observations with the harness record and flag a defect when the part requires rework."],
+      ["Repairable defect", "quality", "Route and recheck", "Rework record", "Defect, harness ID and originating assembly cell.", "Route the harness to the rework bench. Record the new inspection result before release."]
+    ],
+    bench: [
+      ["Harness on bench", "quality", "Check electrical integrity", "HV test result", "High-voltage test reading and harness ID.", "Attach the electrical test result to this harness so the inspection station can use it."],
+      ["Test result recorded", "quality", "Hand off to inspection", "Traceable test record", "The recorded result and the matching harness record.", "Make the bench result available alongside the camera reading for the release or rework decision."]
+    ],
+    camera: [
+      ["Harness in view", "quality", "Inspect the harness image", "Visual inspection result", "Station image, harness ID and the associated electrical test.", "Check the terminal and sleeve placement against the harness record."],
+      ["Placement defect", "quality", "Route to rework", "Rework instruction", "Flagged image, originating cell and harness trace record.", "Send the repairable harness to the rework bench and notify the operator. Check it again before release."]
+    ],
+    warehouse: [
+      ["Stock forecast updated", "supply", "Check coverage", "Reorder requirement", "Stock on hand, planned terminal demand and supplier lead time.", "Compare the remaining coverage with the time needed to replenish the part."],
+      ["Replenishment needed", "supply", "Place or propose an order", "Order or approval request", "Required quantity, supplier price and purchasing limit.", "Place orders within the R$ 20,000 limit. Send larger commitments to Marina for approval."]
+    ],
+    shipping: [
+      ["Customer requests a change", "delivery", "Check the promise", "Capacity request", "Order quantity, requested date and finished stock.", "Identify how many additional harnesses must be produced to meet the requested date."],
+      ["Capacity requested", "production", "Check available capacity", "Feasible quantities", "Free cell hours and the existing production schedule.", "Calculate how many harnesses the cells can finish on each proposed date."],
+      ["Feasible dates ready", "delivery", "Propose shipping dates", "Customer commitment", "Available quantities, requested delivery date and Marina's decision.", "Submit the feasible split to Marina. Release the new dates to planning and sales once she approves."]
+    ],
+    office: [
+      ["Order book updated", "production", "Publish the sequence", "Revised production plan", "Order book, due dates and the cell schedule.", "Post the revised sequence for the crimping robots and assembly cells."],
+      ["Material demand changes", "supply", "Check supplier terms", "Purchase proposal", "Projected demand, current stock, price and lead time.", "Calculate the required purchase and route it according to the spending limit."],
+      ["Delivery dates approved", "delivery", "Update the order book", "Confirmed dates", "Approved dates and the customer's order.", "Record the agreed dates so planning and sales use the same commitment."]
+    ]
   };
   const departments = Object.entries(areas);
-  function addMachines(parent, prefix, label, count, steps) {
+  function addMachines(parent, prefix, label, count, workflow = parent) {
     for (let number = 1; number <= count; number++) {
-      const id = prefix + number;
       const name = label + number;
-      areas[id] = {parent, name, detail: areas[parent].name + " · Condutta plant", agents: areas[parent].agents};
-      work[id] = steps || work[parent];
+      areas[prefix + number] = {parent, name, detail: areas[parent].name + " &middot; Condutta plant", agents: areas[parent].agents, workflow};
     }
   }
-  addMachines("crimp", "c-", "Crimping robot C-", 4, [
-    work.crimp[0], ["maintenance","Watch applicator wear","Read the force sensor and check the next free window for a tool change."]
-  ]);
+  addMachines("crimp", "c-", "Crimping robot C-", 4);
   addMachines("cells", "cell-", "Assembly cell ", 41);
-  addMachines("inspect", "bench-", "HV test bench ", 6, [
-    ["quality","Check electrical integrity","Read the high-voltage test result against the harness record before releasing it for inspection."]
-  ]);
-  addMachines("inspect", "camera-", "Camera station ", 9);
+  addMachines("inspect", "bench-", "HV test bench ", 6, "bench");
+  addMachines("inspect", "camera-", "Camera station ", 9, "camera");
+
+  let activeWorkflow = {id:null, index:0};
+  function stepDetails(id, index) {
+    const [,agent,title,output,reads,decision] = workflows[areas[id].workflow || id][index];
+    const name = D.agentById[agent].name;
+    return `<header><span>${name} agent</span><h3>${title}</h3></header>
+      ${fields([["Reads",reads],["Decision",decision],["Output",output]])}
+      <a href="${agentLink(agent,id)}">Open ${name} agent log &rarr;</a>`;
+  }
+  function workflowPanel(id) {
+    if (activeWorkflow.id !== id) activeWorkflow = {id, index:0};
+    const lanes = workflows[areas[id].workflow || id].map(([signal,agent,title,output],i) =>
+      `<div class="wf-lane"><span class="wf-signal">${signal}</span><i aria-hidden="true"></i>
+      <button type="button" class="wf-node" data-step="${i}" aria-controls="wf-detail" aria-pressed="${i===activeWorkflow.index}">
+      <small>${D.agentById[agent].name} agent</small><strong>${title}</strong></button>
+      <i aria-hidden="true"></i><span class="wf-output">${output}</span></div>`).join("");
+    return `<section class="nw-panel wf-panel"><h2>Workflow</h2><div class="wf-layout"><div class="wf-canvas">
+      <div class="wf-key" aria-hidden="true"><span>Trigger</span><span>Agent function</span><span>Output</span></div>${lanes}</div>
+      <aside id="wf-detail" class="wf-detail" aria-live="polite">${stepDetails(id,activeWorkflow.index)}</aside></div></section>`;
+  }
   function equipmentList(parent) {
     const items = Object.entries(areas).filter(([,area]) => area.parent === parent);
     if (!items.length) return "";
@@ -105,6 +149,13 @@
   }
   function controls(sheet) {
     sheet.onclick=e=>{
+      const step = e.target.closest("[data-step]");
+      if (step) {
+        activeWorkflow.index = Number(step.dataset.step);
+        sheet.querySelectorAll("[data-step]").forEach(node => node.setAttribute("aria-pressed",String(node===step)));
+        sheet.querySelector("#wf-detail").innerHTML = stepDetails(activeWorkflow.id,activeWorkflow.index);
+        return;
+      }
       const ans=e.target.closest("[data-local-answer]"),rev=e.target.closest("[data-local-undo]");
       if (!ans && !rev) return;
       const id=ans ? ans.dataset.id : rev.dataset.localUndo;
@@ -158,7 +209,7 @@
     camera = null;
     const id=route()[1],area=areas[id];
     if(area) {
-      sheet.innerHTML='<div class="au-operation nw">'+head(area.name,area.detail,area.parent ? '<a class="nw-back" href="'+mapLink(area.parent)+'">← '+areas[area.parent].name+'</a>' : backMap)+'<div class="nw-columns"><div><section class="nw-panel"><h2>Workflow</h2><ol class="nw-steps">'+work[id].map(([agent,title,text])=>'<li><a href="'+agentLink(agent,id)+'">'+D.agentById[agent].name+' agent ↗</a><h3>'+title+'</h3><p>'+text+'</p></li>').join("")+'</ol></section>'+choices(id)+equipmentList(id)+'</div><section class="nw-panel"><h2>Area activity</h2><div data-feed>'+activity(null,id)+'</div></section></div></div>';
+      sheet.innerHTML='<div class="au-operation nw">'+head(area.name,area.detail,area.parent ? '<a class="nw-back" href="'+mapLink(area.parent)+'">← '+areas[area.parent].name+'</a>' : backMap)+workflowPanel(id)+'<div class="nw-columns"><div>'+choices(id)+equipmentList(id)+'</div><section class="nw-panel"><h2>Area activity</h2><div data-feed>'+activity(null,id)+'</div></section></div></div>';
     } else {
       sheet.innerHTML='<div class="au-operation nw">'+head("Plant network","Condutta Comp. · Camaçari, Bahia")+floorOverview()+'<section class="nw-panel"><h2>Plant activity</h2><div data-feed>'+activity()+'</div></section></div>';
     }

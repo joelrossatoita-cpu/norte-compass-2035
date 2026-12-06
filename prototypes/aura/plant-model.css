@@ -11,6 +11,7 @@
 .pm-scene .pm-shadow { opacity:.15; stroke:none; pointer-events:none; }
 .pm-scene .pm-zone-pad { stroke:#c7d2d6; stroke-width:1; }
 .pm-scene a { cursor:pointer; }
+.pm-scene .pm-equipment { pointer-events:bounding-box; }
 .pm-scene .pm-equipment:hover polygon:not(.pm-shadow), .pm-scene .pm-equipment:focus-visible polygon:not(.pm-shadow) { stroke:#345f80; stroke-width:.95; }
 .pm-scene .pm-zone:hover .pm-zone-pad, .pm-scene .pm-zone:focus-visible .pm-zone-pad { fill:#dce7ec; stroke:#7897aa; }
 .pm-scene .pm-plaque rect { fill:#fcfdfd; stroke:#c7d1d4; stroke-width:.65; }

@@ -103,7 +103,7 @@
       const pick = event.target.closest("[data-plant-target], [data-plant-focus]");
       if (!pick) return;
       const id = pick.dataset.plantTarget || pick.dataset.plantFocus;
-      if (id === selected && pick.matches("a.pm-label-link, a.pm-zone")) return;
+      if (id === selected && scene.contains(pick) && pick.matches("a[href]")) return;
       event.preventDefault();
       focus(id);
     });
