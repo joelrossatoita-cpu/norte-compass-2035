@@ -4,8 +4,26 @@
     {
       "name": "prototypes",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5178", "--directory", "C:/Users/joelr/OneDrive/Desktop/norte-compass-2035/prototypes"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5178",
+        "--directory",
+        "C:/Users/joelr/OneDrive/Desktop/norte-compass-2035/prototypes"
+      ],
       "port": 5178
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5179",
+        "--directory",
+        "C:/Users/joelr/OneDrive/Desktop/norte-compass-2035/prototypes/aura"
+      ],
+      "port": 5179
     }
   ]
 }
