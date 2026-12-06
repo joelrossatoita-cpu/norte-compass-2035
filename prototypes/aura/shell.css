@@ -119,7 +119,7 @@ body[data-screen=story] .aura-story-tools .linkish { color: var(--muted); font-s
 .aura-enter:hover { background: #3c4043; border-color: #3c4043; }
 .aura-enter svg { width: 15px; height: 15px; flex: none; }
 body[data-screen=story] .aura-opening .aura-story-tools .aura-enter { display: none; }
-body[data-screen=story] .story-sheet { margin: 0; border: 0; }
+body[data-screen=story] .story-sheet { margin: 0; border: 0; grid-template-columns: minmax(0,1fr); }
 body[data-screen=story] .tabbar {
   padding: 0 max(26px, calc((100vw - 1400px) / 2));
   background: #f9fafa;
@@ -311,4 +311,132 @@ body[data-screen=data] .dr-head h2 { font-family: var(--display); }
   .aura-provenance { gap: 5px 8px; }
   .aura-provenance dd { font-size: 12px; }
   body[data-screen=actions] .detail .acts .btn { max-width: 100%; white-space: normal; }
+}
+
+/* Scroll-driven story and its persistent cutaway of Condutta. */
+body[data-screen=story] #slide { container: trajectory-reader / size; }
+body[data-screen=story] .slide.trajectory {
+  max-width: 1580px;
+  padding: clamp(22px, 3.4vw, 54px);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+.trajectory .aura-story-hero {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  border-bottom: 0;
+  padding: 0;
+}
+body[data-screen=story] .trajectory .aura-story-hero h1 {
+  font-size: clamp(42px, 5.2vw, 82px);
+  line-height: .99;
+  max-width: 13ch;
+}
+.trajectory .aura-story-intro { margin-top: clamp(14px, 2vw, 28px); }
+.trajectory .aura-story-intro p { max-width: 41ch; }
+.trajectory-plant {
+  --stacked: 0;
+  position: sticky;
+  top: clamp(12px, 3.4vw, 54px);
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  z-index: 1;
+  min-width: 0;
+  margin: 0;
+  background: var(--surface);
+}
+.trajectory-location {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--text);
+}
+.trajectory-location strong {
+  font: 600 clamp(16px, 1.45vw, 22px)/1.15 var(--display);
+  letter-spacing: -.035em;
+}
+.trajectory-location span, .trajectory-count { font: 11px/1.4 var(--mono); color: var(--muted); }
+.trajectory-model { overflow: hidden; background: #f5f7f7; }
+.trajectory-model svg { display: block; width: 100%; height: auto; max-height: 65cqh; }
+.trajectory-scale { height: 2px; background: var(--border); }
+.trajectory-scale i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #446878;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.trajectory-plant figcaption {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: baseline;
+  gap: clamp(10px, 2.2vw, 33px);
+  padding: 15px 0 10px;
+}
+.trajectory-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trajectory-captions { display: grid; }
+.trajectory-caption { grid-area: 1 / 1; visibility: hidden; }
+.trajectory-caption.active { visibility: visible; }
+.aura-story-tools .workspace-short-label { display: none; }
+.trajectory-stop {
+  font: 600 clamp(17px, 1.6vw, 24px)/1.2 var(--display);
+  letter-spacing: -.025em;
+}
+.trajectory-note { max-width: 58ch; margin-top: 4px; color: var(--muted); font: 14px/1.45 var(--font); }
+.trajectory-plant .aura-enter { margin-top: 8px; }
+.trajectory-chapters { grid-column: 1; grid-row: 2; min-width: 0; }
+.trajectory-chapters article {
+  padding-top: clamp(18px, 2.3vw, 32px);
+  border-top: 1px solid var(--border);
+}
+.trajectory-chapters article + article { margin-top: clamp(38px, 6vw, 100px); }
+.trajectory-chapters article:last-child { min-height: 103cqh; }
+body[data-screen=story] .trajectory-chapters h2 { font-size: clamp(30px, 3.3vw, 52px); line-height: 1.07; }
+.trajectory-chapters .prose { margin-top: 19px; }
+.trajectory-chapters .support:not(:empty) { margin-top: 28px; }
+body[data-screen=story] .tab[aria-current=location] { color: var(--text); font-weight: 600; border-bottom-color: currentColor; }
+
+@media (max-width: 850px) and (min-height: 521px) and (orientation: portrait), (max-width: 760px) and (min-height: 521px), (max-width: 559px) {
+  .aura-story-tools .workspace-full-label { display: none; }
+  .aura-story-tools .workspace-short-label { display: inline; }
+  body[data-screen=story] .slide.trajectory { display: block; padding: 20px 16px 30px; }
+  body[data-screen=story] .trajectory .aura-story-hero h1 { font-size: clamp(39px, 9vw, 58px); }
+  .trajectory .aura-story-intro { margin-top: 12px; }
+  .trajectory .aura-story-intro p { font-size: 16px; line-height: 1.42; }
+  .trajectory-plant { --stacked: 1; top: 0; margin: 17px -16px 0; padding: 0 16px; border-bottom: 1px solid var(--border); }
+  .trajectory-location { padding: 5px 0; border-top-color: var(--border); }
+  .trajectory-location strong { font-size: 15px; }
+  .trajectory-model svg { max-height: 25cqh; }
+  .trajectory-plant figcaption { align-items: baseline; gap: 10px; min-height: 65px; padding: 7px 0; }
+  .trajectory-stop { font-size: 15px; }
+  .trajectory-note { font-size: 12px; line-height: 1.3; margin-top: 1px; }
+  .trajectory-plant .aura-enter { display: none; }
+  .trajectory-chapters article:first-child { border-top: 0; }
+}
+
+@media (max-height: 520px) and (min-width: 560px) {
+  body[data-screen=story] .slide.trajectory { padding: 14px 18px 28px; column-gap: 22px; }
+  .trajectory-plant { top: 10px; }
+  .trajectory-model svg { max-height: 52cqh; }
+  .trajectory-location { padding: 4px 0; }
+  .trajectory-plant figcaption { gap: 8px; padding: 6px 0; }
+  .trajectory-stop { font-size: 15px; }
+  .trajectory-note { font-size: 12px; }
+  .trajectory-plant .aura-enter { display: none; }
+}
+@media (max-height: 650px) and (max-width: 559px) {
+  body[data-screen=story] .trajectory .aura-story-hero h1 { max-width: none; font-size: clamp(32px, 8.4vw, 42px); }
+  .trajectory-model svg { max-height: 27cqh; }
+  .trajectory-plant figcaption { gap: 7px; }
+}
+@media (max-width: 440px) {
+  body[data-screen=story] .story-bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  body[data-screen=story] .aura-story-tools { display: contents; }
+  body[data-screen=story] .aura-story-tools .linkish { justify-self: start; grid-column: 1; grid-row: 2; }
+  body[data-screen=story] .aura-story-tools .aura-enter { grid-column: 2; grid-row: 1 / span 2; }
 }

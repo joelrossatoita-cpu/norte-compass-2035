@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A software factory for 2035</title>
+<title>Ceres, AI controlling an entire factory.</title>
 <link rel="stylesheet" href="fonts.css">
 <!-- Independent design prototype based on the integrated case. -->
 <style>
@@ -618,15 +618,15 @@ svg text{font-family:var(--font)}
 
 }
 </style>
-<link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="operation.css"><link rel="stylesheet" href="plant-model.css"><link rel="stylesheet" href="plant-motion.css"></head>
+<link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="operation.css"><link rel="stylesheet" href="plant-model.css"><link rel="stylesheet" href="plant-motion.css"><link rel="stylesheet" href="opening.css"></head>
 <body>
 <div class="story" id="story">
   <div class="story-bar">
-    <div class="brand">A software factory for 2035</div>
+    <div class="brand">Ceres</div>
     <button class="linkish" data-open-ai>How we built this with AI</button>
   </div>
   <div class="story-sheet">
-    <div class="tabbar"><div class="tabs" role="tablist" id="storyTabs"></div></div>
+    <div class="tabbar"><div class="tabs" role="navigation" aria-label="Story chapters" id="storyTabs"></div></div>
     <div id="slide"></div>
     <div class="story-foot">
       <button class="btn" id="prev">Back</button>
@@ -635,7 +635,27 @@ svg text{font-family:var(--font)}
   </div>
 </div>
 
+<template id="story-cover-template">
+  <section class="story-cover" aria-labelledby="story-cover-title">
+    <div class="cover-layout">
+      <div class="cover-copy">
+        <p class="cover-publication">Norte Compass <span>/</span> Case study</p>
+        <h1 id="story-cover-title" tabindex="-1"><em>Ceres</em>, AI controlling an entire factory.</h1>
+        <p class="cover-intro">By 2035, we expect small AI models to coordinate production, maintenance and delivery on a factory's own computers. Ceres adapts models from a shared library to each plant, bringing that capability within reach of mid-size manufacturers.</p>
+        <div class="cover-actions">
+          <button type="button" class="cover-read">Read the story <span aria-hidden="true">↓</span></button>
+          <a href="#network">Open the workspace <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="cover-plate">
+        <img src="assets/trajectory-cover.webp" width="1500" height="718" alt="Nine workshop models connected by one continuous line, from the first test bench to dispatch.">
+      </figure>
+    </div>
+  </section>
+</template>
 
+
+<script src="trajectory-copy.js"></script>
 <script>
 /* Condutta Comp. — sample data for the panel variants (prototypes/paineis).
    An ordinary Tuesday: no failure, no crisis. Copied from shared/data.js and changed here.
@@ -818,12 +838,13 @@ D.feedTotal = D.feed.reduce((s, e) => s + e.gain, 0);
 
 /* ---------- How we built this with AI ---------- */
 D.builtWithAI = {
-  lead: "One person, two days, Claude Code as the working partner. The decisions were human; the research, drafting and prototypes were done with AI and checked against sources.",
+  lead: "I used Orkas to connect Claude Code and Codex. I assigned research, implementation and review to different agents and made the product decisions myself.",
   rows: [
-    ["Reading the case and filtering ideas", "Claude Code", "A “why 2035” test that discarded several ideas before this one."],
-    ["Research with sources", "Claude Code + web search", "Every figure tagged primary, secondary or weak."],
-    ["A written spec, decision by decision", "Claude Code", "Two specs with each decision in the founder's own words."],
-    ["Visual prototypes", "Claude Code, design skill", "Several ways to show the network, compared before choosing."],
+    ["Market and 2035 research", "Parallel Claude Code sessions", "Comparing the two reports led me to track engineering hours per installation."],
+    ["Case knowledge", "Retrieval-augmented generation (RAG)", "Agents could retrieve case material relevant to the question they were working on."],
+    ["Checking a claim", "Claude Code reading agents", "I corrected the spec after agents checked the Palantir brochure and press coverage."],
+    ["Building the opening", "Codex agents", "Two agents built the model and scroll interaction in parallel. A reviewer checked the result on desktop and mobile."],
+    ["Local model evaluation", "Ollama and Promptfoo", "I ran models locally and evaluated their responses."],
   ],
 };
 
@@ -1632,7 +1653,7 @@ D.storyA = [
 
   { key: "enter", tab: "Enter", title: "Enter Condutta's network",
     body: [
-      "This is the installation we built for Condutta. Its five agents support production, quality, maintenance, purchasing and delivery at the Camaçari plant. The workspace opens on Tuesday, 6 November 2035, at 08:00.",
+      "This is the installation we built for Condutta. Its agents support production, quality, maintenance, purchasing and delivery at the Camaçari plant. The workspace opens on Tuesday, 6 November 2035, at 08:00.",
       "Times and counts inside are illustrative. They follow the metrics in the spec and add up across the page.",
     ] },
 ];
@@ -1648,7 +1669,17 @@ const harnessSVG = `<svg class="harness" viewBox="0 0 520 120" aria-hidden="true
   <rect x="232" y="20" width="18" height="20" rx="3" fill="#1b6c80"/><rect x="244" y="86" width="18" height="20" rx="3" fill="#1b6c80"/>
 </svg>`;
 /* The story A tells: D.storyA (linear, the vision first and Condutta last). D.story is kept for B and C. */
-const STORY = D.storyA;
+const STORY = [
+  ...trajectoryIntro,
+  ...D.storyA.filter(s => ["why2035", "factory", "learn", "client"].includes(s.key)),
+  {key: "process", tab: "The process",
+    signalsNote: "Documentation for the tools I used",
+    signals: [
+      {fact: "Running models locally", src: "Ollama documentation", url: "https://docs.ollama.com/"},
+      {fact: "Evaluating model responses", src: "Promptfoo documentation", url: "https://www.promptfoo.dev/docs/providers/ollama/"}
+    ]},
+  D.storyA.at(-1)
+].map((s, i) => ({...s, title: trajectoryTitles[i], body: trajectoryCopy[s.key] || s.body}));
 const link = (src, url) => url ? `<a href="${url}" target="_blank" rel="noopener">${src}</a>` : src;
 const arrowDown = `<div class="arrow-down" aria-hidden="true"><svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v17M3 13l6 6 6-6"/></svg></div>`;
 const DIAGRAMS = {
@@ -1686,9 +1717,7 @@ const DIAGRAMS = {
   </div>`,
 };
 const signalsList = (list, note = "Signals already visible in 2026") => `<p class="side-note">${note}</p><ul class="signals">${list.map(x => `<li><span class="fact">${x.fact}</span><span class="src">${link(x.src, x.url)}</span></li>`).join("")}</ul>`;
-function renderStory() {
-  $("#storyTabs").innerHTML = STORY.map((s, i) => `<button class="tab" role="tab" aria-selected="${i === state.slide}" data-i="${i}">${s.tab}</button>`).join("");
-  const s = STORY[state.slide];
+function chapterSupport(s) {
   let right = "";
   if (s.path) right += `<p class="side-note">${s.pathNote}</p><ol class="path">${s.path.map(p => `<li><b>${p.idea}</b><span>${p.why}</span><i>Kept: ${p.kept}</i></li>`).join("")}</ol>`;
   if (s.diagram) right += DIAGRAMS[s.diagram]();
@@ -1703,17 +1732,13 @@ function renderStory() {
     <button class="door" data-go="data"><strong>Data</strong><span>See the additional profit and how each gain is calculated.</span></button>
     <button class="door" data-go="operation"><strong>Operation</strong><span>Follow the agents across the factory map and see what each one does as the shift unfolds.</span></button>
   </div>`;
-  const H = state.slide === 0 ? "h1" : "h2";
-  $("#slide").innerHTML = `<div class="slide"><div class="slide-head"><${H}>${s.title}</${H}></div>
-    <div class="prose">${s.body.map(p => `<p>${p}</p>`).join("")}</div><div class="support">${right}</div></div>`;
-  $("#slide").scrollTop = 0;
-  $("#storyTabs .tab[aria-selected=true]").scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("#prev").disabled = state.slide === 0;
-  $("#next").hidden = state.slide === STORY.length - 1;
+  return right;
 }
-$("#storyTabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { state.slide = +b.dataset.i; renderStory(); } });
-$("#prev").onclick = () => { state.slide = Math.max(0, state.slide - 1); renderStory(); };
-$("#next").onclick = () => { state.slide = Math.min(STORY.length - 1, state.slide + 1); renderStory(); };
+
+function renderStory() {
+  if (!$("#slide article")) buildTrajectory();
+}
+
 $("#slide").addEventListener("click", e => { const d = e.target.closest("[data-go]"); if (d) location.hash = d.dataset.go; });
 document.addEventListener("keydown", e => {
   if ($("#story").hidden || e.target.closest("input,button,dialog")) return;
@@ -1741,16 +1766,17 @@ function route(focus) {
   }
 
   S.view = "story";
-  document.title = "A software factory for 2035";
+  document.title = "Ceres, AI controlling an entire factory.";
   renderStory();
   if (focus) {
-    const heading = $("#slide .slide-head > *");
+    const active = $("#storyTabs [aria-current]");
+    const heading = active ? document.getElementById(active.getAttribute("aria-controls")).querySelector("h2") : $("#story-cover-title");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
 }
 
-</script><script src="plant-model.js"></script><script src="plant-motion.js"></script><script src="operation.js"></script><script>
+</script><script src="trajectory-scene.js"></script><script src="trajectory.js"></script><script src="plant-model.js"></script><script src="plant-motion.js"></script><script src="operation.js"></script><script>
 Shell.start({
 
   actions:   { title: "Actions",   render: renderActions, onLive: () => { const el = $("#actLive"); if (el) el.textContent = actLive(); const c = $("#calmLine"); if (c) c.textContent = `${F.int(L.decided())} decisions and ${F.brl(L.todayGain())} since 00:00.`; } },

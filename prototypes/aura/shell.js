@@ -2,17 +2,16 @@
   const arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>';
   const story = $("#story");
   const tabs = $("#storyTabs");
-  const panel = $("#slide");
-  const next = $("#next", story);
   const brand = $(".story-bar .brand", story);
   const ai = $("[data-open-ai]", story);
-  brand.textContent = "Software factory";
+
 
   function workspaceLink() {
     const entry = document.createElement("a");
     entry.className = "aura-enter";
     entry.href = "#network";
-    entry.innerHTML = `Open the Condutta workspace ${arrow}`;
+    entry.innerHTML = `<span class="workspace-full-label">Open the Condutta workspace</span><span class="workspace-short-label">Workspace</span>${arrow}`;
+    entry.setAttribute("aria-label", "Open the Condutta workspace");
     return entry;
   }
 
@@ -21,63 +20,6 @@
   brand.after(barActions);
   barActions.append(ai, workspaceLink());
   tabs.setAttribute("aria-label", "Story chapters");
-  panel.setAttribute("role", "tabpanel");
-  panel.tabIndex = 0;
-
-  const renderChapter = renderStory;
-  renderStory = function () {
-    const refocusTab = tabs.contains(document.activeElement);
-    const nextWasFocused = document.activeElement === next;
-    renderChapter();
-
-    const active = tabs.querySelector('[aria-selected="true"]');
-    for (const tab of tabs.querySelectorAll(".tab")) {
-      tab.id = `chapter-${tab.dataset.i}`;
-      tab.tabIndex = tab === active ? 0 : -1;
-      tab.setAttribute("aria-controls", panel.id);
-    }
-    panel.setAttribute("aria-labelledby", active.id);
-    if (refocusTab || (nextWasFocused && next.hidden)) active.focus({ preventScroll: true });
-
-    const slide = $(".slide", panel);
-    const prose = $(".prose", slide);
-    if (STORY[state.slide].key === "client") {
-      const example = document.createElement("figure");
-      example.className = "aura-plant-preview";
-      example.innerHTML = `
-        <img src="assets/production.svg" alt="Technical drawing of the robotic production cell" loading="lazy">
-        <figcaption>Production cell at Condutta · 2035 scenario</figcaption>`;
-      prose.append(example);
-    }
-    const opening = state.slide === 0;
-    story.classList.toggle("aura-opening", opening);
-    if (!opening) return;
-
-    const heading = $(".slide-head", slide);
-    const hero = document.createElement("div");
-    hero.className = "aura-story-hero";
-    heading.before(hero);
-    hero.innerHTML = `
-      <div class="slide-head"><h1>A software factory for 2035</h1></div>
-      <div class="aura-story-intro"><p>We build AI software for mid-size businesses across sectors, using a shared library of small models. Each client’s network uses its own business context and runs on its own infrastructure.</p></div>`;
-    $(".aura-story-intro", hero).append(workspaceLink());
-    const chapterHeading = document.createElement("h2");
-    chapterHeading.textContent = heading.textContent;
-    chapterHeading.className = "aura-path-heading";
-    heading.remove();
-    prose.prepend(chapterHeading);
-  };
-
-  tabs.addEventListener("keydown", event => {
-    if (!event.target.closest(".tab")) return;
-    const adjacent = { ArrowRight: 1, ArrowLeft: -1 };
-    if (!Object.hasOwn(adjacent, event.key) && !["Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    state.slide = event.key === "Home" ? 0 : event.key === "End" ? STORY.length - 1
-      : (state.slide + adjacent[event.key] + STORY.length) % STORY.length;
-    renderStory();
-  });
-
   const nav = $(".app .side");
   const operation = $('[data-view="operation"]', nav);
   if (operation) nav.insertBefore(operation, $('[data-view="actions"]', nav));
