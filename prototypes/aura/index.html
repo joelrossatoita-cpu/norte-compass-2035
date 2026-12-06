@@ -1776,7 +1776,7 @@ function route(focus) {
   }
 }
 
-</script><script src="trajectory-scene.js"></script><script src="trajectory.js"></script><script src="plant-model.js"></script><script src="plant-motion.js"></script><script src="operation.js"></script><script>
+</script><script src="trajectory-scene.js"></script><script src="cover-orbit.js"></script><script src="trajectory.js"></script><script src="plant-model.js"></script><script src="plant-motion.js"></script><script src="operation.js"></script><script>
 Shell.start({
 
   actions:   { title: "Actions",   render: renderActions, onLive: () => { const el = $("#actLive"); if (el) el.textContent = actLive(); const c = $("#calmLine"); if (c) c.textContent = `${F.int(L.decided())} decisions and ${F.brl(L.todayGain())} since 00:00.`; } },

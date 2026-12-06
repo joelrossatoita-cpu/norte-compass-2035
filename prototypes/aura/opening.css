@@ -70,3 +70,8 @@ body[data-screen=story] #slide { overflow-anchor: none; }
   .cover-publication { margin-bottom: 12px; }
   .cover-copy h1 { font-size: clamp(45px, 5vw, 65px); }
 }
+.cover-plate canvas {display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:pan-y;cursor:grab;}
+.cover-plate canvas:active {cursor:grabbing;}
+.orbit-controls {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#52615d;font:500 11px/1.4 var(--mono);}
+.orbit-controls button {min-height:36px;max-width:100%;border:0;border-bottom:1px solid #b8c4bd;background:transparent;color:#305b68;font:inherit;cursor:pointer;}
+.orbit-controls[hidden] {display:none;}

@@ -40,6 +40,7 @@
 
   reader.prepend($("#story-cover-template").content.cloneNode(true));
   const cover = $(".story-cover", reader);
+  mountCoverOrbit($(".cover-plate", cover));
   const story = $("#story");
   story.classList.add("aura-opening");
   const figure = $(".trajectory-plant", reader);

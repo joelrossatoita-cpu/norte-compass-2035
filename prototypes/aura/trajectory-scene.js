@@ -66,7 +66,114 @@
     // The blue inset is the physical plug where the route reaches this module.
     block(g, 66, 74, 1, 13, 4, 5, cobalt);
   }
-  const builders = [
+  const builders = workshopBuilders({part, block, face, line, round, inscription, alloy, ivory, cobalt, dark, amber, mint, paper});
+
+  for(const [i,[sx,sy]] of stations.entries()){
+    const [gx,gy]=project([sx,sy]);
+    const placement=`translate(${gx} ${gy})`;
+    const shadow=add(shadows,"g",{transform:placement});
+    const outline=[[0,0],[112,0],[112,75],[0,75],[0,0]];
+    face(shadow,[[3,3],[117,3],[117,79],[3,79]],"#537079","none").setAttribute("opacity",.10);
+    line(shadow,outline,"#aebebc",.8,{"stroke-dasharray":"3 4"});
+    const assembly=add(layouts,"g",{transform:placement,"data-station":i});
+    part(assembly,0,makePlinth);
+    builders[i](assembly);
+  }
+  // Paint the back modules first, even on the return run of the serpentine.
+  [...layouts.children].sort((a,b)=>{
+    const depth=el=>project(stations[Number(el.dataset.station)])[1];
+    return depth(a)-depth(b);
+  }).forEach(el=>layouts.append(el));
+
+  const sockets=stations.map(([x,y])=>[x+73,y+80]);
+  const paths=sockets.map((s,i)=>{
+    if(!i) return [[-26,80],s];
+    const from=sockets[i-1];
+    if(s[1]===from[1]) return [from,s];
+    const outside=i===3?442:-24;
+    return [from,[outside,from[1]],[outside,s[1]],s];
+  });
+  const vertices=[], stops=[];
+  function push(xy){
+    const previous=vertices.at(-1);
+    vertices.push({xy,len:previous?previous.len+distance(previous.xy,xy):0});
+  }
+  for(const leg of paths){
+    const v=leg.map(project);
+    if(!vertices.length) push(v[0]);
+    for(let i=1;i<v.length-1;i++){
+      const a=v[i-1],b=v[i],c=v[i+1];
+      const r=Math.min(11,distance(a,b)/3,distance(b,c)/3);
+      const u=interpolate(b,a,r/distance(a,b)),w=interpolate(b,c,r/distance(b,c));
+      push(u);
+      for(let k=1;k<=8;k++){
+        const t=k/8;
+        push(interpolate(interpolate(u,b,t),interpolate(b,w,t),t));
+      }
+    }
+    push(v.at(-1));
+    stops.push(vertices.at(-1).len);
+  }
+  const d=vertices.map((p,i)=>(i?"L":"M")+p.xy.map(n=>n.toFixed(2)).join(" ")).join(" ");
+  const track={d,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"};
+  add(route,"path",{...track,stroke:"#99aaa8","stroke-width":1,"stroke-dasharray":"3 4",opacity:.65});
+  const ink="#315d76";
+  const trails=[["#fff",5.5],[ink,3.1]].map(([stroke,w])=>add(route,"path",{...track,stroke,"stroke-width":w,pathLength:1,"stroke-dasharray":"1 1"}));
+  const pins=sockets.map(p=>{
+    const [cx,cy]=project(p);
+    return add(layer,"circle",{cx,cy,r:2.5,fill:"#fefcf4",stroke:ink,"stroke-width":1.2});
+  });
+  const tip=add(layer,"g");
+  add(tip,"circle",{r:8,fill:ink,"fill-opacity":.13});
+  add(tip,"circle",{r:3.8,fill:"#c48e62",stroke:"#fff","stroke-width":1.5});
+  const full=[-274,-45,746];
+  const cameras=stations.map(([x,y],i)=>{
+    const [cx,cy]=project([x+55,y+40,17]);
+    const w=[302,342,345,355,325,315,370,345,344][i];
+    return [cx-w*.49,cy-w*.228,w];
+  });
+  function tipPosition(len){
+    let lo=1,hi=vertices.length-1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(vertices[mid].len<len) lo=mid+1;
+      else hi=mid;
+    }
+    const a=vertices[lo-1],b=vertices[lo];
+    return interpolate(a.xy,b.xy,(len-a.len)/(b.len-a.len));
+  }
+  let previous=-1,wasReduced;
+  function paint(progress,reduced){
+    const p=Math.min(9,Math.max(0,reduced?Math.floor(progress):progress));
+    if(p===previous && reduced===wasReduced) return;
+    previous=p;
+    wasReduced=reduced;
+    const i=Math.min(8,Math.floor(p)),j=Math.min(8,i+1);
+    const t=i===0?clamp(p/.96):ease(clamp((p-i-.14)/.82));
+    const length=mix(stops[i],stops[j],t);
+    const view=interpolate(cameras[i],i===8?full:cameras[j],t);
+    svg.setAttribute("viewBox",`${view[0]} ${view[1]} ${view[2]} ${view[2]*.458}`);
+    for(const trail of trails) trail.setAttribute("stroke-dashoffset",1-length/stops[8]);
+    tip.setAttribute("transform",`translate(${tipPosition(length).join(" ")})`);
+    pins.forEach((pin,n)=>pin.setAttribute("opacity",length+.01>=stops[n]?1:0));
+    for(const piece of stock){
+      const distanceToStop=stops[piece.station]-length;
+      const amount=piece.station===0?1:ease(clamp((48-distanceToStop-piece.at*45)/12));
+      // Finish the last fastener exactly at its socket.
+      const v=distanceToStop<=.01?1:Math.round(amount*100)/100;
+      if(v===piece.last) continue;
+      piece.last=v;
+      piece.group.setAttribute("opacity",v);
+      if(v>0 && v<1 && !reduced) piece.group.setAttribute("transform",`translate(0 ${-13*(1-v)})`);
+      else piece.group.removeAttribute("transform");
+    }
+  }
+  paint(0,false);
+  return paint;
+}
+
+function workshopBuilders({part, block, face, line, round, inscription, alloy, ivory, cobalt, dark, amber, mint, paper}) {
+  return [
     // Twin tolerance gauges, with a workpiece on a small rail between them.
     g => {
       part(g, .25, p => {
@@ -232,107 +339,4 @@
       });
     }
   ];
-
-  for(const [i,[sx,sy]] of stations.entries()){
-    const [gx,gy]=project([sx,sy]);
-    const placement=`translate(${gx} ${gy})`;
-    const shadow=add(shadows,"g",{transform:placement});
-    const outline=[[0,0],[112,0],[112,75],[0,75],[0,0]];
-    face(shadow,[[3,3],[117,3],[117,79],[3,79]],"#537079","none").setAttribute("opacity",.10);
-    line(shadow,outline,"#aebebc",.8,{"stroke-dasharray":"3 4"});
-    const assembly=add(layouts,"g",{transform:placement,"data-station":i});
-    part(assembly,0,makePlinth);
-    builders[i](assembly);
-  }
-  // Paint the back modules first, even on the return run of the serpentine.
-  [...layouts.children].sort((a,b)=>{
-    const depth=el=>project(stations[Number(el.dataset.station)])[1];
-    return depth(a)-depth(b);
-  }).forEach(el=>layouts.append(el));
-
-  const sockets=stations.map(([x,y])=>[x+73,y+80]);
-  const paths=sockets.map((s,i)=>{
-    if(!i) return [[-26,80],s];
-    const from=sockets[i-1];
-    if(s[1]===from[1]) return [from,s];
-    const outside=i===3?442:-24;
-    return [from,[outside,from[1]],[outside,s[1]],s];
-  });
-  const vertices=[], stops=[];
-  function push(xy){
-    const previous=vertices.at(-1);
-    vertices.push({xy,len:previous?previous.len+distance(previous.xy,xy):0});
-  }
-  for(const leg of paths){
-    const v=leg.map(project);
-    if(!vertices.length) push(v[0]);
-    for(let i=1;i<v.length-1;i++){
-      const a=v[i-1],b=v[i],c=v[i+1];
-      const r=Math.min(11,distance(a,b)/3,distance(b,c)/3);
-      const u=interpolate(b,a,r/distance(a,b)),w=interpolate(b,c,r/distance(b,c));
-      push(u);
-      for(let k=1;k<=8;k++){
-        const t=k/8;
-        push(interpolate(interpolate(u,b,t),interpolate(b,w,t),t));
-      }
-    }
-    push(v.at(-1));
-    stops.push(vertices.at(-1).len);
-  }
-  const d=vertices.map((p,i)=>(i?"L":"M")+p.xy.map(n=>n.toFixed(2)).join(" ")).join(" ");
-  const track={d,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"};
-  add(route,"path",{...track,stroke:"#99aaa8","stroke-width":1,"stroke-dasharray":"3 4",opacity:.65});
-  const ink="#315d76";
-  const trails=[["#fff",5.5],[ink,3.1]].map(([stroke,w])=>add(route,"path",{...track,stroke,"stroke-width":w,pathLength:1,"stroke-dasharray":"1 1"}));
-  const pins=sockets.map(p=>{
-    const [cx,cy]=project(p);
-    return add(layer,"circle",{cx,cy,r:2.5,fill:"#fefcf4",stroke:ink,"stroke-width":1.2});
-  });
-  const tip=add(layer,"g");
-  add(tip,"circle",{r:8,fill:ink,"fill-opacity":.13});
-  add(tip,"circle",{r:3.8,fill:"#c48e62",stroke:"#fff","stroke-width":1.5});
-  const full=[-274,-45,746];
-  const cameras=stations.map(([x,y],i)=>{
-    const [cx,cy]=project([x+55,y+40,17]);
-    const w=[302,342,345,355,325,315,370,345,344][i];
-    return [cx-w*.49,cy-w*.228,w];
-  });
-  function tipPosition(len){
-    let lo=1,hi=vertices.length-1;
-    while(lo<hi){
-      const mid=(lo+hi)>>1;
-      if(vertices[mid].len<len) lo=mid+1;
-      else hi=mid;
-    }
-    const a=vertices[lo-1],b=vertices[lo];
-    return interpolate(a.xy,b.xy,(len-a.len)/(b.len-a.len));
-  }
-  let previous=-1,wasReduced;
-  function paint(progress,reduced){
-    const p=Math.min(9,Math.max(0,reduced?Math.floor(progress):progress));
-    if(p===previous && reduced===wasReduced) return;
-    previous=p;
-    wasReduced=reduced;
-    const i=Math.min(8,Math.floor(p)),j=Math.min(8,i+1);
-    const t=i===0?clamp(p/.96):ease(clamp((p-i-.14)/.82));
-    const length=mix(stops[i],stops[j],t);
-    const view=interpolate(cameras[i],i===8?full:cameras[j],t);
-    svg.setAttribute("viewBox",`${view[0]} ${view[1]} ${view[2]} ${view[2]*.458}`);
-    for(const trail of trails) trail.setAttribute("stroke-dashoffset",1-length/stops[8]);
-    tip.setAttribute("transform",`translate(${tipPosition(length).join(" ")})`);
-    pins.forEach((pin,n)=>pin.setAttribute("opacity",length+.01>=stops[n]?1:0));
-    for(const piece of stock){
-      const distanceToStop=stops[piece.station]-length;
-      const amount=piece.station===0?1:ease(clamp((48-distanceToStop-piece.at*45)/12));
-      // Finish the last fastener exactly at its socket.
-      const v=distanceToStop<=.01?1:Math.round(amount*100)/100;
-      if(v===piece.last) continue;
-      piece.last=v;
-      piece.group.setAttribute("opacity",v);
-      if(v>0 && v<1 && !reduced) piece.group.setAttribute("transform",`translate(0 ${-13*(1-v)})`);
-      else piece.group.removeAttribute("transform");
-    }
-  }
-  paint(0,false);
-  return paint;
 }
